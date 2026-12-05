@@ -81,6 +81,7 @@ Editorial guidelines, Inverted Pyramid hierarchy, AI slop removal, social copy, 
 * **[`buffer`](writing/buffer/SKILL.md)**: Manage, draft, schedule, and publish social media content across connected channels using the Buffer CLI.
 * **[`deslopify`](writing/deslopify/SKILL.md)**: Re-write, edit, and purge text of common AI tropes, clichés, and formulaic filler using strict editorial guidelines.
 * **[`inverted-pyramid`](writing/inverted-pyramid/SKILL.md)**: Action-first, summary-first information hierarchy for technical documentation and developer guides.
+* **[`my-voice`](writing/my-voice/SKILL.md)**: Daniela Petruzalek's personal writer voice reference (6 stylistic parameters and final editorial filter), shared as a template for building your own voice skill.
 * **[`seo-optimizer`](writing/seo-optimizer/SKILL.md)**: Technical SEO and Generative Engine Optimization (GEO) for developer blogs and documentation, including metadata split (summary vs. description), heading hierarchies, and `llms.txt` generation.
 * **[`social-copy`](writing/social-copy/SKILL.md)**: Draft, audit, and optimize high-performing technical and developer social media copy across LinkedIn, Twitter/X, Bluesky, Instagram, Reddit, and Threads.
 
@@ -94,6 +95,13 @@ Raw metrics ingestion and SQLite data warehousing for search performance, web tr
 * **[`pagespeed-insights`](analytics/pagespeed-insights/SKILL.md)**: Run, extract, and debug Mobile and Desktop Lighthouse audits and 28-day CrUX field Core Web Vitals (`LCP`, `INP`, `CLS`) via the PageSpeed Insights v5 API (`curl` + `jq`) or Chrome DevTools MCP without DOM snapshot bloat.
 * **[`search-analytics`](analytics/search-analytics/SKILL.md)**: Ingest raw Google Search Console performance metrics into a local SQLite database and execute deep SQL analytics over organic search traffic.
 * **[`skill-analytics`](analytics/skill-analytics/SKILL.md)**: Mine Agent Skill usage, prompt-tax and cache-adjusted ROI, and trigger attribution from conversation transcripts into a local SQLite database across all installed skill tiers.
+
+---
+
+### 🖌️ Design (`design/`)
+Visual design languages, die-cut SVG plugin icon systems, and 4-zone MCP App side-pane UI architecture.
+
+* **[`cat-verse-design`](design/cat-verse-design/SKILL.md)**: Visual design language for Daniela Petruzalek's Cat-Verse properties (pastel SVG sticker icons, 4-zone MCP App side panes, opaque tooltip tokens, wire envelope, and Settings guardrails), shared as a template for building your own design-system skill.
 
 ---
 

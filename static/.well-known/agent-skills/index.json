@@ -90,14 +90,14 @@
       "type": "archive",
       "description": "Collect and analyze social media data from Buffer in a local SQLite database. Stores your full post history and metrics across connected channels (such as LinkedIn, X/Twitter, Bluesky, and others) so you can run SQL queries or view reports on engagement, clicks, and views. Activate when you need to analyze social media performance, find the best days or times to post, identify top-performing content, or query Buffer data with SQL.",
       "url": "https://skills.danicat.dev/.well-known/agent-skills/buffer-analytics.tar.gz",
-      "digest": "sha256:47d7a41ed1358d53e18d9433a5afee20c0049a14516044771578d5f272899220"
+      "digest": "sha256:e88b203f403f8ed9d419b0b379894bd41dbefa3fc2008dc1fa6c69bc4b2da627"
     },
     {
       "name": "google-analytics",
       "type": "archive",
       "description": "Collect and analyze Google Analytics 4 (GA4) website data in a local SQLite database. Stores pageviews, active users, reading dwell time, traffic sources, and outbound clicks so you can run SQL queries or view reports on site performance. Activate when analyzing website traffic, measuring reader engagement and dwell time, evaluating the impact of site updates or milestones, or querying Google Analytics with SQL.",
       "url": "https://skills.danicat.dev/.well-known/agent-skills/google-analytics.tar.gz",
-      "digest": "sha256:d904df0b9021f1525395a97a2f9889653740201dea19242ae9e93bbceebc9f60"
+      "digest": "sha256:db8b0df00f3fda088a794d09d06d7bc6396aaae2de7c189858edce4fdff85c58"
     },
     {
       "name": "pagespeed-insights",
@@ -111,14 +111,14 @@
       "type": "archive",
       "description": "Collect and analyze Google Search Console organic search data in a local SQLite database. Stores clicks, impressions, click-through rates (CTR), average ranking positions, and landing pages so you can run SQL queries or view performance reports. Activate when analyzing Google Search traffic, tracking keyword rankings, finding SEO content optimization opportunities, or querying Search Console data with SQL.",
       "url": "https://skills.danicat.dev/.well-known/agent-skills/search-analytics.tar.gz",
-      "digest": "sha256:c5ee30ff9da1f2570b75fa9bba2e8cc61f390f1bc052247f4e41d6d0a482831c"
+      "digest": "sha256:d5098c0b2a468ebe6f804b7b49521830e991024bb8c012fa30feaf113add02bc"
     },
     {
       "name": "skill-analytics",
       "type": "archive",
       "description": "Mine and analyze Agent Skill usage, prompt-tax ROI, and trigger attribution from conversation transcripts in a local SQLite database. Scans conversation transcripts and installed skill tiers (built-in, plugin, global, workspace, and catalog) to detect zero-use shelfware and tune activation descriptions. Activate when analyzing skill usage over time, auditing system-prompt token overhead, measuring autonomous vs. explicit (::skill or //skill) triggers, or querying conversation skill events with SQL.",
       "url": "https://skills.danicat.dev/.well-known/agent-skills/skill-analytics.tar.gz",
-      "digest": "sha256:67b5d65e8b3df8385ff7367140d30778cb60d7dca835a9355ea51803b5db52c5"
+      "digest": "sha256:a8d083062396f852cba0aa005cd215289db8f40b02eeeb9ef9baa72e95d4e53c"
     },
     {
       "name": "ebitengineer",
@@ -226,6 +226,13 @@
       "digest": "sha256:0bd87a8644ce4c69e65a02cf78f117affa96de0d5df2295121728ef15c33fa8c"
     },
     {
+      "name": "my-voice",
+      "type": "skill-md",
+      "description": "Daniela Petruzalek's writer voice: pragmatic, candid, peer-to-peer engineering prose defined by stance, register, diction, syntax, cadence, and figurative posture. Activate when writing, rewriting, or reviewing text to match her voice.",
+      "url": "https://skills.danicat.dev/writing/my-voice/SKILL.md",
+      "digest": "sha256:d37e4bf8cf8530b8c6ed3cdc59663bfa843eb3e6f37161088235aa2084875f2c"
+    },
+    {
       "name": "seo-optimizer",
       "type": "archive",
       "description": "Technical SEO and Generative Engine Optimization (GEO) guide for developer docs and engineering blogs. Splits human summary hooks from search description metadata, validates TechArticle JSON-LD, configures AI crawler robots.txt rules, and generates llms.txt indexes. Activate when auditing technical SEO, tuning pages for AI search grounding, or structuring frontmatter metadata.",
@@ -238,6 +245,13 @@
       "description": "Editorial workflow and platform playbooks for developer social media copy and campaigns. Extracts technical evidence from git history or author interviews, builds a canonical narrative (CANONICAL.md), adapts posts sequentially for LinkedIn, X, Bluesky, Instagram, Reddit, and Threads, and checks for AI cliches. Activate when drafting or auditing developer social posts and launches.",
       "url": "https://skills.danicat.dev/.well-known/agent-skills/social-copy.tar.gz",
       "digest": "sha256:6a104cb6ee72b7364e9e869b7506c957d5d75f6dbb65ebf72fe2f31b0d3af991"
+    },
+    {
+      "name": "cat-verse-design",
+      "type": "skill-md",
+      "description": "Visual design language for Daniela Petruzalek's Cat-Verse properties (authored by Daniela and published on danicat.dev, github.com/danicat, or her social channels), including Antigravity plugins and MCP Apps (Speedgrapher, Paint Studio, Game Studio, Chibiten, GoDoctor, and future tools). Covers the pastel sticker plugin icon system with the =^.^= Cream top-left family stamp, the 4-zone side-pane MCP App UI, opaque tooltip tokens, Agent Dock wire envelope, Settings guardrails, and the GeoCities-style README webring.",
+      "url": "https://skills.danicat.dev/design/cat-verse-design/SKILL.md",
+      "digest": "sha256:01146301638251cf4b8811b565c06f9fb4ea038eee1992e381094c9f4c3dda23"
     }
   ]
 }
