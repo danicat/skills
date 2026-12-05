@@ -49,6 +49,10 @@
   target = "static/writing"
 
 [[mounts]]
+  source = "design"
+  target = "static/design"
+
+[[mounts]]
   source = "workflows"
   target = "assets/_skills/workflows"
 
@@ -71,3 +75,7 @@
 [[mounts]]
   source = "writing"
   target = "assets/_skills/writing"
+
+[[mounts]]
+  source = "design"
+  target = "assets/_skills/design"

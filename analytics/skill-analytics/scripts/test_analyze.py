@@ -37,10 +37,13 @@ Validates:
 """
 
 import io
+import json
 import os
+import pathlib
 import re
 import sqlite3
 import sys
+import tempfile
 import unittest
 from contextlib import redirect_stdout
 
@@ -181,10 +184,130 @@ class TestSkillAnalyticsParsersAndQueries(unittest.TestCase):
             for r in self.conn.execute("SELECT * FROM v_skill_roi").fetchall()
         }
         self.assertEqual(rows["unused-shelfware"]["roi_recommendation"], "SHELFWARE_CANDIDATE")
-        self.assertEqual(rows["unused-shelfware"]["cumulative_prompt_tax_tokens"], 200)
-        self.assertEqual(rows["unused-shelfware"]["cache_adjusted_tax_tokens"], 430)
+        # 100 tokens * 25 total planner_steps = 2500 uncached exposure
+        self.assertEqual(rows["unused-shelfware"]["cumulative_prompt_tax_tokens"], 2500)
+        # Fallback Gemini 4 95% cache discount: 100 * 2 + 0.05 * 100 * (25 - 2) = 200 + 115 = 315
+        self.assertEqual(rows["unused-shelfware"]["cache_adjusted_tax_tokens"], 315)
+        self.assertGreater(
+            rows["unused-shelfware"]["cumulative_prompt_tax_tokens"],
+            rows["unused-shelfware"]["cache_adjusted_tax_tokens"],
+        )
         self.assertEqual(rows["buffer-analytics"]["resource_reads"], 1)
         self.assertEqual(rows["buffer-analytics"]["script_runs"], 1)
+
+    def test_empirical_cache_adjusted_tax(self):
+        conn = sqlite3.connect(":memory:")
+        conn.row_factory = sqlite3.Row
+        analyze.init_db(conn, rebuild=True)
+        now = "2026-12-05T00:00:00Z"
+        conn.execute(
+            """
+            INSERT INTO skills_inventory (
+                skill_name, source_tier, source_origin, category, version,
+                description, skill_path, is_always_in_prompt,
+                tier1_chars, tier1_tokens_est, tier2_lines, tier2_tokens_est, synced_at
+            ) VALUES ('swarm', 'builtin', 'antigravity-builtin', 'builtin', 'unversioned',
+                      'Swarm skill', '/builtin/swarm/SKILL.md', 1, 304, 76, 100, 1200, ?)
+            """,
+            (now,),
+        )
+        conn.execute(
+            """
+            INSERT INTO conversations (
+                conversation_id, title, created_at, updated_at, first_step_at, last_step_at,
+                total_steps, user_input_steps, planner_steps, cached_planner_steps,
+                total_input_tokens, total_cache_read_tokens, total_output_tokens,
+                has_transcript, has_summary_db, ingested_at
+            ) VALUES ('conv-emp', 'Empirical Cache', ?, ?, ?, ?, 40, 4, 20, 18, 50000, 950000, 12000, 1, 1, ?)
+            """,
+            (now, now, now, now, now),
+        )
+        conn.commit()
+        row = dict(conn.execute("SELECT * FROM v_skill_roi WHERE skill_name = 'swarm'").fetchone())
+        # Uncached: 76 * 20 = 1520
+        self.assertEqual(row["cumulative_prompt_tax_tokens"], 1520)
+        # Empirical: 2 uncached turns * 76 + 18 cached turns * 76 * 0.05 = 152 + 68.4 = 220
+        self.assertEqual(row["cache_adjusted_tax_tokens"], 220)
+        conn.close()
+
+    def test_slash_command_skill_extraction_and_end_to_end_ingest(self):
+        content = (
+            "<USER_REQUEST>/swarm build a widget</USER_REQUEST>\n"
+            "/swarm is a [Slash Command]: <SKILL>\nSwarm coordinator instructions...\n</SKILL>"
+        )
+        events, explicit = analyze.extract_slash_command_skills(
+            conv_id="c-slash",
+            step_index=0,
+            step_created_at="2026-12-05T00:00:00Z",
+            step_type="USER_INPUT",
+            raw_content=content,
+            inventory={"swarm": {"source_tier": "builtin"}},
+        )
+        self.assertEqual(explicit, {"swarm"})
+        self.assertEqual(len(events), 1)
+        self.assertEqual(events[0]["invocation_kind"], "slash_command")
+        self.assertEqual(events[0]["subcommand"], "slash_command")
+        self.assertEqual(events[0]["trigger_mode"], "user_explicit")
+        self.assertEqual(events[0]["target_skill"], "swarm")
+
+        # End-to-end ingest with real transcript token usage + slash command injection
+        with tempfile.TemporaryDirectory() as tmp:
+            brain_dir = pathlib.Path(tmp) / "brain"
+            log_dir = brain_dir / "conv-slash-1" / ".system_generated" / "logs"
+            log_dir.mkdir(parents=True)
+            steps = [
+                {
+                    "step_index": 0,
+                    "type": "USER_INPUT",
+                    "created_at": "2026-12-05T01:00:00Z",
+                    "content": content,
+                },
+                {
+                    "step_index": 1,
+                    "type": "PLANNER_RESPONSE",
+                    "created_at": "2026-12-05T01:00:02Z",
+                    "input_tokens": 25000,
+                    "cache_read_tokens": 0,
+                    "output_tokens": 300,
+                    "tool_calls": [],
+                },
+                {
+                    "step_index": 2,
+                    "type": "PLANNER_RESPONSE",
+                    "created_at": "2026-12-05T01:00:05Z",
+                    "input_tokens": 1200,
+                    "cache_read_tokens": 25000,
+                    "output_tokens": 450,
+                    "tool_calls": [],
+                },
+            ]
+            (log_dir / "transcript.jsonl").write_text(
+                "\n".join(json.dumps(s) for s in steps) + "\n", encoding="utf-8"
+            )
+            conn = sqlite3.connect(":memory:")
+            conn.row_factory = sqlite3.Row
+            analyze.init_db(conn, rebuild=True)
+            analyze.ingest_conversations(
+                conn=conn,
+                brain_dir=brain_dir,
+                summaries_db_path=pathlib.Path(tmp) / "missing_summaries.db",
+                rebuild=True,
+            )
+            conv_row = dict(
+                conn.execute("SELECT * FROM conversations WHERE conversation_id = 'conv-slash-1'").fetchone()
+            )
+            self.assertEqual(conv_row["planner_steps"], 2)
+            self.assertEqual(conv_row["cached_planner_steps"], 1)
+            self.assertEqual(conv_row["total_input_tokens"], 26200)
+            self.assertEqual(conv_row["total_cache_read_tokens"], 25000)
+            self.assertEqual(conv_row["total_output_tokens"], 750)
+
+            roi_row = dict(conn.execute("SELECT * FROM v_skill_roi WHERE skill_name = 'swarm'").fetchone())
+            self.assertEqual(roi_row["total_activations"], 1)
+            self.assertEqual(roi_row["explicit_activations"], 1)
+            self.assertEqual(roi_row["conversations_used"], 1)
+            self.assertNotEqual(roi_row["roi_recommendation"], "SHELFWARE_CANDIDATE")
+            conn.close()
 
     def test_read_file_and_go_script_extraction(self):
         known = {"ebitengineer", "sprite-design", "design-docs"}

@@ -35,6 +35,7 @@ const CATEGORY_ORDER = [
   { id: 'media', emoji: '🎨' },
   { id: 'coding', emoji: '💻' },
   { id: 'writing', emoji: '✍️' },
+  { id: 'design', emoji: '🖌️' },
 ];
 
 function readRequiredJson(relPath) {
@@ -446,7 +447,7 @@ export function generateCatalog() {
         representativeQueries: [
           'discover all available AI agent skills in danicat/skills',
           'list agent skill manifests and sha256 digests',
-          'find coding, game-dev, media, workflow, and writing skills',
+          'find coding, design, game-dev, media, workflow, and writing skills',
         ],
       },
       ...richSkills.map((s) => ({

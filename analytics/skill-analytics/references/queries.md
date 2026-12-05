@@ -6,7 +6,7 @@ All SQL recipes below run directly against `skill_analytics.db` using `uv run sc
 
 ## 1. Idle always-in-prompt skills audit (zero activations)
 
-Identifies built-in, plugin, and globally installed skills that consume system-prompt tokens on every turn (`is_always_in_prompt = 1`) without production activations, showing both uncached exposure and Gemini 4 90% cache-adjusted token overhead (`cache_adjusted_tax_tokens`):
+Identifies built-in, plugin, and globally installed skills that consume system-prompt tokens on every turn (`is_always_in_prompt = 1`) without production activations, showing both uncached exposure and Gemini 4 95% cache-adjusted token overhead (`cache_adjusted_tax_tokens`):
 
 ```sql
 SELECT

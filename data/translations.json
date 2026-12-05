@@ -142,6 +142,11 @@
         "name": "Analytics",
         "subtitle": "Local SQLite pipelines and performance audits across GA4, Search Console, Buffer, PageSpeed, and Agent Skills.",
         "description": "Ingest Google Analytics 4, Search Console, Buffer, and transcript skill telemetry into local SQLite databases, and audit Core Web Vitals with PageSpeed Insights."
+      },
+      "design": {
+        "name": "Design",
+        "subtitle": "Visual design languages, SVG icon systems, and MCP App UI architecture.",
+        "description": "Define cohesive visual design languages, die-cut SVG plugin icons, 4-zone MCP App side-pane layouts, and opaque theme tokens."
       }
     },
     "skills": {}
@@ -289,6 +294,11 @@
         "name": "Analytics",
         "subtitle": "Pipelines locais em SQLite e auditorias de performance para GA4, Search Console, Buffer, PageSpeed e Agent Skills.",
         "description": "Extraia métricas do Google Analytics 4, Search Console, Buffer e telemetria de skills para bancos SQLite locais e audite Core Web Vitals com o PageSpeed Insights."
+      },
+      "design": {
+        "name": "Design",
+        "subtitle": "Linguagens visuais, sistemas de ícones SVG e arquitetura de UI para MCP Apps.",
+        "description": "Defina linguagens visuais coesas, ícones SVG de plugins, layouts de 4 zonas para painéis laterais de MCP Apps e tokens de tema opacos."
       }
     },
     "skills": {
@@ -316,6 +326,7 @@
       "buffer": "Gerencie, escreva, agende e publique conteúdo em redes sociais conectadas (LinkedIn, X/Twitter, Bluesky e outras) usando a CLI do Buffer (@bufferapp/cli). Inclui inspeção de canais, agendamento com validação dry-run, gestão de rascunhos e introspecção GraphQL.",
       "deslopify": "Diretrizes editoriais e fluxo de reescrita para eliminar clichês de IA, vícios de linguagem e enchimento artificial. Identifica e remove vocabulário repetitivo de IA, paralelismos negativos e resumos redundantes para restaurar a cadência humana natural.",
       "inverted-pyramid": "Guia estrutural e modelo editorial para organizar artigos técnicos, documentação e arquivos README. Aplica a Pirâmide Invertida para posicionar resumos de alto valor e quickstarts acionáveis no topo, seguidos por fluxos de uso e detalhes arquiteturais.",
+      "my-voice": "Voz autoral de Daniela Petruzalek: prosa técnica pragmática, franca e de par para par definida por postura, registro, dicção, sintaxe, cadência e uso de figuras de linguagem. Inclui um filtro editorial final para revisão de artigos e documentação.",
       "seo-optimizer": "Guia de SEO técnico e Generative Engine Optimization (GEO) para documentação e blogs de engenharia. Otimiza conteúdo para mecanismos de busca e motores de resposta de IA, separa summary humano de description de busca, valida JSON-LD e mantém o llms.txt.",
       "social-copy": "Fluxo editorial e playbooks por plataforma para redigir posts e campanhas técnicas em redes sociais. Extrai evidências técnicas via git log ou entrevistas /grill-me, estabelece uma narrativa base (CANONICAL.md) e adapta o texto para LinkedIn, X/Twitter e Bluesky.",
       "buffer-analytics": "Colete e analise dados de redes sociais do Buffer em um banco SQLite local. Armazena todo o histórico de publicações e métricas de engajamento, cliques e visualizações para consultas em SQL e identificação dos melhores horários e conteúdos.",
@@ -325,7 +336,8 @@
       "skill-analytics": "Extraia e analise o uso de Agent Skills, ROI de tokens ajustado por cache no prompt de sistema, atribuição de gatilhos e telemetria do KungFu em um banco SQLite local. Audita transcrições e camadas instaladas para detectar skills sem uso e refinar descrições de ativação.",
       "sprite-design": "Guia e motor .sprite para sprites 2D, tilesets e animações quadro a quadro no Ebitengine. Cobre o pipeline em duas etapas com nano-banana, normalização em contêineres .sprite, .aseprite, .png e .json, sprites procedurais com SDF, validação visual e controladores de animação sem alocações.",
       "procedural-sfx": "Motor de síntese procedural e DSL .sfx para efeitos sonoros (SFX) em jogos com Ebitengine. Compila áudio PCM estéreo de 44,1 kHz e 16 bits alinhado em 4 bytes com PolyBLEP, ruído LFSR, filtros SVF, modulação FM, 18 predefinições e validação acústica.",
-      "procedural-music": "Guia de composição musical original e DSL .music de duplo motor (sintetizador YM2612 FM + SN76489 PSG em Go puro ou instrumentos reais Apple CoreAudio no macOS) gerando trilhas PCM estéreo de 44,1 kHz alinhadas em 4 bytes para Ebitengine."
+      "procedural-music": "Guia de composição musical original e DSL .music de duplo motor (sintetizador YM2612 FM + SN76489 PSG em Go puro ou instrumentos reais Apple CoreAudio no macOS) gerando trilhas PCM estéreo de 44,1 kHz alinhadas em 4 bytes para Ebitengine.",
+      "cat-verse-design": "Linguagem visual das propriedades Cat-Verse de Daniela Petruzalek (publicadas em danicat.dev, github.com/danicat e redes sociais), incluindo plugins do Antigravity e MCP Apps. Cobre o sistema de ícones SVG em estilo adesivo pastel, o layout de 4 zonas em painéis laterais, tokens de tooltip opacos, envelope de texto puro do Agent Dock e regras de Configurações."
     }
   },
   "ja": {
@@ -471,6 +483,11 @@
         "name": "アナリティクス",
         "subtitle": "GA4・Search Console・Buffer・スキルのローカル SQLite 分析および PageSpeed Insights 監査。",
         "description": "Google Analytics 4、Search Console、Buffer、スキル利用テレメトリをローカル SQLite データベースに収集し、SQL 分析と Core Web Vitals 診断を実行します。"
+      },
+      "design": {
+        "name": "デザイン",
+        "subtitle": "ビジュアルデザイン言語、SVG アイコンシステム、MCP App UI アーキテクチャ。",
+        "description": "統一感のあるビジュアルデザイン言語、ダイカット SVG プラグインアイコン、4 ゾーン MCP App サイドペインレイアウト、不透明テーマトークンを設計します。"
       }
     },
     "skills": {
@@ -498,6 +515,7 @@
       "buffer": "Buffer CLI (@bufferapp/cli) を用いて LinkedIn、X/Twitter、Bluesky などのSNS投稿を作成・予約・公開するスキル。チャンネル確認、dry-run 安全検証付きのキュー予約、下書き管理、GraphQL スキーマ調査をサポートします。",
       "deslopify": "AI 特有の決まり文句（クリシェ）、過剰な比喩、冗長なフィラー表現を排除して人間らしい自然な文体に戻す編集ワークフロー。AI 頻出語彙や不自然な対比構文、重複するまとめを検出・修正します。",
       "inverted-pyramid": "技術記事、開発者ドキュメント、README を構造化する「逆ピラミッド」編集モデル。最も価値の高い要約と即実行できるクイックスタートを冒頭に配置し、実践フロー、アーキテクチャ詳細へと段階的に展開します。",
+      "my-voice": "Daniela Petruzalek の執筆スタイルガイド。スタンス、レジスター、語彙選択、構文、リズム、比喩表現の 6 パラメータと最終編集フィルターによって、実務的で率直なエンジニア同士の文章表現を定義します。",
       "seo-optimizer": "開発者ドキュメントや技術ブログ向けの技術 SEO および生成エンジン最適化（GEO）ガイド。検索エンジンと AI 回答エンジンの双方に最適化し、要約とメタデータの分離、JSON-LD 構造化データ検証、llms.txt の維持を行います。",
       "social-copy": "開発者向け SNS 投稿やキャンペーンを起案する編集ワークフローとプラットフォーム別プレイブック。git log 調査や /grill-me インタビューから技術的根拠を抽出し、CANONICAL.md を核に LinkedIn・X・Bluesky 向け投稿を作成します。",
       "buffer-analytics": "Buffer の SNS 投稿履歴とエンゲージメント指標をローカル SQLite データベースに収集・分析するスキル。LinkedIn、X/Twitter、Bluesky などのクリック数・閲覧数を SQL でクエリし、最適な投稿時間帯や高反応コンテンツを特定します。",
@@ -507,7 +525,8 @@
       "skill-analytics": "ローカル SQLite データベースで Agent Skills の利用状況、キャッシュ考慮済みのプロンプトトークン ROI、発火トリガー属性、および KungFu CLI テレメトリを収集・分析するスキル。会話ログとインストール済み階層を監査し、未使用スキルの検出や説明文の改善に活用します。",
       "sprite-design": "Ebitengine 向けの 2D スプライト、タイルセット、フレームアニメーション開発ガイドと .sprite エンジン。nano-banana を使った 2 段階生成と正規化（.sprite / .aseprite / .png / .json）、プロシージャル SDF スプライト、品質検証、ゼロアロケーションの AnimationController をカバーします。",
       "procedural-sfx": "Ebitengine 向けの純粋 Go プロシージャル効果音（SFX）合成エンジンおよび .sfx DSL。PolyBLEP、LFSR ノイズ、SVF フィルター、2 オペレーター FM、18 種のプリセット、音響品質検証を用いて 4 バイト境界に揃えた 44.1 kHz ステレオ PCM バッファをメモリ上で生成します。",
-      "procedural-music": "純粋 Go の YM2612 FM + SN76489 PSG 音源と macOS Apple CoreAudio（-apple）の 2 エンジンで 4 バイト境界の 44.1 kHz ステレオ PCM を生成する .music DSL 作曲・編曲ガイド。"
+      "procedural-music": "純粋 Go の YM2612 FM + SN76489 PSG 音源と macOS Apple CoreAudio（-apple）の 2 エンジンで 4 バイト境界の 44.1 kHz ステレオ PCM を生成する .music DSL 作曲・編曲ガイド。",
+      "cat-verse-design": "Daniela Petruzalek の Cat-Verse プロパティ（danicat.dev、github.com/danicat、公式 SNS で公開されるプロジェクトや Antigravity プラグイン・MCP Apps）向けのビジュアルデザイン言語。パステルステッカー風 SVG アイコン体系、4 ゾーンのサイドペイン MCP App UI、不透明ツールチップトークン、Agent Dock のプレーンテキスト送信形式、設定画面のガードレールを定義します。"
     }
   }
 }

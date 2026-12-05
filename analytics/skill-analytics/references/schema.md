@@ -43,6 +43,10 @@ Stores conversation-level metadata across the union of `conversation_summaries.d
 | `total_steps` | `INTEGER` | DEFAULT 0 | Total steps parsed in transcript |
 | `user_input_steps` | `INTEGER` | DEFAULT 0 | Count of `USER_INPUT` steps |
 | `planner_steps` | `INTEGER` | DEFAULT 0 | Count of `PLANNER_RESPONSE` steps |
+| `cached_planner_steps` | `INTEGER` | DEFAULT 0 | Count of `PLANNER_RESPONSE` steps with `cache_read_tokens >= total_always_on_tier1_tokens` |
+| `total_input_tokens` | `INTEGER` | DEFAULT 0 | Sum of uncached `input_tokens` across `PLANNER_RESPONSE` steps |
+| `total_cache_read_tokens` | `INTEGER` | DEFAULT 0 | Sum of cached `cache_read_tokens` across `PLANNER_RESPONSE` steps |
+| `total_output_tokens` | `INTEGER` | DEFAULT 0 | Sum of `output_tokens` across `PLANNER_RESPONSE` steps |
 | `has_transcript` | `INTEGER` | DEFAULT 0 | `1` if `transcript.jsonl` or `transcript_full.jsonl` exists on disk |
 | `has_summary_db` | `INTEGER` | DEFAULT 0 | `1` if indexed in `conversation_summaries.db` |
 | `ingested_at` | `TEXT` | NOT NULL | ISO-8601 UTC ingestion timestamp |
@@ -73,10 +77,10 @@ Stores every extracted skill activation, companion resource read, CLI command ex
 | `conversation_id` | `TEXT` | NOT NULL | Conversation UUID |
 | `step_index` | `INTEGER` | NOT NULL | Step index within the transcript |
 | `step_created_at` | `TEXT` | | ISO-8601 UTC step timestamp |
-| `step_type` | `TEXT` | NOT NULL | `USER_INPUT` or `PLANNER_RESPONSE` |
-| `invocation_kind` | `TEXT` | NOT NULL | `direct_skill_view`, `skill_resource_view`, `cli_invocation`, or `user_notation` |
-| `notation_type` | `TEXT` | | For `user_notation`: `modern_::`, `classic_//`, `find_:?` |
-| `subcommand` | `TEXT` | | Action name (`read_file`, `view_file`, `load`, `find`, `learn`, `run`, `script_exec`, `show`, `list`, `status`, `update`, `forget`, `catalog`, `telemetry`) |
+| `step_type` | `TEXT` | NOT NULL | `USER_INPUT`, `PLANNER_RESPONSE`, `SYSTEM_MESSAGE`, or `GENERIC` |
+| `invocation_kind` | `TEXT` | NOT NULL | `direct_skill_view`, `skill_resource_view`, `slash_command`, `cli_invocation`, or `user_notation` |
+| `notation_type` | `TEXT` | | For `user_notation` / `slash_command`: `modern_::`, `classic_//`, `find_:?`, `slash_/` |
+| `subcommand` | `TEXT` | | Action name (`read_file`, `view_file`, `slash_command`, `load`, `find`, `learn`, `run`, `script_exec`, `show`, `list`, `status`, `update`, `forget`, `catalog`, `telemetry`) |
 | `target_skill` | `TEXT` | | Target skill name (or comma-joined list for rejected multi-skill batches) |
 | `raw_args` | `TEXT` | | Parsed CLI arguments or file path |
 | `subpath_or_script` | `TEXT` | | Loaded subpath (`references/...`), script name, `--load`, or search query |
@@ -92,7 +96,7 @@ Stores every extracted skill activation, companion resource read, CLI command ex
 
 | View Name | Description |
 | :--- | :--- |
-| `v_skill_roi` | Joins `skills_inventory` and `skill_events` to compute uncached (`cumulative_prompt_tax_tokens`), Gemini 4 90% cache-discounted (`cache_adjusted_tax_tokens`), and activation ROI metrics (`SHELFWARE_CANDIDATE`, `LOW_ROI_GLOBAL`, `PROMOTE_TO_GLOBAL`, `ACTIVE_GLOBAL`, `HEALTHY_JIT`). |
+| `v_skill_roi` | Joins `skills_inventory` and `skill_events` to compute uncached (`cumulative_prompt_tax_tokens = tier1_tokens_est * total_planner_steps`), empirical Gemini 4 95% cache-discounted (`cache_adjusted_tax_tokens`), and activation ROI metrics (`SHELFWARE_CANDIDATE`, `LOW_ROI_GLOBAL`, `PROMOTE_TO_GLOBAL`, `ACTIVE_GLOBAL`, `HEALTHY_JIT`). |
 | `v_trigger_attribution` | Breaks down activations per skill by `autonomous_activations`, `explicit_activations`, `rule_activations`, `autonomous_share_pct`, and `trigger_health` (`NEEDS_DESCRIPTION_TUNING`, `WEAK_AUTONOMOUS_TRIGGER`, `HEALTHY_TRIGGER`). |
 | `v_daily_invocations` | Daily time-series of events grouped by `day`, `invocation_kind`, and `action`. |
 | `v_subcommand_summary` | Aggregate counts, production vs. self-test split, conversation reach, and first/last seen timestamps by `invocation_kind` and `action`. |

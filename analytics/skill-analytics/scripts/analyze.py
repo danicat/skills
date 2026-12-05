@@ -281,6 +281,10 @@ CLASSIC_SLASH_RE = re.compile(
 SINGLE_SLASH_RE = re.compile(
     r"(?:^|(?<=\s))/([a-z][a-z0-9]*(?:[-_][a-z0-9]+)*)(?=\s|$|[.,;!?)\]])"
 )
+SLASH_COMMAND_SKILL_RE = re.compile(
+    r"(?:^|[\n\r\s\"'])(/[a-z][a-z0-9]*(?:[-_][a-z0-9]+)*)\s+is\s+a\s+\[Slash Command\]:\s*<SKILL\b",
+    re.IGNORECASE,
+)
 MODERN_FIND_RE = re.compile(
     r"(?:^|(?<=\s))(::\?|:\?)(?!\s*$)([^\n`|<>{}\[\]]{1,80})"
 )
@@ -333,6 +337,10 @@ CREATE TABLE IF NOT EXISTS conversations (
     total_steps INTEGER DEFAULT 0,
     user_input_steps INTEGER DEFAULT 0,
     planner_steps INTEGER DEFAULT 0,
+    cached_planner_steps INTEGER DEFAULT 0,
+    total_input_tokens INTEGER DEFAULT 0,
+    total_cache_read_tokens INTEGER DEFAULT 0,
+    total_output_tokens INTEGER DEFAULT 0,
     has_transcript INTEGER DEFAULT 0,
     has_summary_db INTEGER DEFAULT 0,
     ingested_at TEXT NOT NULL
@@ -417,7 +425,10 @@ CREATE VIEW v_skill_roi AS
 WITH total_convs AS (
     SELECT
         MAX(1, COUNT(*)) AS conv_count,
-        MAX(1, COALESCE(SUM(planner_steps), 0)) AS total_planner_steps
+        MAX(1, COALESCE(SUM(planner_steps), 0)) AS total_planner_steps,
+        COALESCE(SUM(cached_planner_steps), 0) AS total_cached_planner_steps,
+        COALESCE(SUM(total_input_tokens), 0) AS total_input_tokens,
+        COALESCE(SUM(total_cache_read_tokens), 0) AS total_cache_read_tokens
     FROM conversations
     WHERE has_transcript = 1
 ),
@@ -428,21 +439,25 @@ skill_usage AS (
             (invocation_kind = 'cli_invocation' AND subcommand = 'load' AND page_number = 1 AND subpath_or_script IS NULL)
             OR (invocation_kind = 'cli_invocation' AND subcommand = 'learn' AND subpath_or_script = '--load')
             OR (invocation_kind = 'direct_skill_view' AND COALESCE(page_number, 1) = 1)
+            OR invocation_kind = 'slash_command'
         ) THEN 1 ELSE 0 END) AS total_activations,
         SUM(CASE WHEN is_self_test = 0 AND trigger_mode = 'autonomous' AND (
             (invocation_kind = 'cli_invocation' AND subcommand = 'load' AND page_number = 1 AND subpath_or_script IS NULL)
             OR (invocation_kind = 'cli_invocation' AND subcommand = 'learn' AND subpath_or_script = '--load')
             OR (invocation_kind = 'direct_skill_view' AND COALESCE(page_number, 1) = 1)
+            OR invocation_kind = 'slash_command'
         ) THEN 1 ELSE 0 END) AS autonomous_activations,
         SUM(CASE WHEN is_self_test = 0 AND trigger_mode = 'user_explicit' AND (
             (invocation_kind = 'cli_invocation' AND subcommand = 'load' AND page_number = 1 AND subpath_or_script IS NULL)
             OR (invocation_kind = 'cli_invocation' AND subcommand = 'learn' AND subpath_or_script = '--load')
             OR (invocation_kind = 'direct_skill_view' AND COALESCE(page_number, 1) = 1)
+            OR invocation_kind = 'slash_command'
         ) THEN 1 ELSE 0 END) AS explicit_activations,
         SUM(CASE WHEN is_self_test = 0 AND trigger_mode = 'rule_driven' AND (
             (invocation_kind = 'cli_invocation' AND subcommand = 'load' AND page_number = 1 AND subpath_or_script IS NULL)
             OR (invocation_kind = 'cli_invocation' AND subcommand = 'learn' AND subpath_or_script = '--load')
             OR (invocation_kind = 'direct_skill_view' AND COALESCE(page_number, 1) = 1)
+            OR invocation_kind = 'slash_command'
         ) THEN 1 ELSE 0 END) AS rule_activations,
         SUM(CASE WHEN is_self_test = 0 AND (
             invocation_kind = 'skill_resource_view'
@@ -451,7 +466,7 @@ skill_usage AS (
         SUM(CASE WHEN is_self_test = 0 AND invocation_kind = 'cli_invocation' AND subcommand IN ('run', 'script_exec') THEN 1 ELSE 0 END) AS script_runs,
         COUNT(DISTINCT CASE WHEN is_self_test = 0 AND (
             (invocation_kind = 'cli_invocation' AND subcommand IN ('load', 'run', 'script_exec'))
-            OR invocation_kind IN ('direct_skill_view', 'skill_resource_view')
+            OR invocation_kind IN ('direct_skill_view', 'skill_resource_view', 'slash_command')
         ) THEN conversation_id END) AS conversations_used,
         MAX(CASE WHEN is_self_test = 0 THEN step_created_at END) AS last_used_at
     FROM skill_events
@@ -480,14 +495,20 @@ SELECT
     COALESCE(u.conversations_used, 0) AS conversations_used,
     ROUND(100.0 * COALESCE(u.conversations_used, 0) / tc.conv_count, 2) AS conversation_reach_pct,
     CASE
-        WHEN COALESCE(i.is_always_in_prompt, 0) = 1 THEN COALESCE(i.tier1_tokens_est, 0) * tc.conv_count
+        WHEN COALESCE(i.is_always_in_prompt, 0) = 1 THEN COALESCE(i.tier1_tokens_est, 0) * tc.total_planner_steps
         ELSE 0
     END AS cumulative_prompt_tax_tokens,
     CASE
+        WHEN COALESCE(i.is_always_in_prompt, 0) = 1 AND (tc.total_cache_read_tokens > 0 OR tc.total_cached_planner_steps > 0) THEN CAST(
+            ROUND(
+                COALESCE(i.tier1_tokens_est, 0) * MAX(0, tc.total_planner_steps - tc.total_cached_planner_steps)
+                + 0.05 * COALESCE(i.tier1_tokens_est, 0) * MIN(tc.total_planner_steps, tc.total_cached_planner_steps)
+            ) AS INTEGER
+        )
         WHEN COALESCE(i.is_always_in_prompt, 0) = 1 THEN CAST(
             ROUND(
                 COALESCE(i.tier1_tokens_est, 0) * tc.conv_count
-                + 0.10 * COALESCE(i.tier1_tokens_est, 0) * MAX(0, tc.total_planner_steps - tc.conv_count)
+                + 0.05 * COALESCE(i.tier1_tokens_est, 0) * MAX(0, tc.total_planner_steps - tc.conv_count)
             ) AS INTEGER
         )
         ELSE 0
@@ -719,7 +740,7 @@ def discover_skills_inventory(
         candidates.append(script_repo_root)
 
     for cat_root in candidates:
-        for cat_name in ("workflows", "analytics", "coding", "game-dev", "media", "writing"):
+        for cat_name in ("workflows", "analytics", "coding", "game-dev", "media", "writing", "design"):
             cat_dir = cat_root / cat_name
             if cat_dir.is_dir():
                 for skill_dir in sorted(cat_dir.iterdir()):
@@ -983,6 +1004,55 @@ def classify_modern_colon_token(
             return None
 
     return (subcommand, skill_clean, subpath_or_script)
+
+
+def extract_slash_command_skills(
+    conv_id: str,
+    step_index: int,
+    step_created_at: Optional[str],
+    step_type: str,
+    raw_content: str,
+    inventory: Optional[Dict[str, Dict[str, Any]]] = None,
+) -> Tuple[List[Dict[str, Any]], Set[str]]:
+    """Extract Antigravity slash-command skill injections (`/<cmd> is a [Slash Command]: <SKILL>...`)."""
+    events: List[Dict[str, Any]] = []
+    explicit_skills: Set[str] = set()
+    if not raw_content or "[Slash Command]" not in raw_content:
+        return events, explicit_skills
+
+    seen_cmds: Set[str] = set()
+    for m in SLASH_COMMAND_SKILL_RE.finditer(raw_content):
+        cmd_raw = m.group(1)
+        cmd_name = cmd_raw.lstrip("/").lower()
+        if not cmd_name or cmd_name in DOC_PLACEHOLDER_TARGETS or cmd_name in seen_cmds:
+            continue
+        seen_cmds.add(cmd_name)
+        explicit_skills.add(cmd_name)
+        tier = (
+            inventory[cmd_name]["source_tier"]
+            if inventory and cmd_name in inventory
+            else "builtin"
+        )
+        events.append(
+            {
+                "conversation_id": conv_id,
+                "step_index": step_index,
+                "step_created_at": step_created_at,
+                "step_type": step_type,
+                "invocation_kind": "slash_command",
+                "notation_type": "slash_/",
+                "subcommand": "slash_command",
+                "target_skill": cmd_name,
+                "raw_args": f"/{cmd_name}",
+                "subpath_or_script": None,
+                "page_number": 1,
+                "trigger_mode": "user_explicit",
+                "source_tier": tier,
+                "raw_snippet": f"/{cmd_name} is a [Slash Command]: <SKILL>",
+                "is_self_test": 0,
+            }
+        )
+    return events, explicit_skills
 
 
 def extract_user_notations(
@@ -1587,6 +1657,19 @@ def init_db(conn: sqlite3.Connection, rebuild: bool = False) -> None:
             """
         )
     conn.executescript(SCHEMA_DDL)
+    existing_cols = {
+        row[1] for row in conn.execute("PRAGMA table_info(conversations)").fetchall()
+    }
+    for col_name in (
+        "cached_planner_steps",
+        "total_input_tokens",
+        "total_cache_read_tokens",
+        "total_output_tokens",
+    ):
+        if col_name not in existing_cols:
+            conn.execute(
+                f"ALTER TABLE conversations ADD COLUMN {col_name} INTEGER DEFAULT 0"
+            )
     conn.commit()
 
 
@@ -1637,6 +1720,14 @@ def ingest_conversations(
     sync_skills_inventory_table(conn, inventory)
 
     known_skills = set(BUILTIN_KNOWN_SKILLS) | set(inventory.keys())
+    always_on_tier1_threshold = max(
+        1,
+        sum(
+            int(s["tier1_tokens_est"])
+            for s in inventory.values()
+            if s.get("is_always_in_prompt") == 1
+        ),
+    )
 
     summaries_meta = read_summaries_metadata(summaries_db_path)
 
@@ -1740,6 +1831,10 @@ def ingest_conversations(
         last_step_at: Optional[str] = None
         user_steps = 0
         planner_steps = 0
+        cached_planner_steps = 0
+        total_input_tokens = 0
+        total_cache_read_tokens = 0
+        total_output_tokens = 0
         last_step_index = -1
         explicit_skills_in_conv: Set[str] = set()
 
@@ -1761,7 +1856,16 @@ def ingest_conversations(
                 user_steps += 1
                 content = step.get("content") or ""
                 if isinstance(content, str) and content:
-                    extracted, new_explicit = extract_user_notations(
+                    slash_events, slash_explicit = extract_slash_command_skills(
+                        conv_id=conv_id,
+                        step_index=s_idx,
+                        step_created_at=s_created,
+                        step_type=s_type,
+                        raw_content=content,
+                        inventory=inventory,
+                    )
+                    explicit_skills_in_conv |= slash_explicit
+                    notation_events, new_explicit = extract_user_notations(
                         conv_id=conv_id,
                         step_index=s_idx,
                         step_created_at=s_created,
@@ -1770,8 +1874,33 @@ def ingest_conversations(
                         known_skills=known_skills,
                     )
                     explicit_skills_in_conv |= new_explicit
+                    extracted = slash_events + notation_events
+            elif s_type in {"SYSTEM_MESSAGE", "GENERIC"}:
+                content = step.get("content") or ""
+                if isinstance(content, str) and content:
+                    slash_events, slash_explicit = extract_slash_command_skills(
+                        conv_id=conv_id,
+                        step_index=s_idx,
+                        step_created_at=s_created,
+                        step_type=s_type,
+                        raw_content=content,
+                        inventory=inventory,
+                    )
+                    explicit_skills_in_conv |= slash_explicit
+                    extracted = slash_events
             elif s_type == "PLANNER_RESPONSE":
                 planner_steps += 1
+                in_tok = step.get("input_tokens")
+                cache_tok = step.get("cache_read_tokens")
+                out_tok = step.get("output_tokens")
+                if isinstance(in_tok, int) and in_tok > 0:
+                    total_input_tokens += in_tok
+                if isinstance(cache_tok, int) and cache_tok > 0:
+                    total_cache_read_tokens += cache_tok
+                    if cache_tok >= always_on_tier1_threshold:
+                        cached_planner_steps += 1
+                if isinstance(out_tok, int) and out_tok > 0:
+                    total_output_tokens += out_tok
                 tcs = step.get("tool_calls") or []
                 if isinstance(tcs, list) and tcs:
                     extracted = extract_planner_invocations(
@@ -1821,8 +1950,10 @@ def ingest_conversations(
                 conversation_id, title, workspace_uris, git_origin_urls,
                 created_at, updated_at, first_step_at, last_step_at,
                 total_steps, user_input_steps, planner_steps,
+                cached_planner_steps, total_input_tokens,
+                total_cache_read_tokens, total_output_tokens,
                 has_transcript, has_summary_db, ingested_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
             ON CONFLICT(conversation_id) DO UPDATE SET
                 title = excluded.title,
                 workspace_uris = excluded.workspace_uris,
@@ -1834,6 +1965,10 @@ def ingest_conversations(
                 total_steps = excluded.total_steps,
                 user_input_steps = excluded.user_input_steps,
                 planner_steps = excluded.planner_steps,
+                cached_planner_steps = excluded.cached_planner_steps,
+                total_input_tokens = excluded.total_input_tokens,
+                total_cache_read_tokens = excluded.total_cache_read_tokens,
+                total_output_tokens = excluded.total_output_tokens,
                 has_transcript = 1,
                 has_summary_db = excluded.has_summary_db,
                 ingested_at = excluded.ingested_at
@@ -1850,6 +1985,10 @@ def ingest_conversations(
                 len(steps),
                 user_steps,
                 planner_steps,
+                cached_planner_steps,
+                total_input_tokens,
+                total_cache_read_tokens,
+                total_output_tokens,
                 has_summary_db,
                 now_iso,
             ),
@@ -1895,6 +2034,11 @@ def run_report(conn: sqlite3.Connection, report_type: str, as_json: bool = False
                     COUNT(*) AS total_conversations,
                     SUM(has_transcript) AS with_transcript,
                     SUM(total_steps) AS total_steps,
+                    SUM(planner_steps) AS total_planner_steps,
+                    SUM(cached_planner_steps) AS total_cached_planner_steps,
+                    SUM(total_input_tokens) AS total_input_tokens,
+                    SUM(total_cache_read_tokens) AS total_cache_read_tokens,
+                    SUM(total_output_tokens) AS total_output_tokens,
                     MIN(first_step_at) AS earliest_step_at,
                     MAX(last_step_at) AS latest_step_at
                 FROM conversations
@@ -1941,6 +2085,20 @@ def run_report(conn: sqlite3.Connection, report_type: str, as_json: bool = False
             f"{inv['always_in_prompt_skills'] or 0} always-in-prompt "
             f"(~{inv['per_turn_prompt_tax_tokens'] or 0} Tier-1 tokens/turn)"
         )
+        tot_in = conv.get("total_input_tokens") or 0
+        tot_cache = conv.get("total_cache_read_tokens") or 0
+        tot_all_in = tot_in + tot_cache
+        tot_psteps = conv.get("total_planner_steps") or 0
+        tot_csteps = conv.get("total_cached_planner_steps") or 0
+        if tot_all_in > 0:
+            token_hit_pct = 100.0 * tot_cache / tot_all_in
+            prefix_hit_pct = (100.0 * tot_csteps / tot_psteps) if tot_psteps > 0 else 0.0
+            billed_savings_pct = 0.95 * token_hit_pct
+            print(
+                f"Empirical Cache: {tot_cache:,} cached / {tot_all_in:,} input tokens "
+                f"({token_hit_pct:.1f}% token hit, {prefix_hit_pct:.2f}% prefix turn hit, "
+                f"~{billed_savings_pct:.1f}% billed savings @ Gemini 4 95% discount)"
+            )
         print("-" * 100)
         print(f"{'KIND':<22} {'ACTION':<18} {'PROD':>7} {'TEST':>7} {'CONVS':>7} {'LAST SEEN':<20}")
         for r in subcmds:

@@ -23,7 +23,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
 
-export const CATEGORIES = ['game-dev', 'media', 'coding', 'workflows', 'writing', 'analytics'];
+export const CATEGORIES = ['game-dev', 'media', 'coding', 'workflows', 'writing', 'analytics', 'design'];
 export const HISTORICAL_CATEGORIES = [
   'game-dev',
   'media',
@@ -33,6 +33,7 @@ export const HISTORICAL_CATEGORIES = [
   'agents',
   'writing',
   'analytics',
+  'design',
   'standards',
 ];
 export const GRACE_DAYS = 30;

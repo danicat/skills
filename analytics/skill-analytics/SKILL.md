@@ -13,7 +13,7 @@ metadata:
   category: analytics
   tags: "agent-skills, transcripts, telemetry, usage, roi"
   author: Daniela Petruzalek (daniela@danicat.dev)
-  version: "0.3.0"
+  version: "0.4.0"
   catalog: https://skills.danicat.dev
 ---
 
@@ -61,11 +61,12 @@ The database maintains `4` tables and `5` analytical views. See [`references/sch
 ### Tables
 
 1. **`skills_inventory`**: Discovered skills across `builtin`, `plugin`, `global`, `workspace`, and `catalog` tiers, storing `is_always_in_prompt`, `tier1_tokens_est` (`name + description` routing tax), and `tier2_tokens_est` (`SKILL.md` body tokens).
-2. **`conversations`**: Metadata across the union of `conversation_summaries.db` and `brain/` transcript folders (`total_steps`, `user_input_steps`, `planner_steps`, `first_step_at`, `last_step_at`).
+2. **`conversations`**: Metadata across the union of `conversation_summaries.db` and `brain/` transcript folders (`total_steps`, `user_input_steps`, `planner_steps`, `cached_planner_steps`, `total_input_tokens`, `total_cache_read_tokens`, `total_output_tokens`, `first_step_at`, `last_step_at`).
 3. **`ingestion_state`**: File size, `mtime_ns`, and SHA-256 head watermarks per conversation for fast incremental updates.
 4. **`skill_events`**: Extracted skill events across conversation transcripts:
    - `direct_skill_view`: Direct `read_file` and legacy `view_file` initial reads (`page_number = 1`) on `*/<skill>/SKILL.md`.
    - `skill_resource_view`: Companion `references/`, `examples/`, `assets/`, `scripts/`, `evals/`, or `resources/` reads.
+   - `slash_command`: Built-in slash-command skill injections (`/<cmd> is a [Slash Command]: <SKILL>...`), attributed as `user_explicit` activations.
    - `cli_invocation`: CLI calls (`load`, `learn`, `run`, `find`, `show`, `list`, `status`, `update`, `forget`, `catalog`, `telemetry`) and direct script executions (`script_exec`, including `.py`, `.sh`, `.js`, `.ts`, `.go`).
    - `user_notation`: User prompt shortcuts (`modern_::`, `classic_//`, `find_:?`, including nested `::skill(params...)` expressions).
    - Tracks `trigger_mode` (`autonomous`, `user_explicit`, `rule_driven`) and `is_self_test` (`0` for production usage, `1` for self-tests or authoring).
@@ -73,7 +74,8 @@ The database maintains `4` tables and `5` analytical views. See [`references/sch
 ### Gemini 4 prompt tax and implicit caching
 
 Always-in-prompt skills impose two separate costs:
-- **Billed token cost (`cache_adjusted_tax_tokens`)**: Gemini 4 applies a `90%` implicit system-prompt cache discount after turn `1` of each conversation, so turn `1` pays full `tier1_tokens_est` while subsequent `planner_steps` pay `10%`.
+- **Uncached exposure (`cumulative_prompt_tax_tokens`)**: Full uncached Tier-1 exposure across every planner turn (`tier1_tokens_est * total_planner_steps`).
+- **Billed token cost (`cache_adjusted_tax_tokens`)**: Gemini 4 applies a `95%` implicit cache discount (cached input tokens cost `5%`, or `0.05x`). When transcripts log `input_tokens` and `cache_read_tokens`, `v_skill_roi` measures cached vs. uncached turns empirically via `cached_planner_steps` (`cache_read_tokens >= total_always_on_tier1_tokens`), falling back to turn `1` uncached + `5%` on subsequent turns when token telemetry is absent.
 - **Attention dilution (`tier1_tokens_est`)**: Every turn still passes `tier1_tokens_est` through model attention alongside all other installed skills, increasing routing interference as the prompt grows.
 
 ---

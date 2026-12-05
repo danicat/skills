@@ -30,6 +30,7 @@ const VALID_CATEGORIES = [
   'workflows',
   'writing',
   'analytics',
+  'design',
   'standards'
 ];
 

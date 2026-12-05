@@ -282,7 +282,7 @@
                 var f = doc.fields || {};
                 var rawSkill = (f.skill && f.skill.stringValue)
                   ? f.skill.stringValue
-                  : docId.replace(/^(game-dev|media|coding|workflows|traits|agents|writing|analytics|standards)-/, '');
+                  : docId.replace(/^(game-dev|media|coding|workflows|traits|agents|writing|analytics|design|standards)-/, '');
                 var sId = String(rawSkill || '').toLowerCase();
                 if (!sId) return;
                 if (!bySkill[sId]) {
