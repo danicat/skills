@@ -233,6 +233,13 @@
       "digest": "sha256:d37e4bf8cf8530b8c6ed3cdc59663bfa843eb3e6f37161088235aa2084875f2c"
     },
     {
+      "name": "plain-english",
+      "type": "skill-md",
+      "description": "Universal plain-English principles for clear, high-signal communication across agent replies, reports, documentation, tables, charts, diagrams, slides, imagery, and UI copy. Applies progressive disclosure, verdict-first framing, the Data-Information-Knowledge ladder, zero assumed context, and ASD-STE100 and HBR clarity principles. Activate when drafting, editing, or reviewing any human-facing text or visual presentation.",
+      "url": "https://skills.danicat.dev/writing/plain-english/SKILL.md",
+      "digest": "sha256:1de80f82473ba7901017bafa2b22bafef5e902b5dc3d99b97368370d32afcdcd"
+    },
+    {
       "name": "seo-optimizer",
       "type": "archive",
       "description": "Technical SEO and Generative Engine Optimization (GEO) guide for developer docs and engineering blogs. Splits human summary hooks from search description metadata, validates TechArticle JSON-LD, configures AI crawler robots.txt rules, and generates llms.txt indexes. Activate when auditing technical SEO, tuning pages for AI search grounding, or structuring frontmatter metadata.",

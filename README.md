@@ -82,6 +82,7 @@ Editorial guidelines, Inverted Pyramid hierarchy, AI slop removal, social copy, 
 * **[`deslopify`](writing/deslopify/SKILL.md)**: Re-write, edit, and purge text of common AI tropes, clichés, and formulaic filler using strict editorial guidelines.
 * **[`inverted-pyramid`](writing/inverted-pyramid/SKILL.md)**: Action-first, summary-first information hierarchy for technical documentation and developer guides.
 * **[`my-voice`](writing/my-voice/SKILL.md)**: Daniela Petruzalek's personal writer voice reference (6 stylistic parameters and final editorial filter), shared as a template for building your own voice skill.
+* **[`plain-english`](writing/plain-english/SKILL.md)**: Universal plain-English communication principles for clear, high-signal writing and presentation across replies, reports, errors, articles, tables, dashboards, diagrams, slides, and UI copy.
 * **[`seo-optimizer`](writing/seo-optimizer/SKILL.md)**: Technical SEO and Generative Engine Optimization (GEO) for developer blogs and documentation, including metadata split (summary vs. description), heading hierarchies, and `llms.txt` generation.
 * **[`social-copy`](writing/social-copy/SKILL.md)**: Draft, audit, and optimize high-performing technical and developer social media copy across LinkedIn, Twitter/X, Bluesky, Instagram, Reddit, and Threads.
 
