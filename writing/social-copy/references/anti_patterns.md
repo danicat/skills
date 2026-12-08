@@ -33,6 +33,10 @@ Watch out for generic filler phrases that substitute hype for substance:
 - **Negative parallelism:** Avoid repetitive *"It's not just about X, it's about Y"* structures. State what it is directly.
 - **Mid-sentence em dashes:** Never use mid-sentence em dashes, en dashes, or spaced double hyphens. Split clauses with periods, commas, or colons.
 - **Rule-of-threes addiction:** Avoid forcing ideas into artificial triplets when two or four points match reality better.
+- **Invented synonyms for established community terms:** Never replace recognized ecosystem terms from the source material (such as Agent Skills or skills) with made-up paraphrases (*"Markdown skills"*, *"team playbooks"*). Using the real term keeps peer credibility intact.
+- **Smug or revisionist hooks:** Avoid patronising reframes that lecture the industry or imply false history (such as *"Turns out we were barely using the protocol"*). State what actually changed instead.
+- **Slogan-like wordplay:** Cut cute parallel phrasing that reads like ad copy or a tired tagline (such as *"built once instead of once per editor"*).
+- **Redundant middle paragraphs and padded wrap-ups:** Do not spend a second paragraph restating what Line 1 already established, and do not tack on an inflated summary sentence before the link. Once the concrete examples land, link and stop.
 
 ---
 
@@ -86,5 +90,6 @@ Before presenting or scheduling social copy, verify:
 - [ ] Architecture trade-offs name what was sacrificed (memory, CPU, or complexity).
 - [ ] Zero unverified hype appears.
 - [ ] Every product or API capability claim is verified against the full source article and official documentation (never narrow multi-feature APIs or distort analogies into false claims).
+- [ ] All technical and ecosystem nouns match established community terminology from the source article (no invented synonyms).
 - [ ] Every first-person reaction, opinion, or quote comes directly from the author's own text or messages.
 - [ ] **At least one native media item** (diagram, screenshot, video, or code card) is attached in frontmatter. Naked text-only posts are prohibited.

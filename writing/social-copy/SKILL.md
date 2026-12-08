@@ -11,7 +11,7 @@ metadata:
   category: writing
   tags: "social-media, developer-marketing, copywriting, campaigns, devrel"
   author: Daniela Petruzalek (daniela@danicat.dev)
-  version: "0.5.2"
+  version: "0.5.3"
   catalog: https://skills.danicat.dev
 ---
 
@@ -42,7 +42,7 @@ Load only the reference files needed for the target channels:
 
 ## 2. Core voice and hook judgment
 
-1. **Peer-to-peer engineering voice**: Write like a senior engineer speaking to peers. Name the concrete bottleneck, metric, or failure mode in Line 1, state real trade-offs (memory, latency, complexity), and use exact technical nouns (*lock-free ring buffer*, *connection pool*) instead of slogans.
+1. **Peer-to-peer engineering voice**: Write like a senior engineer speaking to peers. Name the concrete bottleneck, metric, or failure mode in Line 1, state real trade-offs (memory, latency, complexity), and use exact technical and community nouns (*lock-free ring buffer*, *connection pool*, *Agent Skills*, *skills*) instead of slogans or invented synonyms.
 2. **Zero fabricated author voice (never put words in the author's mouth)**: Never invent first-person quotes, emotions, excitement, anecdotes, or personal reactions absent from the author's real writing or interview.
 3. **One hero idea per post (less is more)**: Focus each post on one core idea instead of summarizing the whole article. Save secondary angles and trade-offs for the blog post or a follow-up wave.
 4. **Hook economy without banned-word lists**: The visible preview before `...see more` (`140` chars on mobile, `210` chars on desktop) carries the highest opportunity cost. Static banned-word lists fail in both directions: synthetic copy passes by dodging listed words, while genuine personal milestones get blocked. Judge the opening lines by reader utility: within two seconds, does a cold reader see a concrete engineering problem or outcome rather than author housekeeping (*"I've been quiet lately"*, *"In Part 3 of my series"*)?
@@ -129,7 +129,7 @@ Run these checks alongside [references/anti_patterns.md](references/anti_pattern
 1. **Line-1 deletion test**: Delete Sentence 1 temporarily; if Sentence 2 opens with stronger technical tension, keep Sentence 2 as your opener.
 2. **Cold-stranger test**: Confirm the first `140` characters address an engineering problem or result rather than the author's posting schedule.
 3. **Question-hook answer prediction test**: Before using a question hook, predict what a cold reader answers in `1` second. Cut it if the default answer is *"I don't care"* or a shrug; only keep a question hook when the predictable answer sets up an immediate twist or shared pain point.
-4. **Subtraction pass**: Delete every sentence, clause, or parenthetical where *"What breaks if I delete this?"* has no real answer.
+4. **Subtraction pass**: Delete any middle paragraph that restates the hook, any padded summary sentence before the link, and every sentence, clause, or parenthetical where *"What breaks if I delete this?"* has no real answer. Stop once the concrete point lands.
 5. **Formatting and link check**: Place primary URLs directly in the post body on LinkedIn, X, `Bluesky`, Threads, and Reddit instead of hiding them in a first comment. Avoid Unicode bold fonts and mid-sentence em dashes, attach descriptive `alt` text to every image, and respect platform hashtag caps (`0` on X, `1` on Threads, `0` to `1` on `Bluesky`, `1` to `3` on LinkedIn, `3` to `5` on Instagram).
 
 ### Stage 6: Per-post approval and cadence check
