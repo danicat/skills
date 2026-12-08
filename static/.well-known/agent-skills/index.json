@@ -235,9 +235,9 @@
     {
       "name": "plain-english",
       "type": "skill-md",
-      "description": "Universal plain-English principles for clear, high-signal communication across agent replies, reports, documentation, tables, charts, diagrams, slides, imagery, and UI copy. Applies progressive disclosure, verdict-first framing, the Data-Information-Knowledge ladder, zero assumed context, and ASD-STE100 and HBR clarity principles. Activate when drafting, editing, or reviewing any human-facing text or visual presentation.",
+      "description": "Universal plain-English principles for clear, high-signal communication across agent replies, prompts, skills, reports, documentation, tables, charts, diagrams, slides, imagery, and UI copy. Applies progressive disclosure, verdict-first framing, the Data-Information-Knowledge ladder, zero assumed context, and ASD-STE100 and HBR clarity principles. Activate when drafting, editing, or reviewing any text, prompt, or visual presentation.",
       "url": "https://skills.danicat.dev/writing/plain-english/SKILL.md",
-      "digest": "sha256:1de80f82473ba7901017bafa2b22bafef5e902b5dc3d99b97368370d32afcdcd"
+      "digest": "sha256:52ecab99ce654b5d1cebc4ec6dcee8ad971115c224d8d350011a8ab2e688ce67"
     },
     {
       "name": "seo-optimizer",

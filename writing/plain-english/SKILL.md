@@ -2,23 +2,23 @@
 name: plain-english
 description: >
   Universal plain-English principles for clear, high-signal communication across
-  agent replies, reports, documentation, tables, charts, diagrams, slides,
-  imagery, and UI copy. Applies progressive disclosure, verdict-first framing,
-  the Data-Information-Knowledge ladder, zero assumed context, and ASD-STE100
-  and HBR clarity principles. Activate when drafting, editing, or reviewing any
-  human-facing text or visual presentation.
+  agent replies, prompts, skills, reports, documentation, tables, charts,
+  diagrams, slides, imagery, and UI copy. Applies progressive disclosure,
+  verdict-first framing, the Data-Information-Knowledge ladder, zero assumed
+  context, and ASD-STE100 and HBR clarity principles. Activate when drafting,
+  editing, or reviewing any text, prompt, or visual presentation.
 license: Apache-2.0
 metadata:
   category: writing
   tags: "plain-english, communication, clarity, technical-writing, data-storytelling, presentation, ux-writing"
   author: Daniela Petruzalek (daniela@danicat.dev)
-  version: "0.1.0"
+  version: "0.1.1"
   catalog: https://skills.danicat.dev
 ---
 
 # Plain English
 
-Respect the reader's time. Say what matters first, cut noise, and match every detail to what the reader needs to decide or act. These principles apply to any author, any English dialect, and every human-facing surface: chat replies, status reports, articles, documentation, tables, charts, diagrams, slides, imagery, and UI copy.
+Respect the reader's time. Say what matters first, cut noise, and match every detail to what the reader needs to decide or act. These principles apply to any author, any English dialect, and every surface read by a human or a cold model: chat replies, prompts, skills, status reports, articles, documentation, tables, charts, diagrams, slides, imagery, and UI copy.
 
 ---
 
@@ -79,14 +79,18 @@ Cut throat-clearing openers, obvious restatements ("free ($0.00)"), and decorati
 
 ## 5. Zero assumed context
 
-Calibrate strictly to your target audience's baseline and assume nothing beyond it.
+**Zero context applies to the reader, not the writer.** Terms that feel natural to you because you have been working inside a project umbrella (internal codenames, pipeline phases, coined compound names) are undecodable to a cold reader. Calibrate strictly to the reader's baseline and assume nothing beyond it.
 
 - **Match the reader's floor**: Python developers know Python, not your agent framework. Experienced agent developers know tool loops, not your internal conventions.
+- **Prompts and skills have cold readers**: When writing a prompt, skill, or subagent brief, assume the target model knows nothing about your broader project or sibling prompts. State what the system does, what the role owns, and what inputs it receives in plain English.
 - **Never assign homework**: Readers rarely share the author's own work history. Pitch every article as standalone, drop "Part 4" labels that make a post feel like required reading, and briefly recap any earlier piece you reference.
 - **Explain rare terms on first mention**: Explain specialized or uncommon concepts clearly on their first appearance in the corpus, or give a plain one-sentence summary with a link to source material.
 
-> **Before:** "In Part 4 of our series, we wire up RFC 9110 conditional validators with our custom refresh loop."
+> **Before (article):** "In Part 4 of our series, we wire up RFC 9110 conditional validators with our custom refresh loop."
 > **After:** "This guide shows how to skip re-downloading unchanged docs using HTTP ETags (version tags a server returns so clients can check if a file changed)."
+
+> **Before (cold-reader prompt):** "You are the Research Gate for the Aurora Double-Loop memory engine."
+> **After:** "You decide whether an unresolved question from a past coding session warrants external web research. Review each candidate note below and approve only questions that cannot be answered from local files."
 
 ---
 
