@@ -9,11 +9,18 @@
       "digest": "sha256:5118487b158079213aa053d8e411c567b468c2997d8969405a2bd30e70dbaa13"
     },
     {
+      "name": "advocu",
+      "type": "archive",
+      "description": "List, draft, and update Google Developer Experts (GDE) activities in Advocu across content creation, public speaking, workshops, mentoring, product feedback, Googler interactions, and impact stories. Activate when logging, drafting, fetching, or updating GDE activities in Advocu.",
+      "url": "https://skills.danicat.dev/.well-known/agent-skills/advocu.tar.gz",
+      "digest": "sha256:9467c25eb62234877663d27c6e5bdb8afd312b16f4a80e156a3431a4809fd523"
+    },
+    {
       "name": "brainstorm",
       "type": "skill-md",
-      "description": "Divergent ideation and option-generation engine that breaks LLM mode collapse using symmetry-breaking algorithms and optional parallel subagent dispatch. Applies taboo deflection, assumption inversion, tension breaking, cross-domain transfer, and testable bets to generate 3 high-conviction proposals per run, or fans out identical instructions across N subagents before reducing consensus and outlier breakthroughs. Activate on brainstorm(N) or when exploring non-obvious solutions, architectures, or creative directions.",
+      "description": "Divergent ideation workflow that avoids textbook defaults to generate 3 distinct, testable options per run, or fans out across N parallel subagents and clusters consensus versus outlier ideas. Activate on brainstorm(N) or when exploring non-obvious solutions, architectures, or creative directions.",
       "url": "https://skills.danicat.dev/workflows/brainstorm/SKILL.md",
-      "digest": "sha256:f0476d729bf553df42871fdcacabeafd6b7ced832af586b4e27412ab955595f2"
+      "digest": "sha256:ccb49182793da5cb1c3f13fc1c9d9ff6ed35a05f9c5a62ecf3160d8651bf75d4"
     },
     {
       "name": "discovery",
@@ -32,9 +39,9 @@
     {
       "name": "intercom",
       "type": "archive",
-      "description": "Cross-project and cross-session collaboration between Antigravity agents using scripts/session.py. Messages active peer sessions or starts new sessions in another project with automatic return-address headers. Activate when collaborating between agents in different projects, handing off tasks across workspaces, or messaging another session.",
+      "description": "Exchange messages with active peer sessions or start new sessions in another project. Activate when collaborating between agents in different projects, handing off tasks across workspaces, or messaging another session.",
       "url": "https://skills.danicat.dev/.well-known/agent-skills/intercom.tar.gz",
-      "digest": "sha256:29800eabfe46c81dadbce9d76c6882dfa55cd574e7ad3f79e9488a4c68fc9844"
+      "digest": "sha256:1a9be4518d881e8167a9a0d89bd62d3dda0df7148c015685d4ae7d55bab8cb70"
     },
     {
       "name": "less-is-more",
@@ -46,23 +53,23 @@
     {
       "name": "parallel",
       "type": "archive",
-      "description": "General-purpose task parallelization and agent scaling engine. Orchestrates concurrent subagents for research, analysis, writing, coding, planning, and evaluation across numeric budgets (DOP) or automatic sizing (auto). Enforces non-blocking coordination, disjoint task partitioning, and agent racing or tournament selection. Activate when the user requests parallel execution, specifies a concurrency budget, or asks for concurrent subagents.",
+      "description": "General-purpose task parallelization and subagent orchestration. Orchestrates concurrent subagents for research, analysis, writing, coding, planning, and evaluation across numeric budgets (DOP) or automatic sizing (auto). Enforces non-blocking coordination, disjoint task partitioning, and agent racing or tournament selection. Activate when the user requests parallel execution, specifies a concurrency budget, or asks for concurrent subagents.",
       "url": "https://skills.danicat.dev/.well-known/agent-skills/parallel.tar.gz",
-      "digest": "sha256:1cd6e72013fe8d3dc4b16b232e25b03403e46340388361109f5ca4e2008c1849"
+      "digest": "sha256:692700032177d6dbfc49e0f90c43233e012795da0fa243cf306f467511623358"
     },
     {
       "name": "show-me-the-money",
       "type": "skill-md",
-      "description": "Mine project conversation history and git logs using a Map-Reduce workflow with parallel Gemini 4 Hydrogen agy CLI workers to recover unimplemented features. Scans all sessions in the current project by default, running one worker per session in the Map step and resolving the latest snapshot in the Reduce step. Activate when looking for forgotten features, mining past sessions for unfinished work, or asking \"what did I forget to build?\".",
+      "description": "Mine past project sessions and git history to recover discussed features that never shipped, deduplicated into a prioritized backlog. Activate when looking for forgotten features, mining past sessions for unfinished work, or asking \"what did I forget to build?\".",
       "url": "https://skills.danicat.dev/workflows/show-me-the-money/SKILL.md",
-      "digest": "sha256:a7b91af5e34fcad0ee98d1d221707f852fdc067a7e582c074e96d5a972ed5021"
+      "digest": "sha256:cc35fd6a72d8ec8131d571def9754de6819acc76b7e505d17e845fdf06375396"
     },
     {
       "name": "skill-optimizer",
       "type": "archive",
       "description": "Comprehensive guide to develop and improve Agent Skill performance. Contains best practices for skill formatting (frontmatter and metadata), naming, descriptions, fine-tuning activation triggers, evaluations, production-readiness and open sourcing. Activate when developing new skills or refining existing ones.",
       "url": "https://skills.danicat.dev/.well-known/agent-skills/skill-optimizer.tar.gz",
-      "digest": "sha256:e979a53bdc65d436ec3acdae6c74d1491e8a2b7e07009793f4140df6541fa22c"
+      "digest": "sha256:dc12e29998776fd2bad543e45748948353d6344791a5e456176a83b64ae40323"
     },
     {
       "name": "spike",
@@ -83,105 +90,112 @@
       "type": "skill-md",
       "description": "Contrarian simplification, red-teaming, and Occam's Razor review for software architecture, PRDs, agent workflows, and technical designs. Challenges feature creep, speculative abstractions, and bloated specs by proposing minimum viable primitives that deliver 90% of value with 10% of moving parts. Delegates reviews to an isolated subagent by default to avoid confirmation bias. Activate when pruning bloated designs, red-teaming specs, or finding the simplest path to production.",
       "url": "https://skills.danicat.dev/workflows/uno-reverse/SKILL.md",
-      "digest": "sha256:4083d136362d4a787d769c93975f0f8e58209d651f24999d0eefc84979aadbee"
+      "digest": "sha256:a17f0a0ee712c3827d0941f64947c356faf1321841b9ace2753aa3b80466ffe8"
     },
     {
       "name": "buffer-analytics",
       "type": "archive",
-      "description": "Collect and analyze social media data from Buffer in a local SQLite database. Stores your full post history and metrics across connected channels (such as LinkedIn, X/Twitter, Bluesky, and others) so you can run SQL queries or view reports on engagement, clicks, and views. Activate when you need to analyze social media performance, find the best days or times to post, identify top-performing content, or query Buffer data with SQL.",
+      "description": "Collect and analyze social media performance data from Buffer. Tracks your full post history and metrics across connected channels (such as LinkedIn, X/Twitter, Bluesky, and others) so you can run reports or ad-hoc SQL queries on engagement, clicks, and views. Activate when analyzing social media performance, finding the best days or times to post, identifying top-performing content, or querying Buffer data.",
       "url": "https://skills.danicat.dev/.well-known/agent-skills/buffer-analytics.tar.gz",
-      "digest": "sha256:e88b203f403f8ed9d419b0b379894bd41dbefa3fc2008dc1fa6c69bc4b2da627"
+      "digest": "sha256:4d53d6f07d6e55336698a7849a2f9da1cd3467f2d2eedb84c343b7ec4e5f63b3"
     },
     {
       "name": "google-analytics",
       "type": "archive",
-      "description": "Collect and analyze Google Analytics 4 (GA4) website data in a local SQLite database. Stores pageviews, active users, reading dwell time, traffic sources, and outbound clicks so you can run SQL queries or view reports on site performance. Activate when analyzing website traffic, measuring reader engagement and dwell time, evaluating the impact of site updates or milestones, or querying Google Analytics with SQL.",
+      "description": "Collect and analyze Google Analytics 4 (GA4) website data. Tracks pageviews, active users, reading dwell time, traffic sources, and outbound clicks so you can run reports or ad-hoc SQL queries on site performance. Activate when analyzing website traffic, measuring reader engagement and dwell time, evaluating the impact of site updates or milestones, or querying Google Analytics data.",
       "url": "https://skills.danicat.dev/.well-known/agent-skills/google-analytics.tar.gz",
-      "digest": "sha256:db8b0df00f3fda088a794d09d06d7bc6396aaae2de7c189858edce4fdff85c58"
+      "digest": "sha256:5b966c44d0cc4082c4a97b14fb1c2e9eef73e9008cc9d4a254462d4a04583fac"
     },
     {
       "name": "pagespeed-insights",
-      "type": "skill-md",
-      "description": "Run and extract Google PageSpeed Insights Mobile and Desktop audits via the v5 REST API (runPagespeed) or pagespeed.web.dev SSR window variables. Returns CrUX Core Web Vitals (LCP, INP, CLS) and Lighthouse lab diagnostics (TBT, FCP, Speed Index) without DOM snapshots. Activate when auditing a live URL or pagespeed.web.dev report or fixing Core Web Vitals.",
-      "url": "https://skills.danicat.dev/analytics/pagespeed-insights/SKILL.md",
-      "digest": "sha256:ef9a0800b69973bcdead96a6f8697a4b3f24e1f52a70541c23c51c4520a1f749"
+      "type": "archive",
+      "description": "Run Mobile and Desktop PageSpeed Insights audits to inspect CrUX Core Web Vitals (LCP, INP, CLS) and Lighthouse lab diagnostics (TBT, FCP, Speed Index). Activate when auditing a live URL, inspecting a pagespeed.web.dev report, or fixing Core Web Vitals.",
+      "url": "https://skills.danicat.dev/.well-known/agent-skills/pagespeed-insights.tar.gz",
+      "digest": "sha256:c2cf9662462486184af2c8cc14db547438c946cbcf3c4f72d352dfd24bc9788b"
     },
     {
       "name": "search-analytics",
       "type": "archive",
-      "description": "Collect and analyze Google Search Console organic search data in a local SQLite database. Stores clicks, impressions, click-through rates (CTR), average ranking positions, and landing pages so you can run SQL queries or view performance reports. Activate when analyzing Google Search traffic, tracking keyword rankings, finding SEO content optimization opportunities, or querying Search Console data with SQL.",
+      "description": "Collect and analyze Google Search Console organic search data. Tracks clicks, impressions, click-through rates (CTR), average ranking positions, and landing pages so you can run reports or ad-hoc SQL queries on search performance. Activate when analyzing Google Search traffic, tracking keyword rankings, finding SEO content optimization opportunities, or querying Search Console data.",
       "url": "https://skills.danicat.dev/.well-known/agent-skills/search-analytics.tar.gz",
-      "digest": "sha256:d5098c0b2a468ebe6f804b7b49521830e991024bb8c012fa30feaf113add02bc"
+      "digest": "sha256:ddf0366542944899f515dfb391517429068500b2af9ab38f30b870bf2c29dbf7"
     },
     {
       "name": "skill-analytics",
       "type": "archive",
-      "description": "Mine and analyze Agent Skill usage, prompt-tax ROI, and trigger attribution from conversation transcripts in a local SQLite database. Scans conversation transcripts and installed skill tiers (built-in, plugin, global, workspace, and catalog) to detect zero-use shelfware and tune activation descriptions. Activate when analyzing skill usage over time, auditing system-prompt token overhead, measuring autonomous vs. explicit (::skill or //skill) triggers, or querying conversation skill events with SQL.",
+      "description": "Mine and analyze Agent Skill usage, prompt-tax ROI, and trigger attribution from conversation transcripts. Scans conversation history and installed skill tiers (built-in, plugin, global, workspace, and catalog) to detect zero-use shelfware and tune activation descriptions. Activate when analyzing skill usage over time, auditing system-prompt token overhead, measuring autonomous vs. manual shortcut triggers, or querying conversation skill events.",
       "url": "https://skills.danicat.dev/.well-known/agent-skills/skill-analytics.tar.gz",
-      "digest": "sha256:a8d083062396f852cba0aa005cd215289db8f40b02eeeb9ef9baa72e95d4e53c"
+      "digest": "sha256:a91793b1f8c0c9085dc20c8f361bcdb570530a433782aee1c19328b6f614adbd"
     },
     {
       "name": "ebitengineer",
       "type": "archive",
-      "description": "Engineering architecture and best practices for building 2D games in Go using Ebitengine (v2). Covers modular game architecture, scene state machines, virtual resolution scaling, delta-time physics, zero-allocation draw loops, sprite sheet and AnimationController playback, 4-byte aligned 44.1 kHz stereo PCM audio, Kage shaders, and WebAssembly builds. Activate when building, optimizing, or debugging 2D games in Go, or compiling Ebitengine games to WebAssembly.",
+      "description": "Engineering architecture and best practices for building 2D games in Go using Ebitengine (v2). Covers modular game architecture, scene state machines, virtual resolution scaling, delta-time physics, zero-allocation draw loops, sprite animation, stereo audio, Kage shaders, and WebAssembly builds. Activate when building, optimizing, or debugging 2D games in Go, or compiling Ebitengine games to WebAssembly.",
       "url": "https://skills.danicat.dev/.well-known/agent-skills/ebitengineer.tar.gz",
-      "digest": "sha256:b621ce720042c8b34a8de73b55e914d26360de0bdee144ece517881ae88093d6"
+      "digest": "sha256:85c970bbda54dc26f4cb5b161b7441b0f2eb7302cd3dd11dc7bed91642f4a8b2"
     },
     {
       "name": "game-design",
       "type": "archive",
       "description": "Interactive 2D game design workflow and Game Design Document (GDD) authoring guide. Structures co-creation through one-decision-at-a-time interviews covering genre, camera projection, core loops, win/loss rules, controls, 2D HD or pixel-art sprite pipelines, and procedural or AI audio and cutscenes into GDD.md. Activate when conceptualizing a 2D game, defining mechanics, or authoring a Game Design Document.",
       "url": "https://skills.danicat.dev/.well-known/agent-skills/game-design.tar.gz",
-      "digest": "sha256:5828f5a9158ec5c5cf6396c5f8ec3979845b5445a4d8eb006a0ca701ef1a320f"
+      "digest": "sha256:869edd9857ebb860c25aff572b7805a79589cec6908949213a1160ee19f5216e"
+    },
+    {
+      "name": "mega-drive-dev",
+      "type": "archive",
+      "description": "Hardware-accurate programming reference for the Sega Mega Drive (Genesis) and Mega CD (Sega CD). Covers 68000/Z80 memory maps, VDP registers, DMA budgets, YM2612/PSG audio, Mega CD Gate Array, Word-RAM, Graphics ASIC, PCM, CD-BIOS, hardware caveats, and undocumented features like Direct Color DMA. Use when building, debugging, or optimizing Mega Drive or Mega CD games, demos, audio drivers, or emulators.",
+      "url": "https://skills.danicat.dev/.well-known/agent-skills/mega-drive-dev.tar.gz",
+      "digest": "sha256:aa72e1d4aa7ce1497034bffc46cc5774dec8050c9ea784e68baf2a91b374600c"
     },
     {
       "name": "procedural-music",
       "type": "archive",
-      "description": "Pure-code procedural music composition guide and .music DSL for polyphonic BGM in Ebitengine. Compiles 4-byte aligned 16-bit 44.1 kHz stereo PCM soundtracks via a pure-Go SEGA Mega Drive YM2612 4-op FM + PolyBLEP SN76489 PSG synth or macOS CoreAudio (-apple gs_instruments.dls), with music-theory validation.",
+      "description": "Compose and validate original looping game soundtracks from plain-text .music scores using retro 16-bit synth or macOS real-instrument playback for Ebitengine. Activate when writing or validating procedural game BGM.",
       "url": "https://skills.danicat.dev/.well-known/agent-skills/procedural-music.tar.gz",
-      "digest": "sha256:502a563ac548dc5de0a8f6797afa26aba59b6a64eac2d5627a9f43dc628d9691"
+      "digest": "sha256:a4436da239e8b6ae7240236393b597c281a81f526aad78d69d134a113ca866c7"
     },
     {
       "name": "procedural-sfx",
       "type": "archive",
-      "description": "Pure-code procedural game sound effect (SFX) synthesis engine and .sfx DSL for Ebitengine. Compiles 4-byte aligned 16-bit 44.1 kHz stereo PCM cues in memory with PolyBLEP anti-aliasing, 18 archetype presets, duty and SVF filter sweeps, Galois LFSR chiptune noise, 2-operator FM, soft-clipping, boundary micro-fades, and acoustic QA validation.",
+      "description": "Synthesize and validate retro and arcade game sound effects from plain-text .sfx scripts for Ebitengine with zero external audio files. Activate when creating or tuning game SFX.",
       "url": "https://skills.danicat.dev/.well-known/agent-skills/procedural-sfx.tar.gz",
-      "digest": "sha256:dd461a9ec2f2c74dd8d366c34e2a80afd9d2955c47ed5dab7e397b020fcf5137"
+      "digest": "sha256:5234aa9540db83c5729a3fae7f634da5a563189f65a7a814729c3989407f107c"
     },
     {
       "name": "sprite-design",
       "type": "archive",
-      "description": "Guide and .sprite engine for 2D game sprites, tilesets, and frame animations in Ebitengine. Covers the two-step AI character sheet to chroma-key grid pipeline with nano-banana, normalization into .sprite, .aseprite, .png, and .json containers, procedural SDF sprites, visual QA checks, and zero-allocation AnimationController state machines.",
+      "description": "Guide and .sprite engine for 2D game sprites, tilesets, and frame animations in Ebitengine. Covers the two-step AI character sheet to chroma-key grid pipeline with nano-banana, normalization into .sprite, .aseprite, .png, and .json containers, procedural sprites, visual QA checks, and zero-allocation frame animation for Ebitengine.",
       "url": "https://skills.danicat.dev/.well-known/agent-skills/sprite-design.tar.gz",
-      "digest": "sha256:2107369ef7b9fa0cf45357b5402b4779cbe8846f6f25ce0cb509492c9c4b9059"
+      "digest": "sha256:c19a4acd2cdbb065774d8ecd7346e55513ec3b2f798de385d27e675161bd053b"
     },
     {
       "name": "vibe-game-developer",
       "type": "skill-md",
       "description": "Workflow router and orchestrator for building 2D games in Go with Ebitengine. Coordinates game design and GDD creation (game-design), engine architecture and WebAssembly builds (ebitengineer), 2D HD and pixel-art sprites (sprite-design and nano-banana), procedural and AI audio and video cutscenes (procedural-sfx, procedural-music, lyria, and gemini-omni), Go verification (godoctor), and multi-agent scaling (swarm-coding, parallel).",
       "url": "https://skills.danicat.dev/game-dev/vibe-game-developer/SKILL.md",
-      "digest": "sha256:9efbebf76d85a2d2c177ce154a4ac34a55a8cfc637650da7c1f4c33a68fa7720"
+      "digest": "sha256:5024a0f944f8b0689ce10d224e4a418e0d54b61eb611b62e9118f7112835493b"
     },
     {
       "name": "gemini-omni",
       "type": "archive",
-      "description": "Generate, animate, edit, interpolate, extend, and upscale video clips (3 to 15 seconds, 360p to 4K at 24 FPS) with native synchronized audio using Gemini Omni 1.2 Flash (gemini-omni-1.2-flash) via uv run scripts/omni.py and the Google Gen AI Interactions API across Gemini Enterprise / Vertex AI (global) and Gemini API. Activate when creating videos from text or images, editing or extending clips, or upscaling video resolution.",
+      "description": "Generate, animate, edit, extend, and upscale short videos (3s to 15s, up to 4K) with synchronized audio from text, images, or video clips using Gemini Omni. Activate when creating videos from text or images, editing or extending clips, or upscaling video.",
       "url": "https://skills.danicat.dev/.well-known/agent-skills/gemini-omni.tar.gz",
-      "digest": "sha256:ebbd0a6c63b9ad9dff6e3e2b9727e9f93df2738507702931a9c728ef7e2fb284"
+      "digest": "sha256:f8202071d08b5faa482f686d1cc7f721f2aa99262865b08206c675598e531eb9"
     },
     {
       "name": "lyria",
       "type": "archive",
-      "description": "Generate 44.1 kHz stereo music, full songs with lyrics, and instrumental tracks from text prompts or reference images using Google Lyria models (lyria-3.5, lyria-3-clip-preview, lyria-3-pro-preview) via uv run scripts/lyria.py, the gemini-api CLI, or Google Gen AI SDKs across Gemini Enterprise / Vertex AI (global) and Gemini API. Activate when composing soundtracks, generating songs, or creating audio from images.",
+      "description": "Generate songs with lyrics, instrumental tracks, and image-inspired soundtracks using Google Lyria. Activate when composing music or audio tracks from text or images.",
       "url": "https://skills.danicat.dev/.well-known/agent-skills/lyria.tar.gz",
-      "digest": "sha256:7e2c93c11a009601b334fdd7a2305d50a0eb900cb560c24d682174bd4bcd0249"
+      "digest": "sha256:fd013f8e473d65198215c9883e2d4a3db4821f0cd599e4526829d94fb027a22f"
     },
     {
       "name": "nano-banana",
       "type": "archive",
-      "description": "Conversational image generation and multimodal editing with Google Nano Banana models via uv run scripts/banana.py, the gemini-api CLI, and Google Gen AI SDKs. Generates up to 4K visuals, panoramas, character sheets, and chroma-key sprite grids with multi-image reference consistency and Search grounding. Activate when generating or editing images, sprites, or art, or when asked to \"banana\" an image.",
+      "description": "Generate and edit images up to 4K, including panoramas, character sheets, and sprite grids with multi-image reference consistency and Search grounding. Activate when generating or editing images, sprites, or art, or when asked to \"banana\" an image.",
       "url": "https://skills.danicat.dev/.well-known/agent-skills/nano-banana.tar.gz",
-      "digest": "sha256:816f91ade24ed78616dad53ad2b1c438968433f15f562298e5e0e6ac008e65b0"
+      "digest": "sha256:c3d0667c419255838bb07bc32b3a0c9c9345d088e88808e81fd598402f064aa4"
     },
     {
       "name": "design-docs",
@@ -193,23 +207,23 @@
     {
       "name": "godoctor",
       "type": "archive",
-      "description": "Developer tooling and architectural safety rules for Go. Orchestrates high-level Go toolchain and static analysis utilities (gofmt, goimports, go vet, modernize, golangci-lint, deadcode), guards edits with compiler rollback gates, eliminates blind spots via Selene mutation testing, and enables fast test and coverage analytics with TestQuery SQLite queries. Activate when writing or refactoring Go code, fixing compilation or test failures, auditing test thoroughness, or enforcing idiomatic Go standards.",
+      "description": "Go development workflow and style guide using GoDoctor for guarded edits, build and lint checks, mutation testing, and test coverage queries. Activate when writing or refactoring Go code, fixing compilation or test failures, auditing test thoroughness, or enforcing idiomatic Go standards.",
       "url": "https://skills.danicat.dev/.well-known/agent-skills/godoctor.tar.gz",
-      "digest": "sha256:5a551b3321dba03960af92dbfe7c8284760f27e079d8bc1cf5098022ef5d2946"
+      "digest": "sha256:1b663ab2eeb73c81779b882f516bc0e748be2d2aa4df6cc32e402d33b20d6521"
     },
     {
       "name": "google-oss",
       "type": "archive",
       "description": "Compliance and licensing guide for Google Open Source repositories and personal open-source projects published by Googlers. Enforces source file license headers (such as Apache-2.0) using addlicense, verifies license files, inserts required non-official product disclaimers, and audits pre-release compliance. Activate when preparing Google Open Source or Googler personal projects for release, applying copyright headers, or adding required disclaimers.",
       "url": "https://skills.danicat.dev/.well-known/agent-skills/google-oss.tar.gz",
-      "digest": "sha256:b957a9581d8a4d880eccb17af022faea1daccd454b147ec2c8b5876f23b27f55"
+      "digest": "sha256:0b32b802a8a2f5f79315280ca6fe7741e21ba9b360d05a7e80c5c40da4cc5d30"
     },
     {
       "name": "buffer",
       "type": "archive",
       "description": "Manage, draft, schedule, and publish social media content across connected channels (LinkedIn, X/Twitter, Bluesky, Threads, and Instagram) using the Buffer CLI (@bufferapp/cli). Covers channel discovery, dry-run validation, approval-gated queue scheduling, draft ideas, and live schema inspection. Activate when scheduling social media posts, inspecting Buffer channels, or automating social publishing workflows.",
       "url": "https://skills.danicat.dev/.well-known/agent-skills/buffer.tar.gz",
-      "digest": "sha256:a94b48a6d873128534ebc58ebcb7502665791f3ab0a8567adddcb53214994fa7"
+      "digest": "sha256:98c008b6692a1552fc4c2bb156aa7e298c179bc2ece740343d07293f3b5a6769"
     },
     {
       "name": "deslopify",
@@ -235,30 +249,37 @@
     {
       "name": "plain-english",
       "type": "skill-md",
-      "description": "Universal plain-English principles for clear, high-signal communication across agent replies, prompts, skills, reports, documentation, tables, charts, diagrams, slides, imagery, and UI copy. Applies progressive disclosure, verdict-first framing, the Data-Information-Knowledge ladder, zero assumed context, and ASD-STE100 and HBR clarity principles. Activate when drafting, editing, or reviewing any text, prompt, or visual presentation.",
+      "description": "Universal plain-English principles for clear, high-signal communication across agent replies, prompts, skills, reports, documentation, tables, charts, diagrams, slides, imagery, and UI copy. Applies progressive disclosure, verdict-first framing, the Data-Information-Knowledge ladder, zero assumed context, and plain, jargon-free language. Activate when drafting, editing, or reviewing any text, prompt, or visual presentation.",
       "url": "https://skills.danicat.dev/writing/plain-english/SKILL.md",
-      "digest": "sha256:52ecab99ce654b5d1cebc4ec6dcee8ad971115c224d8d350011a8ab2e688ce67"
+      "digest": "sha256:0a66138418b7d3d4dcaab3dddce93c271cb94b97c7901e551cbeba72999ccdba"
     },
     {
       "name": "seo-optimizer",
       "type": "archive",
       "description": "Technical SEO and Generative Engine Optimization (GEO) guide for developer docs and engineering blogs. Splits human summary hooks from search description metadata, validates TechArticle JSON-LD, configures AI crawler robots.txt rules, and generates llms.txt indexes. Activate when auditing technical SEO, tuning pages for AI search grounding, or structuring frontmatter metadata.",
       "url": "https://skills.danicat.dev/.well-known/agent-skills/seo-optimizer.tar.gz",
-      "digest": "sha256:99685acab4e886f23d0728ab84665c91b5c5050595395e69e6e849f8cb4580ad"
+      "digest": "sha256:8846bebab9a49bf20a083a1382e5d474b5964bc0fe166ae8d818aa31f625205b"
     },
     {
       "name": "social-copy",
       "type": "archive",
       "description": "Editorial workflow and platform playbooks for developer social media copy and campaigns. Extracts technical evidence from git history or author interviews, builds a canonical narrative (CANONICAL.md), adapts posts sequentially for LinkedIn, X, Bluesky, Instagram, Reddit, and Threads, and checks for AI cliches. Activate when drafting or auditing developer social posts and launches.",
       "url": "https://skills.danicat.dev/.well-known/agent-skills/social-copy.tar.gz",
-      "digest": "sha256:3605e4194e244a5776304822f5f81191320a825b6f3e88ed44d89587a7968150"
+      "digest": "sha256:ced6d444a4838cb36d91c43717d6098e27dc9b8652b94414143d9579c32f7d7d"
     },
     {
       "name": "cat-verse-design",
       "type": "skill-md",
-      "description": "Visual design language for Daniela Petruzalek's Cat-Verse properties (authored by Daniela and published on danicat.dev, github.com/danicat, or her social channels), including Antigravity plugins and MCP Apps (Speedgrapher, Paint Studio, Game Studio, Chibiten, GoDoctor, and future tools). Covers the pastel sticker plugin icon system with the =^.^= Cream top-left family stamp, the 4-zone side-pane MCP App UI, opaque tooltip tokens, Agent Dock wire envelope, Settings guardrails, and the GeoCities-style README webring.",
+      "description": "Visual design language for Daniela Petruzalek's Cat-Verse plugins, MCP Apps, and properties. Covers the pastel sticker plugin icon system with the =^.^= Cream top-left family stamp, side-pane visual styling deltas, and the GeoCities-style README webring. Activate when designing Cat-Verse icons, plugin UI chrome, or repository branding.",
       "url": "https://skills.danicat.dev/design/cat-verse-design/SKILL.md",
-      "digest": "sha256:01146301638251cf4b8811b565c06f9fb4ea038eee1992e381094c9f4c3dda23"
+      "digest": "sha256:45946392cbb9487b5dcbb849c7aa53ae56638d1b6989a270f24296708a66f1d6"
+    },
+    {
+      "name": "mcp-app-design",
+      "type": "archive",
+      "description": "Design, user-journey, workspace-isolation, and security rules for building Model Context Protocol (MCP) Apps served as interactive ui:// HTML documents. Covers surface selection and AI vs. non-AI user journeys (global, side panel, inline, file viewer), side-panel interaction forms, four-zone layout, opaque theming, stateless worktree handling, and auth boundaries. Activate when designing, scaffolding, implementing, or reviewing an MCP App or its server.",
+      "url": "https://skills.danicat.dev/.well-known/agent-skills/mcp-app-design.tar.gz",
+      "digest": "sha256:45f1d911f1365ec2cfc69ebebb2f3d5cc46f8359ad769ffb32b6f19576e1f941"
     }
   ]
 }
