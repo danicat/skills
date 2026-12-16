@@ -42,16 +42,39 @@ Global apps run in a full-page workspace detached from any chat session. They se
 
 Side panel apps dock beside an active chat session for iterative work inside one project. They stack into four vertical zones (`380` to `500 px` wide) with `"hideFloatingComposer": true`.
 
+### Unbound cold start ("Connect Workspace" handshake)
+
+Side panel apps opened manually from the host `+` or Plugins menu launch with an empty JSON arguments object (`{}`). One MCP server can serve several open chats at once, including primary checkouts and linked Git worktrees side by side. Use this stateless three-part handshake instead of `roots/list`, a global `LastWorkspace`, or an OS folder picker:
+
+1. **Server side (stateless per request):**
+   * The `aux_pane` entrypoint tool accepts optional `workspace` and `target` parameters.
+   * When invoked with `{}` (no `workspace`), return an unbound payload (`workspace: ""`, `needsWorkspace: true`) instead of falling back to the server's current working directory, `'.'`, `roots/list`, or a process-global last-workspace variable.
+   * Keep zero process-global active-workspace state on the server. Every app-only tool accepts explicit `workspace` and `target` arguments from the iframe so parallel checkouts and linked worktrees never cross-contaminate.
+   * When `workspace` is supplied, resolve and validate the path (including Git worktree detection: `isWorktree`, `mainRepo`, `branch`) and return those fields in `structuredContent`.
+2. **UI side (iframe):**
+   * Pin `activeWorkspace` strictly in iframe JavaScript memory. Never offer a freeform OS folder picker in a side panel app.
+   * While unbound (`!activeWorkspace`), display `Connect Workspace` in Zone 1 and a single unbound card in Zone 3 with a primary **Connect Workspace** button gated on `app.getHostCapabilities().message`. When `message` is unavailable, render plain text telling the user to ask the host agent in chat.
+   * Clicking **Connect Workspace** (strictly inside a direct user click handler) calls `app.sendMessage()` (checking `res?.isError`) with this plain-text envelope:
+
+     ```text
+     [<App Name> · Connect Workspace]
+     Open this conversation's active workspace in <App Name> by calling <entrypoint_tool> with the active workspace path.
+     ```
+
+   * When the host agent replies by calling `<entrypoint_tool>({ workspace: "<exact path>" })`, the host delivers the new `tool-result` into the already-open iframe. The iframe stores `activeWorkspace` in memory and switches to the bound view. Zone 1 then shows the bare target name, plus a monochrome branch icon and opaque `repo · branch` tooltip on linked worktrees.
+3. **Plugin `rules/AGENTS.md` rule:**
+   * Add one standing rule instructing the host agent to pass the conversation's exact active workspace or linked Git worktree path whenever opening `<App Name>` or answering a `[<App Name> · Connect Workspace]` message, and never guess another repository path.
+
 ### AI-enabled side panel app (Forms 1 to 4)
 
-1. **Docked launch and live updates (Form 1):** Opening from the UI (`{}`) or an agent tool call loads the active target into Zone 3 and displays the bare target name in Zone 1 (with a monochrome branch icon only for linked worktrees). Subsequent host agent tool calls update the live pane in place.
+1. **Docked launch and live updates (Form 1):** Manual `{}` launches bind via the Connect Workspace handshake above; agent tool calls open directly into the bound view. Zone 3 loads the active target and Zone 1 displays its bare name (plus a monochrome branch icon on linked worktrees). Subsequent host agent tool calls update the open pane in place.
 2. **Direct local edits (Form 3):** Users edit files, adjust layers, or run local checks in Zone 3 using active tool options in Zone 2. Edits save eagerly to disk while guarding against concurrent agent writes.
 3. **Fast built-in AI helpers (Form 4):** Users trigger focused built-in AI actions from Zone 2 (never Zone 4), backed by pre-warmed Layer 1 credentials (see [auth-and-security.md](auth-and-security.md)). If credentials are missing, Forms 1 to 3 keep working normally and Form 4 buttons disable with a setup hint. Built-in AI stages every result as a reversible preview (`Accept` / `Reject` or one atomic undo step) and writes accepted edits to disk right away so the host agent reads the latest file.
 4. **Escalation to the host agent (Form 2):** For multi-file or reasoning-heavy tasks, users use Zone 4 (**Attach** to stage context for their next message, or **Send** to fire an immediate plain-text envelope). Never send identical text to both actions.
 
 ### Non-AI side panel app (Forms 1 to 3)
 
-1. **Docked launch without extra credentials:** Opens cleanly on `{}` or an agent tool call with no Layer 1 AI auth check and no Form 4 buttons in Zone 2.
+1. **Docked launch without extra credentials:** Binds via the same Connect Workspace handshake on `{}` or opens directly from an agent tool call, with no Layer 1 AI auth check and no Form 4 buttons in Zone 2.
 2. **Local iteration (Form 3):** Zone 2 holds only local tool options and rule-based checks (collapsed in read-only modes). Users inspect or edit directly in Zone 3 with eager disk saves.
 3. **Two-way host chat loop (Forms 1 and 2):** Users attach selections or send structured plain-text envelopes from Zone 4 so the host agent performs edits and pushes live updates back into the pane.
 
@@ -91,3 +114,5 @@ File viewers replace the built-in viewer for chosen file extensions (such as `.p
 
 1. **Immediate inspection without AI setup:** Opens matching files through `resources/read` with no Layer 1 AI auth, credential check, or background job runner.
 2. **Clean read-only, editable, and size-limit states:** Non-local files (where `hostContext` omits write support) open in read-only mode with edit and save actions disabled. Editable local files save eagerly on change so closing the tab never loses work. If a read or write payload exceeds the host transfer limit, report the cap clearly instead of failing silently.
+
+

@@ -1,6 +1,6 @@
 # Antigravity host contract
 
-Use this reference when targeting **Google Antigravity** (Desktop App and `agy` CLI). Keep core design rules in [SKILL.md](../SKILL.md) host-neutral, and handle host-specific extensions gracefully on other MCP Apps hosts.
+Use this reference when targeting **Google Antigravity** (Desktop App and `agy` CLI). Keep core design rules in [SKILL.md](../SKILL.md) host-neutral, and handle host-specific extensions gracefully on other MCP Apps hosts. For low-level transport and concurrency limits, consult the official public docs at https://antigravity.google/docs/mcp-apps.
 
 ---
 
@@ -25,7 +25,7 @@ Do not rely on unshipped workspace-picker extensions or deprecated `roots/list`.
 | :--- | :--- | :--- |
 | **`ui://` HTML bundle size** | `10 MiB` hard cap | Inline all CSS and JS into one self-contained HTML file under `10 MiB` |
 | **Persisted `CallToolResult` size** | `1 MiB` cap in conversation history | Keep initial tool results compact; fetch layers, transcripts, or binaries via `visibility: ["app"]` tools |
-| **Concurrent `tools/call` limit** | `4` in-flight calls per view | Queue or batch iframe tool calls so you never exceed 4 concurrent requests |
+| **In-place `aux_pane` updates** | Re-calling an open `aux_pane` tool delivers the new `tool-result` to the same iframe | Use this for the stateless **Connect Workspace** handshake (agent calls the entrypoint with `{ workspace }` and binds the open view in place) |
 | **Tool-call timeout** | `60 s` typical ceiling | Run long-running backend AI jobs as polled background jobs with live progress logs and `Cancel` |
 | **No teardown notification** | Host never sends `ui/resource-teardown` | Save edits eagerly as they happen; frames can reload or close without warning and abort in-flight calls |
 | **Inline height fallback** | `150 px` fallback after `100 ms`; `800 px` hard cap | Emit `ui/notifications/size-changed` within `100 ms` and design inline cards for `≤ 450 px` |
