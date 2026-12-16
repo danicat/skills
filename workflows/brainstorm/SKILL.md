@@ -1,14 +1,10 @@
 ---
 name: brainstorm
 description: >
-  Divergent ideation and option-generation engine that breaks LLM mode collapse
-  using symmetry-breaking algorithms and optional parallel subagent dispatch.
-  Applies taboo deflection, assumption inversion, tension breaking,
-  cross-domain transfer, and testable bets to generate 3 high-conviction
-  proposals per run, or fans out identical instructions across N subagents
-  before reducing consensus and outlier breakthroughs. Activate on
-  brainstorm(N) or when exploring non-obvious solutions, architectures, or
-  creative directions.
+  Divergent ideation workflow that avoids textbook defaults to generate 3
+  distinct, testable options per run, or fans out across N parallel subagents
+  and clusters consensus versus outlier ideas. Activate on brainstorm(N) or
+  when exploring non-obvious solutions, architectures, or creative directions.
 license: Apache-2.0
 metadata:
   category: workflows
@@ -20,21 +16,17 @@ metadata:
 
 # Brainstorm high-signal options
 
-Standard LLM brainstorming fails in four ways:
-1. **Greedy mode collapse:** In a single pass, token weights pull every idea toward the most common textbook answer. Options two and three become minor edits of option one.
-2. **Box-checking filler:** Fixed domain templates force the agent to write one real answer and pad the rest with weak decoys.
-3. **Parallel rail lock:** When parallel workers share fixed buckets, every worker walks down the same rails and returns near-twin ideas.
-4. **Checklist poisoning:** When the framing step dumps raw examples or topic lists into `Hard limits`, workers cram every prompt noun into the output instead of abstracting the core idea.
+Standard brainstorming fails when an agent settles on one textbook answer and pads the rest with minor variations, fills fixed templates with weak decoys, or crams every prompt noun into a checklist.
 
-`brainstorm` solves this with **essence-first framing**, **six symmetry-breaking steps**, and **same-prompt parallel dispatch** via `brainstorm(N)`. Instead of sorting ideas into fixed buckets or reciting a topic list, each run strips one-off details, burns the obvious default, and flips hidden premises. It then breaks the core bottleneck, frames **3 high-conviction testable bets**, and presents the options without prematurely converging.
+`brainstorm` runs six structured steps (or fans out identical prompts via `brainstorm(N)`) to strip one-off details, ban obvious defaults, flip hidden premises, and frame **3 high-conviction testable bets** without converging early.
 
 ---
 
-## The 6 symmetry-breaking algorithms
+## The 6 ideation steps
 
-Every brainstorm agent runs these six steps to break out of local maxima:
+Every brainstorm agent runs these six steps to avoid default answers:
 
-| Algorithm | How it works | Why it breaks mode collapse |
+| Step | How it works | Why it works |
 | :--- | :--- | :--- |
 | **1. Unscripted micro-probe** | Run 1 or 2 fast read-only checks on the workspace, data, or prior art before drafting ideas. | Grounds ideas in real bottlenecks and gives parallel workers different starting facts on turn 1. |
 | **2. Burn the default** | Name the 1 to 3 most obvious textbook answers in one sentence each and ban them in a **Banned default box**. | Knocks the agent off its top token peak before it drafts real proposals. |
@@ -64,26 +56,6 @@ In parallel mode, you test how the six steps and turn-1 probes lead equal agents
 - **No per-worker personas or split lenses:** Never tell Worker 1 to focus on speed and Worker 2 to focus on cost. Never split fixed buckets across workers.
 - **Strip accidents out of `Hard limits`:** Before framing the problem, split the **essence** (the core goal and boundary rules) from **accidents** like tool names, URLs, or raw topic lists. Put only true structural bounds such as latency caps, word counts, or format rules into `Hard limits`. Pass raw examples and topic lists as `Context seeds` to abstract from, never as a checklist that every bet must repeat.
 - **Natural spread only:** Let turn-1 micro-probes, premise flips, cross-domain models, and token sampling drive the spread across workers.
-
-```text
-+-------------------------------------------------------------------------+
-|                   PARALLEL BRAINSTORM TOPOLOGY (DOP = N)                |
-|                                                                         |
-|                             ROOT LEAD AGENT                             |
-|                (Frames problem, dispatches N, yields turn)              |
-|                     /             |             \                       |
-|                    v              v              v                      |
-|             +------------+ +------------+ +------------+                |
-|             |  Worker 1  | |  Worker 2  | |  Worker N  |                |
-|             | (Same inst)| | (Same inst)| | (Same inst)|                |
-|             | -> 3 Bets  | | -> 3 Bets  | | -> 3 Bets  |                |
-|             +------------+ +------------+ +------------+                |
-|                    \              |              /                      |
-|                     v             v             v                       |
-|                        LEAD AGENT REDUCE PASS                           |
-|       (Cluster 3N bets -> Gravity Well vs. Outliers -> Present Report)  |
-+-------------------------------------------------------------------------+
-```
 
 ### Worker briefing template
 

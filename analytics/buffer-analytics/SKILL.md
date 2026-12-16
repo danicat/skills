@@ -1,12 +1,12 @@
 ---
 name: buffer-analytics
 description: >
-  Collect and analyze social media data from Buffer in a local SQLite database.
-  Stores your full post history and metrics across connected channels (such as
-  LinkedIn, X/Twitter, Bluesky, and others) so you can run SQL queries or view
-  reports on engagement, clicks, and views. Activate when you need to analyze
-  social media performance, find the best days or times to post, identify
-  top-performing content, or query Buffer data with SQL.
+  Collect and analyze social media performance data from Buffer. Tracks your
+  full post history and metrics across connected channels (such as LinkedIn,
+  X/Twitter, Bluesky, and others) so you can run reports or ad-hoc SQL queries
+  on engagement, clicks, and views. Activate when analyzing social media
+  performance, finding the best days or times to post, identifying
+  top-performing content, or querying Buffer data.
 license: Apache-2.0
 metadata:
   category: analytics
@@ -18,11 +18,10 @@ metadata:
 
 # Buffer analytics
 
-The `buffer-analytics` skill pulls social post history and engagement metrics through the Buffer CLI (`@bufferapp/cli`) into a local `SQLite` database (`buffer_analytics.db`). It keeps complete raw JSON payloads alongside normalized relational tables for SQL querying.
+The `buffer-analytics` skill syncs social post history and engagement metrics from Buffer into a local analytics database (`buffer_analytics.db`) so you can run pre-built reports and ad-hoc SQL queries across channels.
 
 ## Available scripts
-- `scripts/buffer_analytics.py`: Automated sync, reporting, and SQL CLI (`uv run scripts/buffer_analytics.py`; requires `Node.js 20+` and `@bufferapp/cli`).
-- `scripts/test_buffer_analytics.py`: Unit and regression suite covering schema definitions, Markdown SQL blocks, backfill filters, and CLI commands.
+- `scripts/buffer_analytics.py`: Automated sync, reporting, and SQL CLI (`uv run scripts/buffer_analytics.py`).
 
 ---
 
@@ -52,24 +51,9 @@ When you omit `--db`, the script defaults to `buffer_analytics.db` in the curren
 
 ---
 
-## Database schema and relational structure
-
-The database maintains `6` tables and `1` pivoted view (`v_posts_summary`). See [`references/schema.md`](references/schema.md) for full column definitions and constraints.
-
-### Tables
-
-1. **`channels`**: Connected social accounts and metadata (`id`, `organization_id`, `name`, `service`, `display_name`, `timezone`, `is_disconnected`, `raw_json`, `synced_at`).
-2. **`posts`**: Individual posts, scheduling status, body copy, and link flags (`id`, `channel_id`, `channel_service`, `status`, `text`, `external_link`, `sent_at`, `due_at`, `char_count`, `word_count`, `has_link`, `has_media`, `thread_count`, `raw_json`, `synced_at`).
-3. **`post_metrics`**: Metrics per post (`id`, `post_id`, `channel_service`, `metric_type`, `value`, `synced_at`).
-4. **`post_assets`**: Attached images, videos, and media URLs (`id`, `post_id`, `type`, `mime_type`, `source`, `thumbnail`, `raw_json`).
-5. **`post_tags`**: Campaign tags assigned in Buffer (`id`, `post_id`, `name`, `color`).
-6. **`sync_history`**: Audit log of sync runs (`id`, `channel_id`, `sync_mode`, `posts_fetched`, `posts_inserted`, `posts_updated`, `started_at`, `status`).
-
----
-
 ## Core analytical view: `v_posts_summary`
 
-The main reporting view `v_posts_summary` pivots per-post metrics and calendar dimensions:
+Query `v_posts_summary` for reporting; it pivots per-post metrics and calendar dimensions (see [`references/schema.md`](references/schema.md) for the underlying raw tables and constraints):
 
 | Column | Type | Description |
 | :--- | :--- | :--- |
@@ -158,7 +142,7 @@ When a social network changes how its feed distributes posts, raw impression bas
 
 ## Progressive disclosure and references
 
-- **Full DDL schema reference**: [`references/schema.md`](references/schema.md): Exact `SQLite` table definitions, column types, constraints, and views.
+- **Full schema reference**: [`references/schema.md`](references/schema.md): Exact table definitions, column types, constraints, and views.
 - **SQL query recipes**: [`references/queries.md`](references/queries.md): Analytical queries for timing, link placement, hooks, and topic cohorts.
 - **Workflows guide**: [`references/workflows.md`](references/workflows.md): Operational commands for full syncs, incremental updates, and scheduled automation.
-- **Inquiry playbook**: [`references/inquiry_playbook.md`](references/inquiry_playbook.md): Statistical baselines (`SQLite` medians) and campaign retrospective guides.
+- **Inquiry playbook**: [`references/inquiry_playbook.md`](references/inquiry_playbook.md): Statistical baselines (medians) and campaign retrospective guides.

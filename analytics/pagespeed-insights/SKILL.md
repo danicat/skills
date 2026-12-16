@@ -1,11 +1,10 @@
 ---
 name: pagespeed-insights
 description: >
-  Run and extract Google PageSpeed Insights Mobile and Desktop audits via the
-  v5 REST API (runPagespeed) or pagespeed.web.dev SSR window variables. Returns
-  CrUX Core Web Vitals (LCP, INP, CLS) and Lighthouse lab diagnostics (TBT, FCP,
-  Speed Index) without DOM snapshots. Activate when auditing a live URL or
-  pagespeed.web.dev report or fixing Core Web Vitals.
+  Run Mobile and Desktop PageSpeed Insights audits to inspect CrUX Core Web
+  Vitals (LCP, INP, CLS) and Lighthouse lab diagnostics (TBT, FCP, Speed Index).
+  Activate when auditing a live URL, inspecting a pagespeed.web.dev report, or
+  fixing Core Web Vitals.
 license: Apache-2.0
 metadata:
   category: analytics
@@ -17,11 +16,11 @@ metadata:
 
 # Run PageSpeed Insights audits
 
-Static page fetches (`curl` or `fetch` on HTML) fail on [PageSpeed Insights](https://pagespeed.web.dev/) while a browser run executes, and full DOM snapshots (`take_snapshot`) waste tokens while hiding byte-level diagnostics.
+Audit live public URLs or inspect saved [PageSpeed Insights](https://pagespeed.web.dev/) reports to get both 28-day real-user Core Web Vitals (CrUX) and Lighthouse lab diagnostics.
 
-Use two clean JSON paths instead:
-- **Path A (CLI REST API)**: Query the PageSpeed Insights `v5` REST endpoint (`runPagespeed`) directly from the terminal for any public live URL.
-- **Path B (Browser SSR variables)**: Read `window.__LIGHTHOUSE_MOBILE_JSON__` and `window.__LIGHTHOUSE_DESKTOP_JSON__` in one script evaluation on `pagespeed.web.dev` report URLs.
+Pick the path matching your input:
+- **Live URL (CLI)**: Query the PageSpeed Insights `v5` API directly for `mobile` and `desktop` JSON.
+- **Saved report URL (Browser)**: Open the `pagespeed.web.dev/analysis/...` permalink and extract the embedded Mobile and Desktop JSON payloads directly (never scrape scores with `take_snapshot`).
 
 ---
 
@@ -65,172 +64,45 @@ flowchart LR
     D --> E["4. Inspect LCP phases, INP/TBT, CLS, assets"]
 ```
 
-### Path A: Query the PageSpeed Insights v5 REST API (CLI)
+### Path A: Audit a live URL from the CLI
 
-Run `mobile` and `desktop` audits from any shell with `curl` and `jq` (set `PAGESPEED_API_KEY` for higher quota, or omit it for unauthenticated calls within standard limits):
+Query `mobile` and `desktop` results with `curl` and `jq` (set `PAGESPEED_API_KEY` for higher quota, or omit it for unauthenticated calls):
 
 ```bash
-set -euo pipefail
-
 TARGET_URL="https://example.com/"
-ENCODED_URL=$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$TARGET_URL")
-
 for strategy in mobile desktop; do
-  API_URL="https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${ENCODED_URL}&strategy=${strategy}&category=performance&category=accessibility&category=best-practices&category=seo${PAGESPEED_API_KEY:+&key=${PAGESPEED_API_KEY}}"
-
-  echo "=== Strategy: $strategy ==="
-  curl -fsSL --max-time 90 "$API_URL" | jq '{
-    strategy: "'"$strategy"'",
-    final_url: .lighthouseResult.finalDisplayedUrl,
-    crux_overall: .loadingExperience.overall_category,
-    crux_p75: {
-      LCP_ms: .loadingExperience.metrics.LARGEST_CONTENTFUL_PAINT_MS.percentile,
-      INP_ms: .loadingExperience.metrics.INTERACTION_TO_NEXT_PAINT.percentile,
-      CLS: .loadingExperience.metrics.CUMULATIVE_LAYOUT_SHIFT_SCORE.percentile,
-      FCP_ms: .loadingExperience.metrics.FIRST_CONTENTFUL_PAINT_MS.percentile,
-      TTFB_ms: .loadingExperience.metrics.EXPERIMENTAL_TIME_TO_FIRST_BYTE.percentile
-    },
-    origin_crux_overall: .originLoadingExperience.overall_category,
-    scores: (.lighthouseResult.categories | to_entries | map({
-      key,
-      value: (if .value.score == null then null else ((.value.score * 100) | round) end)
-    }) | from_entries),
-    lab_metrics: {
-      FCP: .lighthouseResult.audits["first-contentful-paint"].displayValue,
-      LCP: .lighthouseResult.audits["largest-contentful-paint"].displayValue,
-      TBT: .lighthouseResult.audits["total-blocking-time"].displayValue,
-      CLS: .lighthouseResult.audits["cumulative-layout-shift"].displayValue,
-      SI:  .lighthouseResult.audits["speed-index"].displayValue
-    },
-    failing_audits: [
-      .lighthouseResult.audits | to_entries[]
-      | select(.value.score != null and .value.score < 1 and .value.scoreDisplayMode != "informative")
-      | {id: .key, title: .value.title, score: .value.score, displayValue: .value.displayValue}
-    ]
-  }'
+  curl -fsSL --max-time 90 -G "https://www.googleapis.com/pagespeedonline/v5/runPagespeed" \
+    --data-urlencode "url=${TARGET_URL}" \
+    -d "strategy=${strategy}" \
+    -d "category=performance" -d "category=accessibility" -d "category=best-practices" -d "category=seo" \
+    ${PAGESPEED_API_KEY:+-d "key=${PAGESPEED_API_KEY}"} | jq '{
+      strategy: "'"$strategy"'",
+      crux_overall: .loadingExperience.overall_category,
+      crux_p75: {
+        LCP_ms: .loadingExperience.metrics.LARGEST_CONTENTFUL_PAINT_MS.percentile,
+        INP_ms: .loadingExperience.metrics.INTERACTION_TO_NEXT_PAINT.percentile,
+        CLS: .loadingExperience.metrics.CUMULATIVE_LAYOUT_SHIFT_SCORE.percentile
+      },
+      scores: (.lighthouseResult.categories | with_entries(.value = (if .value.score == null then null else (.value.score * 100 | round) end))),
+      lab: {
+        FCP: .lighthouseResult.audits["first-contentful-paint"].displayValue,
+        LCP: .lighthouseResult.audits["largest-contentful-paint"].displayValue,
+        TBT: .lighthouseResult.audits["total-blocking-time"].displayValue,
+        CLS: .lighthouseResult.audits["cumulative-layout-shift"].displayValue,
+        SI: .lighthouseResult.audits["speed-index"].displayValue
+      },
+      failing: [.lighthouseResult.audits | to_entries[] | select(.value.score != null and .value.score < 1 and .value.scoreDisplayMode != "informative") | {id: .key, score: .value.score, value: .value.displayValue}]
+    }'
 done
 ```
 
-### Path B: Read SSR variables from `pagespeed.web.dev`
+### Path B: Read saved reports from `pagespeed.web.dev`
 
-Use browser automation tools (`navigate_page`, `evaluate_script`, `new_page`, `list_pages`) when inspecting shared `pagespeed.web.dev` report URLs:
+Use browser tools (`navigate_page`, `evaluate_script`) when inspecting shared `pagespeed.web.dev` report URLs:
 
 1. **Saved report URL** (`https://pagespeed.web.dev/analysis/<domain-slug>/<report-id>`): Open directly and extract data right away.
-2. **Start a live browser audit**: Open `https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fexample.com%2F`, then wait (`15 to 30 seconds`, `90 seconds` max timeout) until `window.location.pathname` matches `/^\/analysis\/[^/]+\/[^/]+/` (stopping right away if the page displays an error alert or anti-bot gate).
-3. **Reload the permalink**: Call `navigate_page` on the exact `window.location.href` permalink so the server injects `window.__LIGHTHOUSE_MOBILE_JSON__` and `window.__LIGHTHOUSE_DESKTOP_JSON__`.
-
-#### Extract CrUX field metrics and lab scorecard
-
-Run this script on the reloaded permalink (it throws an error instead of returning silent nulls when `SSR` variables are absent):
-
-```javascript
-() => {
-  const mRaw = window.__LIGHTHOUSE_MOBILE_JSON__;
-  const dRaw = window.__LIGHTHOUSE_DESKTOP_JSON__;
-  if (!mRaw && !dRaw) {
-    throw new Error(
-      'Missing window.__LIGHTHOUSE_*_JSON__: reload the /analysis/<slug>/<id> URL from the server first.'
-    );
-  }
-
-  const pickCrux = (exp) => {
-    if (!exp) return null;
-    const m = exp.metrics || {};
-    return {
-      overallCategory: exp.overall_category || null,
-      p75: {
-        LCP_ms: m.LARGEST_CONTENTFUL_PAINT_MS?.percentile ?? null,
-        INP_ms: m.INTERACTION_TO_NEXT_PAINT?.percentile ?? null,
-        CLS: m.CUMULATIVE_LAYOUT_SHIFT_SCORE?.percentile ?? null,
-        FCP_ms: m.FIRST_CONTENTFUL_PAINT_MS?.percentile ?? null,
-        TTFB_ms: m.EXPERIMENTAL_TIME_TO_FIRST_BYTE?.percentile ?? null,
-      },
-    };
-  };
-
-  const extractSummary = (raw) => {
-    if (!raw) return null;
-    const lhr = raw.lighthouseResult || raw;
-    if (!lhr || !lhr.categories) {
-      throw new Error('Invalid LHR structure on SSR global: missing categories.');
-    }
-    const scores = Object.fromEntries(
-      Object.entries(lhr.categories).map(([k, v]) => [
-        k,
-        v.score === null || v.score === undefined ? null : Math.round(v.score * 100),
-      ])
-    );
-    const labMetrics = {
-      FCP: lhr.audits['first-contentful-paint']?.displayValue ?? null,
-      LCP: lhr.audits['largest-contentful-paint']?.displayValue ?? null,
-      TBT: lhr.audits['total-blocking-time']?.displayValue ?? null,
-      CLS: lhr.audits['cumulative-layout-shift']?.displayValue ?? null,
-      SI:  lhr.audits['speed-index']?.displayValue ?? null,
-    };
-    const failingAudits = Object.entries(lhr.audits)
-      .filter(([, a]) => a.score !== null && a.score < 1 && a.scoreDisplayMode !== 'informative')
-      .map(([id, a]) => ({
-        id,
-        title: a.title,
-        score: a.score,
-        displayValue: a.displayValue,
-      }));
-    return {
-      fetchTime: lhr.fetchTime,
-      cruxField: pickCrux(raw.loadingExperience),
-      originCruxField: pickCrux(raw.originLoadingExperience),
-      scores,
-      labMetrics,
-      failingAudits,
-    };
-  };
-
-  return {
-    url: window.location.href,
-    mobile: extractSummary(mRaw),
-    desktop: extractSummary(dRaw),
-  };
-}
-```
-
-#### Inspect failing lab audits in depth
-
-Query failing audit keys on `window.__LIGHTHOUSE_MOBILE_JSON__` or `window.__LIGHTHOUSE_DESKTOP_JSON__` to inspect selectors, asset URLs, wasted bytes, and source stack frames:
-
-```javascript
-() => {
-  const raw = window.__LIGHTHOUSE_MOBILE_JSON__;
-  const lhr = raw?.lighthouseResult || raw;
-  if (!lhr || !lhr.audits) {
-    throw new Error('Missing window.__LIGHTHOUSE_MOBILE_JSON__: reload the SSR permalink first.');
-  }
-  const pick = (id) => {
-    const a = lhr.audits[id];
-    if (!a) return null;
-    return {
-      score: a.score,
-      displayValue: a.displayValue,
-      description: a.description,
-      details: a.details,
-    };
-  };
-
-  return {
-    lcpBreakdown: pick('lcp-breakdown-insight'),
-    lcpDiscovery: pick('lcp-discovery-insight'),
-    rawTimings: lhr.audits['metrics']?.details?.items?.[0] ?? null,
-    renderBlocking: pick('render-blocking-insight'),
-    networkTree: pick('network-dependency-tree-insight'),
-    imageDelivery: pick('image-delivery-insight'),
-    unusedJs: pick('unused-javascript'),
-    longTasks: pick('long-tasks'),
-    forcedReflow: pick('forced-reflow-insight'),
-    clsCulprits: pick('cls-culprits-insight'),
-    colorContrast: pick('color-contrast'),
-    inspectorIssues: pick('inspector-issues'),
-  };
-}
-```
+2. **Start a live browser audit**: Open `https://pagespeed.web.dev/analysis?url=<encoded-url>`, wait (`15 to 30 seconds`, `90 seconds` max) until `window.location.pathname` matches `/^\/analysis\/[^/]+\/[^/]+/` (stopping on error alerts or anti-bot gates), then call `navigate_page` on the exact `window.location.href` permalink so the server injects `window.__LIGHTHOUSE_MOBILE_JSON__` and `window.__LIGHTHOUSE_DESKTOP_JSON__`.
+3. **Extract scorecard and failing audits**: Load [`references/browser_extract.js`](references/browser_extract.js) and run `extractScorecard` (for CrUX field metrics, category scores, lab timings, and failing audit IDs) or `inspectFailingAudits` (for LCP breakdown, render-blocking resources, image delivery, long tasks, forced reflow, and CLS culprits) inside `evaluate_script`.
 
 ---
 

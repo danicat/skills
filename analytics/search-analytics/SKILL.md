@@ -1,12 +1,12 @@
 ---
 name: search-analytics
 description: >
-  Collect and analyze Google Search Console organic search data in a local
-  SQLite database. Stores clicks, impressions, click-through rates (CTR),
-  average ranking positions, and landing pages so you can run SQL queries or
-  view performance reports. Activate when analyzing Google Search traffic,
-  tracking keyword rankings, finding SEO content optimization opportunities, or
-  querying Search Console data with SQL.
+  Collect and analyze Google Search Console organic search data. Tracks clicks,
+  impressions, click-through rates (CTR), average ranking positions, and landing
+  pages so you can run reports or ad-hoc SQL queries on search performance.
+  Activate when analyzing Google Search traffic, tracking keyword rankings,
+  finding SEO content optimization opportunities, or querying Search Console
+  data.
 license: Apache-2.0
 metadata:
   category: analytics
@@ -18,11 +18,10 @@ metadata:
 
 # Google Search Console ingestion and SQL analytics
 
-The `search-analytics` skill pulls Google Search Console metrics into a local `SQLite` database (`search_analytics.db`). It stores complete raw JSON payloads, pages through 25,000-row API batches, and lets you query search traffic with SQL.
+The `search-analytics` skill syncs Google Search Console metrics locally (`search_analytics.db`) so you can run pre-built reports or ad-hoc SQL queries on organic search traffic.
 
 ## Available scripts
 - `scripts/search_analytics.py`: Sync, reporting, milestone, and `OAuth` CLI for Google Search Console (`uv run scripts/search_analytics.py`; uses Google Cloud ADC or `OAuth` credentials).
-- `scripts/test_search_analytics.py`: Unit and regression test suite covering schema views, weighted rankings, query extraction, pagination, and CLI flags.
 
 ---
 
@@ -65,28 +64,9 @@ When you omit `--db`, the script writes to `search_analytics.db` in the current 
 
 ---
 
-## Database schema and relational structure
-
-The database keeps 6 tables and 7 SQL views. See full DDL definitions and constraints in [`references/schema.md`](references/schema.md).
-
-### Tables
-
-1. **`daily_site_performance`**: Unfiltered daily property totals (`dimensions: ['date']`). Matches property clicks and impressions in the Search Console web dashboard and 28-day achievement badges.
-   - Key columns: `id` (PK), `site_url`, `date`, `search_type`, `clicks`, `impressions`, `ctr`, `position`, `raw_json`, `synced_at`.
-2. **`search_performance`**: Granular keyword metrics split by query, page, country, and device.
-   - Key columns: `id` (PK), `site_url`, `date`, `query`, `page`, `country`, `device`, `search_appearance`, `search_type`, `clicks`, `impressions`, `ctr`, `position`, `raw_json`, `synced_at`.
-3. **`properties`**: Verified Search Console properties and permissions.
-   - Key columns: `site_url` (PK), `permission_level`, `raw_json`, `synced_at`.
-4. **`sitemaps`**: Submitted XML sitemaps, errors, and indexed URL counts.
-   - Key columns: `site_url`, `path` (PK), `type`, `last_downloaded`, `last_submitted`, `errors`, `warnings`, `indexed_count`, `raw_json`, `synced_at`.
-5. **`site_milestones`**: Release milestones and launch dates for cohort tracking.
-   - Key columns: `commit_hash` (PK), `event_date`, `title`, `description`, `category`, `scope`, `author`, `created_at`.
-6. **`sync_history`**: Audit log of backfill and incremental sync runs.
-   - Key columns: `id` (PK), `site_url`, `sync_type`, `start_date`, `end_date`, `rows_synced`, `status`, `error_message`, `started_at`, `completed_at`.
-
----
-
 ## Analytical SQL views
+
+Query these pre-built views for reporting (see [`references/schema.md`](references/schema.md) for the underlying raw tables and full DDL):
 
 | View Name | Purpose | Key Columns |
 | :--- | :--- | :--- |
@@ -144,10 +124,10 @@ LIMIT 10;
 Search Console splits API results into two layers, stored in separate tables:
 
 1. **Unfiltered property totals (`daily_site_performance`):**
-   - Querying the GSC API with `dimensions: ['date']` and `aggregationType: 'byProperty'` returns 100% of search traffic, including rare and long-tail queries.
-   - Sync writes these rows to `daily_site_performance`, which feeds `v_daily_summary`, `report overview`, and `v_milestone_impact`. These numbers match the Search Console dashboard charts and 28-day achievement cards.
+   - Stores 100% of daily property-level search traffic, including rare and long-tail queries.
+   - Feeds `v_daily_summary`, `report overview`, and `v_milestone_impact`, matching Search Console dashboard charts and 28-day achievement cards.
 2. **Granular keyword breakdown (`search_performance`):**
-   - When querying with `dimensions: ['query', 'page', 'country', 'device']`, Google drops hidden rare queries to protect searcher privacy.
+   - Splits traffic by query, page, country, and device, where Google omits hidden rare queries to protect searcher privacy.
    - On developer blogs, hidden rare queries often make up 50% to 70% of all clicks. Use `search_performance` for keyword and page rankings, and read aggregate totals from `daily_site_performance` or `v_daily_summary`.
 3. **Cross-engine matching with Google Analytics 4:**
    - GA4 records landing sessions under `session_default_channel_group = 'Organic Search'` across `Google`, `Bing`, `DuckDuckGo`, and other search engines without query filtering.

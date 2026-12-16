@@ -5,8 +5,8 @@ description: >
   agent replies, prompts, skills, reports, documentation, tables, charts,
   diagrams, slides, imagery, and UI copy. Applies progressive disclosure,
   verdict-first framing, the Data-Information-Knowledge ladder, zero assumed
-  context, and ASD-STE100 and HBR clarity principles. Activate when drafting,
-  editing, or reviewing any text, prompt, or visual presentation.
+  context, and plain, jargon-free language. Activate when drafting, editing, or
+  reviewing any text, prompt, or visual presentation.
 license: Apache-2.0
 metadata:
   category: writing
@@ -96,16 +96,13 @@ Cut throat-clearing openers, obvious restatements ("free ($0.00)"), and decorati
 
 ## 6. Plain language
 
-Two research foundations anchor clear technical writing:
-
-- **ASD-STE100 (Simplified Technical English)**: Use one word per meaning, concrete active verbs, short noun clusters, and unambiguous pronouns.
-- **HBR ("Does Your Office Have a Jargon Problem?")**: Separate *functional precision* from *status-signaling jargon*. Keep a technical term when it is the shortest exact name your audience shares (such as "idempotent" or "ETag"). Cut buzzwords used to sound impressive when a plain word works.
+Use concrete active verbs, short noun clusters, and functional precision over status-signaling jargon. Keep a technical term when it is the shortest exact name your audience shares (such as "idempotent" or "ETag"), and cut buzzwords used to sound impressive when a plain word works.
 
 | Principle | Instead of | Prefer |
 | :--- | :--- | :--- |
-| Concrete active verb (STE) | "Perform validation of the payload" | "Validate the payload" |
-| Short noun cluster (STE) | "Legacy auth token refresh fallback handler" | "Fallback handler that refreshes expired auth tokens" |
-| Functional precision over status jargon (HBR) | "Leverage synergistic cross-functional alignment" | "Sync the API and mobile teams" |
+| Concrete active verb | "Perform validation of the payload" | "Validate the payload" |
+| Short noun cluster | "Legacy auth token refresh fallback handler" | "Fallback handler that refreshes expired auth tokens" |
+| Functional precision over status jargon | "Leverage synergistic cross-functional alignment" | "Sync the API and mobile teams" |
 
 Four everyday prose habits keep writing clean:
 

@@ -1,11 +1,9 @@
 ---
 name: procedural-sfx
 description: >
-  Pure-code procedural game sound effect (SFX) synthesis engine and .sfx DSL
-  for Ebitengine. Compiles 4-byte aligned 16-bit 44.1 kHz stereo PCM cues in
-  memory with PolyBLEP anti-aliasing, 18 archetype presets, duty and SVF filter
-  sweeps, Galois LFSR chiptune noise, 2-operator FM, soft-clipping, boundary
-  micro-fades, and acoustic QA validation.
+  Synthesize and validate retro and arcade game sound effects from plain-text
+  .sfx scripts for Ebitengine with zero external audio files. Activate when
+  creating or tuning game SFX.
 license: Apache-2.0
 metadata:
   category: game-dev
@@ -34,20 +32,15 @@ metadata:
 
 ## Available scripts and curated SFX library
 
-Run CLI commands from the skill root (`go run ./scripts <command> ...`) or run tests inside `scripts/`:
+Run CLI commands from the skill root (`go run ./scripts <command> ...`):
 
-- `scripts/sound.go`: DSL parser (`ParseDSL`, `CompileDSL`, `LoadDSLFile`), preset catalog (`GetSFXPreset`, `ListSFXPresets`), synth engine (`SynthesizeScore`), acoustic validator (`ValidateProductionSFX`, `ValidateScore`), and WAV exporter (`ExportWAV`).
-- `scripts/play.go`: CLI runner (`play`, `demo`, `validate`, `presets`, `presets-json`, `export`, `synth-json`).
-- `scripts/sound_test.go`: Unit tests for DSP primitives, PolyBLEP, soft-clipping, LFSR noise, track muting, and all `18` curated cues.
+- **CLI commands (`scripts/play.go`)**: `validate`, `play`, `demo`, `presets`, `presets-json`, `export`, and `synth-json`.
 - **18 curated `.sfx` cues in `scripts/`**:
   - Weapons and impacts: `laser_arcade.sfx`, `plasma_gun.sfx`, `explosion_arcade.sfx`, `explosion_deep.sfx`, `sword_clash.sfx`, `shield_deflect.sfx`, `hit_punch.sfx`, `hit_damage.sfx`.
   - Movement and pickups: `jump_arcade.sfx`, `jump_spring.sfx`, `coin_pickup.sfx`, `gem_shimmer.sfx`, `powerup_fanfare.sfx`, `footstep_stone.sfx`, `engine_thruster.sfx`.
   - UI cues: `ui_select.sfx`, `ui_confirm.sfx`, `ui_error.sfx`.
 
 ```bash
-# Run automated unit tests and curated cue checks
-(cd scripts && go test -v ./...)
-
 # Validate .sfx files against production thresholds
 go run ./scripts validate scripts/*.sfx
 
@@ -64,19 +57,6 @@ go run ./scripts synth-json -out laser.wav scripts/laser_arcade.sfx
 # Export a compiled .sfx cue to a 44.1 kHz 16-bit stereo WAV file
 go run ./scripts export scripts/laser_arcade.sfx laser.wav
 ```
-
----
-
-## Core DSP architecture
-
-1. **PolyBLEP anti-aliasing**: Applies polynomial band-limited step correction around phase wraps and pulse-width transitions on `square` and `sawtooth` waves so high pitches avoid aliasing buzz above Nyquist (`22,050 Hz`).
-2. **16-bit Galois LFSR noise (`wave=psg_noise`)**: Uses maximal-period taps (`x^16 + x^14 + x^13 + x^11 + 1`) clocked from target pitch for classic console explosions and metallic textures.
-3. **Dynamic Chamberlin SVF filters (`lpf`, `hpf`, `q`)**: Interpolates cutoff frequency per sample (`lpf=3500->400 q=2.2`) for organic energy blasts and filtered booms.
-4. **Pulse-width sweeps (`duty=start->end`)**: Sweeps duty cycle (`0.50 -> 0.125`) across a note for animated lasers and synth tones.
-5. **Pitch trajectories (`curve=exp|lin|hyper`)**: `exp` sweeps musical intervals cleanly for lasers and jumps; `lin` drives crisp UI ticks; `hyper` snaps rapidly from transient to bass body for punches.
-6. **Dynamic 2-operator FM (`fm`, `mod_ratio`, `mod_freq`, `mod_index`)**: Produces coins, crystals, and inharmonic sword clangs (`mod_ratio=2.76` or `mod_freq=620Hz`).
-7. **$C^1$ smooth soft-clipping (`SoftClip`)**: Passes amplitude up to `0.75` linearly and compresses peaks toward `1.0` (`0 dBFS`) so multi-track stacks never wrap or clip harsh edges.
-8. **Anti-click boundary fades**: Applies a `44`-frame (`~1ms`) raised-cosine fade-in from zero and fade-out to zero on every cue.
 
 ---
 
@@ -123,22 +103,7 @@ Amplitude
 
 ## Production validation (`ValidateProductionSFX`)
 
-Every `.sfx` cue should pass `ValidateScore` and `ValidateProductionSFX` (`go run ./scripts validate scripts/*.sfx`):
-
-- **Duration**: `10ms` (`0.01s`) to `5.0s`.
-- **Non-silent energy**: Peak above `-60 dBFS` and RMS above `-70 dBFS`.
-- **True peak headroom**: At or below `-0.1 dBFS` (`0.988` linear).
-- **DC offset**: Mean bias within `+/-0.05` (`5%`) per channel.
-- **Click-free edges**: First and last stereo frames within `+/-300` (`16-bit PCM`).
-
-```text
-STATUS  | CUE / FILE               | DURATION | PEAK L/R (dBFS) | RMS (dBFS) | DC OFFSET  | BOUNDARY
------------------------------------------------------------------------------------------------
-PASS    | coin_pickup.sfx          | 0.32s   | -16.8 / -16.8   | -24.9     | -0.0000    | Clean
-PASS    | explosion_deep.sfx       | 0.80s   | -11.4 / -11.4   | -23.2     | +0.0006    | Clean
-PASS    | sword_clash.sfx          | 0.25s   | -6.9 / -6.9     | -26.1     | -0.0004    | Clean
-PASS    | ui_select.sfx            | 0.05s   | -16.4 / -16.4   | -29.5     | -0.0001    | Clean
-```
+Run `go run ./scripts validate scripts/*.sfx` before shipping to verify duration, loudness, peak headroom, DC offset, and click-free boundaries on every cue.
 
 ---
 

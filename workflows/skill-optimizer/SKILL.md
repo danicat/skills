@@ -21,7 +21,7 @@ Procedures, authoring principles, and quality standards for creating, auditing, 
 
 ## Available scripts
 
-- **`scripts/count_tokens.py`**: Audits skills and categories against Tier 1, 2, and 3 token limits using Gemini Enterprise / Vertex AI ADC, Gemini API, or an offline heuristic.
+- **`scripts/count_tokens.py`**: Audits skills and categories against Tier 1, 2, and 3 token limits.
 
 ---
 
@@ -56,7 +56,7 @@ Every skill must provide valid YAML frontmatter containing core identifiers, lic
 name: my-skill
 description: >
   Concise definition of the skill and tangible topics covered. Mentions key
-  architecture or superpower. Activate when encountering primary use case or
+  capability or superpower. Activate when encountering primary use case or
   problem conditions.
 license: Apache-2.0
 metadata:
@@ -74,7 +74,7 @@ allowed-tools: Bash(go:*) Read
 
 #### 1. Core Top-Level Fields
 - `name` (required): 1-64 characters, lowercase alphanumeric and single hyphens (`a-z`, `0-9`, `-`). No consecutive hyphens (`--`), no leading/trailing hyphens. Must match directory name exactly.
-- `description` (required): 1-1024 characters. Non-empty. Follows the 3-Part Skill Description Blueprint (Definition & Scope + Superpower + Human Triggers). Do not include internal implementation plumbing.
+- `description` (required): 1-1024 characters. Non-empty. Follows the 3-Part Skill Description Blueprint (Definition & Scope + Superpower + Human Triggers). Keep it value-focused; omit all non-essential implementation details.
 - `license` (required): Short SPDX license identifier (e.g., `Apache-2.0`, `MIT`) or path to a bundled license.
 - `compatibility` (optional): Plain string stating environment or runtime requirements per the Agent Skills specification (e.g., `Requires Python 3.12+ and uv`, max 500 characters). Never use a nested YAML mapping or list. Omit if standard.
 - `allowed-tools` (optional): Space-separated list of pre-approved tools (experimental).
@@ -129,7 +129,7 @@ Follow this procedure when creating, reviewing, or refining skills:
 - **Conditional Loading**: Clearly state *when* the agent should read each reference file.
 
 #### Auditing Skills with Bundled `scripts/count_tokens.py`
-Audit skills against Tier 1, Tier 2, and Tier 3 limits using the self-contained PEP 723 Python script:
+Audit skills against Tier 1, Tier 2, and Tier 3 limits using `scripts/count_tokens.py`:
 
 ```bash
 # 1. Audit a single skill
@@ -138,24 +138,24 @@ uv run scripts/count_tokens.py path/to/my-skill/SKILL.md
 # 2. Audit a category directory of skills
 uv run scripts/count_tokens.py ../../coding/
 
-# 3. Fast offline audit (uses ~4 chars/token heuristic, no API or network calls)
+# 3. Fast offline audit (no API or network calls)
 uv run scripts/count_tokens.py ../../workflows/ --heuristic-only
 
 # 4. Machine-readable JSON output (for CI/CD pipelines)
 uv run scripts/count_tokens.py path/to/my-skill/SKILL.md --json
 ```
 
-**Authentication & Models**:
-- **Gemini Enterprise / Vertex AI ADC (Default)**: Automatically detects Application Default Credentials (`gcloud auth application-default login`, or `GOOGLE_GENAI_USE_ENTERPRISE=true` / `GOOGLE_GENAI_USE_VERTEXAI=true`) with model `gemini-4-hydrogen` and location `global`.
-- **Gemini Developer API**: Set `export GEMINI_API_KEY="..."` to authenticate directly via Gemini API.
-- **Offline Fallback**: Pass `--heuristic-only` (or let the script fall back automatically when offline) to estimate ~4 chars/token without network calls.
+Authentication uses local ADC or `GEMINI_API_KEY` automatically; pass `--heuristic-only` for offline estimates.
 
 ### Stage 2: Description, Trigger & Tag Optimization
+
+> [!IMPORTANT]
+> **Value-Focused Frontmatter (Less Vanity, More Usability)**: Every word is a token that steers the model. Keep Tier 1 descriptions focused on user value and capabilities. Unless strictly required for activation or operation, omit all implementation details (storage engines, internal plumbing, parsing mechanics, libraries, regexes, cache layouts, and file formats) and abstract them behind scripts or MCP servers.
 
 The frontmatter `description` is the primary text loaded by orchestrators at startup to determine activation. Craft every `description` against this 3-part blueprint:
 
 ```
-[1. Concrete Definition & Scope] + [2. Architectural Superpower / Key Topics] + [3. Natural, Decisive Trigger]
+[1. Concrete Definition & Scope] + [2. Key Capability / Superpower] + [3. Natural, Decisive Trigger]
 ```
 
 1. **Concrete Definition & Scope**:
@@ -163,11 +163,11 @@ The frontmatter `description` is the primary text loaded by orchestrators at sta
    - Enumerate tangible topics, formats, and artifacts covered.
    - Use universal mental models (e.g., *"Divide to Conquer approach"*).
    - Avoid narrating a play-by-play checklist in the description.
-2. **Key Architecture / Superpower**:
-   - State the technical capability plainly (e.g., *"uses parallel subagents to ensure context isolation"*).
+2. **Key Capability / Superpower**:
+   - State the user-facing capability plainly (e.g., *"uses parallel subagents to ensure context isolation"*).
    - Explain why the approach matters for quality and reliability.
    - Use open, illustrative examples (e.g., *"connected channels (such as LinkedIn, X/Twitter, Bluesky, and others)"*).
-   - Do not waste tokens explaining internal algorithms or private code plumbing (e.g., AST parsing, regex, SQLite internals).
+   - Never volunteer implementation details (such as storage engines, parsing mechanics, libraries, regexes, cache layouts, or file formats). Abstract internals behind scripts or MCP servers.
 3. **Decisive Triggers**:
    - Include explicit domain terms and tool names.
    - Anchor triggers to user intent and problem characteristics (e.g., *"when tackling problems that require out of the box thinking"*, *"when developing new skills or refining existing ones"*).
@@ -175,16 +175,19 @@ The frontmatter `description` is the primary text loaded by orchestrators at sta
 #### Trigger Discipline (The Anti-Pushy Rule)
 - **Eliminate Artificial Coercion**: Avoid phrases like *"Activate even if the user does not explicitly mention..."* or *"Trigger whenever anything related is requested"*. Overly aggressive trigger language causes false positives and pollutes the context window during multi-turn chats.
 - **Describe Problem Traits, Not Model Behavior**: Guide the orchestrator by detailing the **problem symptoms**, **task objectives**, and **domain vocabulary** that uniquely require this skill. Let clear architectural boundaries drive routing decisions naturally.
-- **Respect Native Slash Commands & Modes**: Never register triggers that collide with built-in host commands or workflows (such as `/swarm`, `/grill-me`, `/boost`, `/teamwork`, or `/plan`). Keep Tier 1 descriptions tight: warm turns benefit from implicit prefix caching, while parallel subagent spawns and Orchestrator model switches pay full uncached system-prompt prefill.
+- **Respect Native Slash Commands & Modes**: Never register triggers that collide with built-in host commands or workflows (such as `/swarm`, `/grill-me`, `/boost`, `/teamwork`, or `/plan`). Keep Tier 1 descriptions tight because they are sent on every session startup and parallel subagent spawn.
 
 #### Tag Taxonomy Guidelines
 - Choose **3 to 6 high-level domain anchors** for search indices.
 - **Do NOT repeat the skill name as a tag**: The `name` is already indexed. Repeating it wastes tag budget.
 - **Avoid generic noise tags**: Words like `cli` or `hierarchy` convey minimal context. Use domain-specific anchors like `management` or `structure`.
-- **Omit implementation details**: Skip low-level tags (`sqlite`) when high-level intent tags (`sql`, `analytics`) are present.
+- **Omit implementation details**: Skip low-level tags (`sqlite`, `regex`, `json`) when high-level intent tags (`sql`, `analytics`) describe the user's goal.
 - **Include brand/ecosystem anchors** when scoped specifically (e.g., `google` for Google-specific standards).
 
 ### Stage 3: Core Principles for Skill Body Design
+
+> [!IMPORTANT]
+> **Every Word Is a Token (Less Vanity, More Usability)**: Every word in a skill steers the model. Keep headings and Tier 2 prose value-focused. Unless strictly required for the skill's operation (such as an exact command, flag, or API contract the agent must invoke), omit all implementation details (storage engines, internal plumbing, parsing mechanics, libraries, regexes, cache layouts, and file formats) and abstract them behind scripts or MCP servers.
 
 Every skill body must adhere to these 7 instructional standards:
 
@@ -196,13 +199,13 @@ Every skill body must adhere to these 7 instructional standards:
    - Maintain clear sentence structure and high scannability (aim for Fog Index ~12–15 with leeway for technical syntax).
    - Avoid dense walls of text; organize multi-step procedures into structured checklists (`- [ ] Step 1...`).
 
-3. **Zero Marketing, Buzzwords & Fake Qualifiers**:
+3. **Value-Focused Prose & Zero Vanity**:
+   - Never volunteer implementation details in headings or Tier 2 prose (*"high signal SQLite WAL Engine"* ❌, *"in a local SQLite database"* ❌, *"regex-based AST parser"* ❌). State the user-facing capability plainly (*"collect and analyze GA4 traffic and engagement"* ✅).
    - Never use marketing buzzwords (*"vibrant"*, *"cutting-edge"*, *"blazing-fast"*, *"world-class"*, *"bespoke"*, *"game-changing"*).
-   - Never use fake technical qualifiers (*"high signal SQLite WAL Engine"* ❌). State capabilities plainly (*"SQLite database"* ✅).
 
-4. **Usability Over Implementation Plumbing**:
-   - Emphasize the interface the agent interacts with (e.g., `SQLite` tells the agent to query via SQL).
-   - Omit internal runtime trivia that does not affect agent interaction (e.g., disk page size, WAL flushing mechanics, internal cache layouts).
+4. **Abstract Internals Behind Scripts and MCPs**:
+   - Keep only what the agent strictly needs to operate the skill: the user outcome and the exact commands, flags, or API contracts to invoke.
+   - Omit internal plumbing that does not change how the agent invokes the skill (storage engines, parsing mechanics, libraries, regexes, cache layouts, and file formats). Hide that complexity inside bundled `scripts/` or MCP servers.
 
 5. **Self-Contained & Independent by Default**:
    - Skills must function independently and provide complete baseline instructions without referencing or depending on other skills.
@@ -212,7 +215,7 @@ Every skill body must adhere to these 7 instructional standards:
    - Ensure all instructions, examples, and scripts are 100% generic, platform-agnostic, and safe for public open-source distribution.
 
 7. **Design for Native Reasoning & Plan-Execute Split**:
-   - Modern reasoning models (such as Gemini 4 Carbon, Argon, and Hydrogen) plan and think natively across configurable effort levels (`low`, `medium`, `high`, `xhigh`). Do not bloat Tier 2 bodies with step-by-step chain-of-thought scripts or basic language tutorials the model already knows.
+   - Modern reasoning models plan and think natively. Do not bloat Tier 2 bodies with step-by-step chain-of-thought scripts or basic language tutorials the model already knows.
    - Spend tokens on non-obvious domain invariants, breaking API constraints, failure traps, and exact verification commands so both read-only planning models and fast execution models succeed on the first pass.
 
 ### Stage 4: Script Design & Bundling

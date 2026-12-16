@@ -44,16 +44,6 @@ When auditing an existing Markdown post, frontmatter block, or HTML template, ne
 
 ## 2. Core SEO and GEO principles
 
-```mermaid
-flowchart LR
-    A["Technical article or doc"] --> B["Classic search index"]
-    A --> C["AI grounding and agents"]
-    B --> D["SERP title, meta snippet, rich results"]
-    C --> E["Passage grounding, citations, llms.txt"]
-    D --> F["Qualified developer traffic"]
-    E --> F
-```
-
 1. **Information gain over commodity summaries**: Search rankings and AI citations reward original benchmarks, real post-mortems, runnable code, and architecture diagrams. Generic summaries get filtered out.
 2. **Inverted pyramid lead**: Answer the core technical query inside the first `150` words before walking through background or edge cases.
 3. **Dual metadata split (`summary` vs. `description`)**:
@@ -110,14 +100,14 @@ Run the bundled scripts below and resolve every reported `ERROR` or `WARNING` be
 
 ## Available scripts
 
-Run companion tools with `uv run` (zero external Python dependencies required):
+Run the bundled scripts:
 
-- **`scripts/audit_seo.py`**: Audits a Markdown file or directory for title/description/summary lengths, taxonomy sorting, heading hierarchy, image `alt` text, link anchors, slop terms, and `data-nosnippet` HTML rules (ignoring fenced code blocks).
+- **`scripts/audit_seo.py`**: Audits a Markdown file or directory for title, description, and summary lengths, taxonomy sorting, heading hierarchy, image `alt` text, link anchors, slop terms, and `data-nosnippet` HTML rules.
   ```bash
   uv run scripts/audit_seo.py content/posts/my-article/index.md
   uv run scripts/audit_seo.py content/posts --json --quiet
   ```
-- **`scripts/generate_llmstxt.py`**: Generates a spec-compliant `/llms.txt` index (and optional `/llms-full.txt` bundle) from page-bundle (`**/index.md`) and flat (`**/*.md`) posts, using [assets/llms_txt_template.txt](assets/llms_txt_template.txt) conventions.
+- **`scripts/generate_llmstxt.py`**: Generates a spec-compliant `/llms.txt` index (and optional `/llms-full.txt` bundle) from your Markdown posts.
   ```bash
   uv run scripts/generate_llmstxt.py --content-dir content/posts --base-url https://example.com --output static/llms.txt
   uv run scripts/generate_llmstxt.py --content-dir content/docs --url-prefix docs --base-url https://example.com --output static/llms.txt --llms-full static/llms-full.txt

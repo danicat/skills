@@ -1,11 +1,9 @@
 ---
 name: intercom
 description: >
-  Cross-project and cross-session collaboration between Antigravity agents using
-  scripts/session.py. Messages active peer sessions or starts new sessions in
-  another project with automatic return-address headers. Activate when
-  collaborating between agents in different projects, handing off tasks across
-  workspaces, or messaging another session.
+  Exchange messages with active peer sessions or start new sessions in another
+  project. Activate when collaborating between agents in different projects,
+  handing off tasks across workspaces, or messaging another session.
 license: Apache-2.0
 metadata:
   category: workflows
@@ -17,7 +15,7 @@ metadata:
 
 # Intercom: cross-project agent collaboration
 
-`intercom` lets Antigravity agents in separate workspaces exchange messages or start new sessions in another project via `scripts/session.py`.
+`intercom` lets Antigravity agents in separate workspaces exchange messages or start new sessions in another project.
 
 ---
 
@@ -26,7 +24,7 @@ metadata:
 Read the target session ID from the user's prompt or an incoming `[Intercom From: ...]` message header. If no target session ID was provided, ask the user for it before running the command.
 
 ```bash
-kungfu run intercom session.py send --id <session-id> --message "<message>"
+python3 scripts/session.py send --id <session-id> --message "<message>"
 ```
 
 ---
@@ -36,7 +34,7 @@ kungfu run intercom session.py send --id <session-id> --message "<message>"
 Only use `new` when the user explicitly asks to start a new conversation in another project. If no target project ID was provided, ask the user for it before running the command.
 
 ```bash
-kungfu run intercom session.py new --project <project-id> --message "<message>"
+python3 scripts/session.py new --project <project-id> --message "<message>"
 ```
 
 ---

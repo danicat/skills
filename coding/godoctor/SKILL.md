@@ -1,13 +1,10 @@
 ---
 name: godoctor
 description: >
-  Developer tooling and architectural safety rules for Go. Orchestrates
-  high-level Go toolchain and static analysis utilities (gofmt, goimports,
-  go vet, modernize, golangci-lint, deadcode), guards edits with compiler
-  rollback gates, eliminates blind spots via Selene mutation testing, and
-  enables fast test and coverage analytics with TestQuery SQLite queries.
-  Activate when writing or refactoring Go code, fixing compilation or test
-  failures, auditing test thoroughness, or enforcing idiomatic Go standards.
+  Go development workflow and style guide using GoDoctor for guarded edits,
+  build and lint checks, mutation testing, and test coverage queries. Activate
+  when writing or refactoring Go code, fixing compilation or test failures,
+  auditing test thoroughness, or enforcing idiomatic Go standards.
 license: Apache-2.0
 metadata:
   category: coding
@@ -19,7 +16,7 @@ metadata:
 
 # Go developer tooling: GoDoctor
 
-GoDoctor is a high-level Go workflow orchestrator that coordinates standard Go toolchain binaries and static analysis utilities. It provides guarded code edits, automated build and lint pipelines, mutation testing, and SQLite test analytics both as a CLI (`godoctor`) and as an MCP server (`godoctor mcp`).
+GoDoctor is a high-level Go workflow orchestrator that coordinates standard Go toolchain binaries and static analysis utilities. It provides guarded code edits, automated build and lint pipelines, mutation testing, and test coverage analytics both as a CLI (`godoctor`) and as an MCP server (`godoctor mcp`).
 
 ## Go coding and architectural standards
 
@@ -59,7 +56,7 @@ GoDoctor is a high-level Go workflow orchestrator that coordinates standard Go t
 | **Test and benchmark runner** | `godoctor call test` | `smart_test` | Multi-tier runner (`fast`, `basic`, `benchmark`, `complete`) orchestrating `go test`, coverage, `tq`, and `selene`. |
 | **Package and symbol docs** | `godoctor call docs` | `read_docs` | Inspects package docs, exported symbols, types, and examples via `go list` and `go/doc`. |
 | **Mutation testing** | `godoctor call selene` | `selene` | Runs `selene` with parallel workers and `testquery.db` targeting. See [references/selene.md](references/selene.md). |
-| **SQL test analytics** | `godoctor call tq` | `test_query` | Runs SQLite queries via TestQuery (`tq`) against `.godoctor/testquery.db`. See [references/testquery.md](references/testquery.md). |
+| **Test analytics** | `godoctor call tq` | `test_query` | Runs test and coverage queries via TestQuery (`tq`) against `.godoctor/testquery.db`. See [references/testquery.md](references/testquery.md). |
 
 ### Test runner tiers (`smart_test` / `godoctor call test`)
 
@@ -70,18 +67,16 @@ GoDoctor is a high-level Go workflow orchestrator that coordinates standard Go t
 
 ## Core safeguards
 
-- **Zero-fallback policy**: Pre-install external binaries (`golangci-lint`, `modernize`, `deadcode`, `selene`, `tq` / `testquery`) on `$PATH` or configure them in `.godoctor.yaml`. GoDoctor bans on-demand `go run` compilation to avoid 1.5 to 4.5 seconds of startup latency and guarantee repeatable builds.
+- **Pre-installed binaries**: Install external binaries (`golangci-lint`, `modernize`, `deadcode`, `selene`, `tq` / `testquery`) on `$PATH` or configure them in `.godoctor.yaml`. GoDoctor does not run `go run` on demand.
 - **Tool version tracking**: `godoctor check` compares installed tool versions against recommended baselines and prints non-blocking upgrade hints.
 - **Absolute paths required**: Always pass absolute paths for `dir` and `filename` parameters (for example, `/path/to/project`).
-- **Atomic edit transactions**: `edit` (`smart_edit`) locates target blocks with whitespace-insensitive Levenshtein matching, runs `goimports`, writes a temp file before atomic rename, runs `go vet ./...`, and rolls back automatically with spelling hints if checks fail.
-- **Resource limits**: Full mutation runs (`level: "complete"` or `selene`) saturate CPU cores. Never run concurrent test or build commands alongside mutation testing to prevent CPU contention and SQLite lock waits.
-- **Configuration precedence**: Subsystems resolve settings in strict order:
-
-$$\text{Per-Call Payload (JSON)} \succ \text{Config File } (\texttt{.godoctor.yaml}) \succ \text{Built-in Defaults}$$
+- **Guarded edits**: `edit` (`smart_edit`) formats with `goimports`, validates with `go vet ./...`, and rolls back automatically on failure.
+- **Resource limits**: Full mutation runs (`level: "complete"` or `selene`) saturate CPU cores. Never run concurrent test or build commands alongside mutation testing to prevent CPU contention and database lock waits.
+- **Configuration precedence**: Per-call JSON overrides `.godoctor.yaml`, which overrides built-in defaults.
 
 ## Environment diagnostics
 
-Inspect installed binaries, versions (tested with Go `1.27.0`, `golangci-lint v2.13.2`, `selene v0.4.0`, and `tq v0.3.0`), and SafeShell status:
+Inspect installed binaries, versions, and SafeShell status:
 
 ```bash
 # Formatted diagnostic table
@@ -93,83 +88,11 @@ godoctor check --json
 
 ## Centralized configuration
 
-Generate a full `.godoctor.yaml` configuration file (verified against `godoctor v0.34.0`):
+Generate a `.godoctor.yaml` configuration file with defaults for CLI settings, MCP server transport, external tool paths, and feature flags (`autofix`, `deadcode_check`, `vet_gate`, `auto_rollback`, `testquery_sync`):
 
 ```bash
 godoctor init
 ```
-
-Key configuration sections in `.godoctor.yaml`:
-
-```yaml
-version: "1"
-
-# CLI global execution settings
-cli:
-  timeout: "60s"
-  output_format: "text"           # "text" | "json" | "yaml"
-  color: true
-  log_level: "info"               # "debug" | "info" | "warn" | "error"
-
-# MCP server settings
-server:
-  name: "godoctor"
-  transport: "stdio"              # "stdio" | "http"
-  http:
-    listen: ":8080"
-    read_timeout: "30s"
-    write_timeout: "5m"
-    allowed_origins:
-      - "http://localhost"
-      - "http://localhost:*"
-      - "http://127.0.0.1"
-      - "http://127.0.0.1:*"
-
-# External tools and version management
-tools:
-  golangci_lint:
-    binary_name: "golangci-lint"
-    recommended_version: "v2.12.2"
-    min_version: "v1.60.0"
-    pkg: "github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.12.2"
-    config: ".golangci.yml"
-  modernize:
-    binary_name: "modernize"
-    recommended_version: "latest"
-    pkg: "golang.org/x/tools/go/analysis/passes/modernize/cmd/modernize@latest"
-  deadcode:
-    binary_name: "deadcode"
-    recommended_version: "latest"
-    pkg: "golang.org/x/tools/cmd/deadcode@latest"
-  selene:
-    binary_name: "selene"
-    recommended_version: "latest"
-    pkg: "github.com/danicat/selene/cmd/selene@latest"
-    packages: "./..."
-    timeout: "3m"
-    workers: 0                    # 0 defaults to runtime.GOMAXPROCS
-    testquery_compat: true
-    db_path: ".godoctor/testquery.db"
-  testquery:
-    binary_name: "testquery"
-    recommended_version: "latest"
-    pkg: "github.com/danicat/testquery@latest"
-    db_path: ".godoctor/testquery.db"
-    format: "table"
-    timeout: "2m"
-
-# Subsystem flags and behavior
-features:
-  autofix: true
-  deadcode_check: true
-  vet_gate: true
-  auto_rollback: true
-  testquery_sync: true
-  testquery_compat: true
-  version_check_hints: true
-```
-
-Note: `godoctor init` specifies `v2.12.2` as the baseline `recommended_version` for `golangci_lint`; newer versions such as `v2.13.2` for Go `1.27+` pass `godoctor check` cleanly.
 
 ## Installation and surface setup
 
@@ -242,5 +165,5 @@ godoctor call tq '{"dir": "/absolute/path/to/project", "query": "SELECT package,
 
 ## Detailed references
 
-- **TestQuery SQL analytics and schema**: [references/testquery.md](references/testquery.md) covers `tq v0.3.0` core tables (`all_tests`, `all_coverage`, `test_coverage`, `all_code`, `metadata`), all 10 built-in views, Offline and Live CLI modes, `tq explain`, and SQL recipes.
+- **TestQuery SQL analytics and schema**: [references/testquery.md](references/testquery.md) covers `tq` core tables (`all_tests`, `all_coverage`, `test_coverage`, `all_code`, `metadata`), built-in views, Offline and Live CLI modes, `tq explain`, and SQL recipes.
 - **Selene mutation testing guide**: [references/selene.md](references/selene.md) covers AST mutation operators, mutant states (`KILLED`, `SURVIVED`, `UNCOVERED`), `.godoctor.yaml` settings, and surviving mutant fixes.

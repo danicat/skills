@@ -4,9 +4,9 @@ description: >
   Engineering architecture and best practices for building 2D games in Go using
   Ebitengine (v2). Covers modular game architecture, scene state machines,
   virtual resolution scaling, delta-time physics, zero-allocation draw loops,
-  sprite sheet and AnimationController playback, 4-byte aligned 44.1 kHz stereo
-  PCM audio, Kage shaders, and WebAssembly builds. Activate when building,
-  optimizing, or debugging 2D games in Go, or compiling Ebitengine games to WebAssembly.
+  sprite animation, stereo audio, Kage shaders, and WebAssembly builds. Activate
+  when building, optimizing, or debugging 2D games in Go, or compiling Ebitengine
+  games to WebAssembly.
 license: Apache-2.0
 metadata:
   category: game-dev
@@ -36,8 +36,8 @@ Activate this skill whenever:
 `ebitengineer` works alongside these focused skills when building a complete 2D game:
 
 - **`vibe-game-developer` and `game-design`**: `vibe-game-developer` orchestrates the end-to-end build pipeline while `game-design` defines the Game Design Document (GDD), core loop, virtual resolution (`320x180`, `640x360`, `1280x720`, or `1920x1080`), state progression, and feel budgets. `ebitengineer` turns those specifications into decoupled Go packages under `internal/`.
-- **`sprite-design`**: Supplies declarative `.sprite` files, binary `.aseprite` v1.3 containers, or normalized `.png` + `.json` sprite sheets at any resolution (retro pixel art like `32x32` and `64x64`, or native 2D HD like `256x256` and `512x512`). Pre-slice every grid cell once at boot (`NewGridSpriteSheet`) and drive playback with a zero-allocation `AnimationController` (`Update(dt)` in `Update()` and `Draw(screen, x, y, flipX)` in `Draw()`).
-- **`procedural-sfx`, `procedural-music`, and `lyria`**: Shares a single `44100` Hz Ebitengine `audio.Context` across procedural `.sfx` cues, `.music` BGM scores, and `lyria` AI audio streams. Decode or synthesize all audio into **4-byte aligned** 16-bit little-endian stereo PCM byte slices (`len(pcm) &^ 3`) during boot, enforce per-cue SFX cooldowns in `Update()`, and seek BGM streams to 4-byte aligned offsets (`offset &^ 3`) on first user gesture in WebAssembly.
+- **`sprite-design`**: Supplies normalized `.sprite`, `.aseprite`, or `.png` + `.json` sprite sheets at retro pixel-art or native 2D HD resolutions for pre-sliced, zero-allocation playback.
+- **`procedural-sfx`, `procedural-music`, and `lyria`**: Supplies gameplay SFX cues, procedural BGM scores, and AI audio tracks that share a single `44100` Hz Ebitengine `audio.Context`.
 - **`godoctor`, `swarm-coding`, and `parallel`**: Use `godoctor` for Go static analysis, AST inspection, and build verification across desktop and WASM targets. When building multiple decoupled subsystems (`internal/physics`, `internal/camera`, `internal/ui`, `internal/tilemap`, `internal/ai`, `internal/save`), define package interfaces first and implement and unit-test each package independently.
 
 ---

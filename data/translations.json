@@ -313,6 +313,7 @@
       "design-docs": "Crie e gerencie propostas de Request for Comments (RFC) e Registros de Decisão Arquitetural (ADRs). Cobre propostas colaborativas, análise de trade-offs, evidências de spikes, estados de ciclo de vida e registros imutáveis em design/rfc/ e design/adr/.",
       "google-oss": "Guia de conformidade e licenciamento para repositórios Google Open Source e projetos pessoais publicados por Googlers. Aplica cabeçalhos de licença Apache-2.0 via addlicense, verifica arquivos LICENSE e insere avisos obrigatórios de pré-lançamento.",
       "abstract": "Fluxo filosófico e indutivo de destilação de conhecimento que extrai princípios universais, leis causais e conceitos portáveis a partir de fatos concretos, evidências e exemplos. Aplica a separação entre essência e acidente de Aristóteles, a ascensão indutiva de Bacon, a nomeação de conceitos de Peirce e o teste de falseabilidade de Popper.",
+      "advocu": "Liste, crie rascunhos e atualize atividades do Google Developer Experts (GDE) no Advocu, cobrindo criação de conteúdo, palestras, workshops, mentorias, feedback de produto, interações com Googlers e histórias de impacto.",
       "brainstorm": "Motor de ideação divergente e geração de opções que evita o colapso de modo de LLMs usando algoritmos de quebra de simetria e disparo paralelo opcional de subagentes. Aplica deflexão de clichês, inversão de premissas, quebra de tensões, transferência entre domínios e apostas testáveis para gerar 3 propostas de alta convicção por execução ou consolidar descobertas de N subagentes.",
       "discovery": "Fluxo de investigação baseado em evidências que mapeia espaços de problema técnicos, de negócios ou culturais em uma hierarquia de provas de 6 níveis ([T1] a [T6]), expondo fatos verificados e incógnitas antes do planejamento ou execução.",
       "double-diamond": "Fluxo universal de orquestração multiagente baseado no framework Double Diamond (Incepção -> Descoberta -> Definição -> Desenvolvimento -> Entrega). Coordena subagentes paralelos com isolamento de contexto para separar a pesquisa do problema da implementação da solução.",
@@ -337,7 +338,8 @@
       "sprite-design": "Guia e motor .sprite para sprites 2D, tilesets e animações quadro a quadro no Ebitengine. Cobre o pipeline em duas etapas com nano-banana, normalização em contêineres .sprite, .aseprite, .png e .json, sprites procedurais com SDF, validação visual e controladores de animação sem alocações.",
       "procedural-sfx": "Motor de síntese procedural e DSL .sfx para efeitos sonoros (SFX) em jogos com Ebitengine. Compila áudio PCM estéreo de 44,1 kHz e 16 bits alinhado em 4 bytes com PolyBLEP, ruído LFSR, filtros SVF, modulação FM, 18 predefinições e validação acústica.",
       "procedural-music": "Guia de composição musical original e DSL .music de duplo motor (sintetizador YM2612 FM + SN76489 PSG em Go puro ou instrumentos reais Apple CoreAudio no macOS) gerando trilhas PCM estéreo de 44,1 kHz alinhadas em 4 bytes para Ebitengine.",
-      "cat-verse-design": "Linguagem visual das propriedades Cat-Verse de Daniela Petruzalek (publicadas em danicat.dev, github.com/danicat e redes sociais), incluindo plugins do Antigravity e MCP Apps. Cobre o sistema de ícones SVG em estilo adesivo pastel, o layout de 4 zonas em painéis laterais, tokens de tooltip opacos, envelope de texto puro do Agent Dock e regras de Configurações."
+      "cat-verse-design": "Linguagem visual das propriedades Cat-Verse de Daniela Petruzalek (publicadas em danicat.dev, github.com/danicat e redes sociais), incluindo plugins do Antigravity e MCP Apps. Cobre o sistema de ícones SVG em estilo adesivo pastel, o layout de 4 zonas em painéis laterais, tokens de tooltip opacos, envelope de texto puro do Agent Dock e regras de Configurações.",
+      "mcp-app-design": "Regras de design, jornadas de uso, isolamento de workspaces e segurança para construir Model Context Protocol (MCP) Apps interativos. Cobre seleção de superfície (global, painel lateral, inline, visualizador de arquivos), layout em 4 zonas, temas opacos, tratamento stateless de worktrees e fronteiras de autenticação."
     }
   },
   "ja": {
@@ -502,6 +504,7 @@
       "design-docs": "Request for Comments（RFC）設計提案とアーキテクチャ決定記録（ADR）を作成・管理するためのスキル。共同提案、トレードオフ分析、検証スパイクの記録、ライフサイクル管理、design/rfc/ と design/adr/ にわたる不変の意思決定ログをカバーします。",
       "google-oss": "Google オープンソースリポジトリおよび Googler の個人 OSS プロジェクト向けライセンス・コンプライアンスガイド。addlicense による Apache-2.0 ヘッダー付与、LICENSE ファイル検証、必須免責事項の挿入と公開前監査を行います。",
       "abstract": "具体的な事実・証拠・事例から普遍的な原則、因果法則、再利用可能な概念を抽出する哲学的・帰納的知識蒸留ワークフロー。アリストテレスの本質と偶有性の分離、ベーコンの帰納的上昇、パースの概念命名、ポパーの反証可能性テストを適用し、空疎な一般論ではない高価値な知見を導き出します。",
+      "advocu": "Advocu 上の Google Developer Experts (GDE) 活動の一覧取得・下書き作成・更新を行うスキル。コンテンツ制作、登壇、ワークショップ、メンタリング、製品フィードバック、Googler との連携、インパクトストーリーを網羅します。",
       "brainstorm": "対称性破壊アルゴリズムとオプションの並列サブエージェント起動によって LLM のモード崩壊を防ぐ発散的アイディア創出エンジン。定番回答の排除、前提の反転、トレードオフの打破、異分野からの構造転用、反証可能な3つの仮説提案を通じて非自明な解決策を発掘し、N個のサブエージェントの結果を統合します。",
       "discovery": "技術・ビジネス・文化のあらゆる問題領域において、6段階の証拠階層（[T1]〜[T6]）に基づき事実調査と一次情報への裏付けを行うエビデンス重視の調査ワークフロー。計画や実装の前に確認済みの事実と未解決の不明点を明確化します。",
       "double-diamond": "ダブルダイヤモンド・フレームワーク（発散と収束の4段階）に基づく汎用マルチエージェント協調ワークフロー。コンテキスト分離された並列サブエージェントを活用し、問題空間の調査と解決空間の実装を明確に分離します。",
@@ -526,7 +529,8 @@
       "sprite-design": "Ebitengine 向けの 2D スプライト、タイルセット、フレームアニメーション開発ガイドと .sprite エンジン。nano-banana を使った 2 段階生成と正規化（.sprite / .aseprite / .png / .json）、プロシージャル SDF スプライト、品質検証、ゼロアロケーションの AnimationController をカバーします。",
       "procedural-sfx": "Ebitengine 向けの純粋 Go プロシージャル効果音（SFX）合成エンジンおよび .sfx DSL。PolyBLEP、LFSR ノイズ、SVF フィルター、2 オペレーター FM、18 種のプリセット、音響品質検証を用いて 4 バイト境界に揃えた 44.1 kHz ステレオ PCM バッファをメモリ上で生成します。",
       "procedural-music": "純粋 Go の YM2612 FM + SN76489 PSG 音源と macOS Apple CoreAudio（-apple）の 2 エンジンで 4 バイト境界の 44.1 kHz ステレオ PCM を生成する .music DSL 作曲・編曲ガイド。",
-      "cat-verse-design": "Daniela Petruzalek の Cat-Verse プロパティ（danicat.dev、github.com/danicat、公式 SNS で公開されるプロジェクトや Antigravity プラグイン・MCP Apps）向けのビジュアルデザイン言語。パステルステッカー風 SVG アイコン体系、4 ゾーンのサイドペイン MCP App UI、不透明ツールチップトークン、Agent Dock のプレーンテキスト送信形式、設定画面のガードレールを定義します。"
+      "cat-verse-design": "Daniela Petruzalek の Cat-Verse プロパティ（danicat.dev、github.com/danicat、公式 SNS で公開されるプロジェクトや Antigravity プラグイン・MCP Apps）向けのビジュアルデザイン言語。パステルステッカー風 SVG アイコン体系、4 ゾーンのサイドペイン MCP App UI、不透明ツールチップトークン、Agent Dock のプレーンテキスト送信形式、設定画面のガードレールを定義します。",
+      "mcp-app-design": "インタラクティブな Model Context Protocol (MCP) Apps を構築するためのデザイン、ユーザージャーニー、ワークスペース分離、およびセキュリティ原則。サーフェス選択（グローバル、サイドパネル、インライン、ファイルビューア）、4 ゾーンレイアウト、不透明テーマ、ステートレスな worktree 処理、認証境界をカバーします。"
     }
   }
 }

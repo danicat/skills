@@ -1,11 +1,9 @@
 ---
 name: procedural-music
 description: >
-  Pure-code procedural music composition guide and .music DSL for polyphonic
-  BGM in Ebitengine. Compiles 4-byte aligned 16-bit 44.1 kHz stereo PCM
-  soundtracks via a pure-Go SEGA Mega Drive YM2612 4-op FM + PolyBLEP SN76489
-  PSG synth or macOS CoreAudio (-apple gs_instruments.dls), with music-theory
-  validation.
+  Compose and validate original looping game soundtracks from plain-text .music
+  scores using retro 16-bit synth or macOS real-instrument playback for
+  Ebitengine. Activate when writing or validating procedural game BGM.
 license: Apache-2.0
 metadata:
   category: game-dev
@@ -19,8 +17,8 @@ metadata:
 
 `procedural-music` compiles readable `.music` scores into 16-bit `44.1 kHz` stereo PCM soundtracks in memory using either of two engines:
 
-1. **Default pure-Go (`default`, no `-apple` flag)**: SEGA Mega Drive **YM2612 (OPN2)** 4-operator FM + band-limited **PolyBLEP SN76489 PSG** + exponential-decay percussion with zero external assets or OS dependencies.
-2. **Apple Real Instruments (`-apple` flag on macOS)**: Native `AudioToolbox` CoreAudio renderer backed by Apple's built-in Roland GS / General MIDI bank (`gs_instruments.dls`).
+1. **Default (`default`, no `-apple` flag)**: Pure-Go 16-bit retro synth (desktop and WebAssembly) with zero external assets or OS dependencies.
+2. **Apple Real Instruments (`-apple` flag on macOS)**: General MIDI real-instrument playback via macOS CoreAudio.
 
 - **Full `.music` DSL grammar, attributes, and tie syntax**: [`references/dsl_spec.md`](references/dsl_spec.md)
 - **Music theory, arranging, and 16-bit study archetypes**: [`references/music_theory_and_arranging.md`](references/music_theory_and_arranging.md)
@@ -43,24 +41,18 @@ Compose original soundtracks with bespoke palettes instead of stamping templates
 
 ---
 
-## Available scripts and reference scores
+## Available CLI commands and reference scores
 
-- `scripts/sound.go`: DSL lexer/parser (`ParseDSL`, `CompileDSL`, `LoadDSLFile`), synth engine (`SynthesizeScore`, `SynthesizeScoreWithStems`), theory checker (`ValidateScoreTheory`, `ValidateProductionBGM`), DSP helpers (`SliceLoopPCM`, `ApplyLowPassFilter`, `ApplyHighPassFilter`, `ApplyBitcrush`), `SoundSystem`, and WAV exporter.
-- `scripts/ym2612_bank.go`: SEGA Mega Drive YM2612 4-operator FM + PolyBLEP SN76489 PSG + drum synth.
-- `scripts/gm_instruments.go`: General MIDI program (`0..127`) and Channel 10 drum resolver (`27..87`).
-- `scripts/apple_synth_darwin.go` & `scripts/apple_synth_other.go`: Native macOS `AudioToolbox` `-apple` renderer backed by `gs_instruments.dls`.
-- `scripts/play.go`: CLI runner (`validate`, `play`, `demo`, `export`, `synth-json`, `presets-json`).
-- `scripts/sound_test.go`: Unit tests for drift-free rational timing, `ValidateScoreTheory`, mute behavior, and all bundled scores.
+- **CLI commands (`go run ./scripts <command>`)**: `validate`, `play`, `demo`, `export`, `synth-json`, and `presets-json`.
 - **9 reference scores in `scripts/`**:
   - Classic 16-bit study tracks: `bare_knuckle_intro.music`, `ground_zero.music`, `gaiares_level2.music`, `shinobi2_stage2.music`, `elemental_master_stage1.music`.
   - Original game tracks: `dawn_strategy_battle.music`, `despair_theme.music`, `battle_theme.music`, `credits_theme.music`.
 
 ---
 
-## Core architecture and DSP helpers
+## Core rules and runtime helpers
 
-- **Dual synthesis and soft-knee limiter**: Cumulative rational-time rounding (`int(math.Round(cursorSec * 44100))`) eliminates beat drift across `:16`, `:8t`, and `:4t` tuplets. A $C^1$-continuous soft limiter compresses multi-track peaks above `85%` full scale without hard clipping.
-- **Per-track stem isolation (`1:1` channel rule)**: Give each declared `inst` one dedicated `track` so `SynthesizeScoreWithStems` exports matching per-channel stems alongside the master mix (`vol=0` mutes both melodic and drum channels).
+- **Per-track stem isolation (`1:1` channel rule)**: Give each declared `inst` one dedicated `track` so stem exports map cleanly to individual channels (`vol=0` mutes both melodic and drum channels).
 - **Mandatory 4-byte PCM alignment (`&^ 3`)**: Each `44.1 kHz` 16-bit little-endian stereo frame is `4` bytes (`176,400` bytes/sec). Mask buffer lengths and `Seek()` offsets with `&^ 3` (`aligned := len(pcm) &^ 3`) to prevent Ebitengine panics.
 - **Runtime DSP utilities**: `SliceLoopPCM(pcm, startSec, endSec)`, `ApplyLowPassFilter(pcm, alpha)`, `ApplyHighPassFilter(pcm, alpha)`, and `ApplyBitcrush(pcm, bits, downsample)`.
 
@@ -92,9 +84,6 @@ track ch03 drums: p_drums*2
 Run CLI commands from the skill root (`go run ./scripts <command> ...`):
 
 ```bash
-# Run full Go unit tests
-(cd scripts && go test -v ./...)
-
 # Validate music theory, consonance, barlines, >= 8 channels, and >= 30s duration
 go run ./scripts validate scripts/bare_knuckle_intro.music
 

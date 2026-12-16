@@ -1,12 +1,10 @@
 ---
 name: show-me-the-money
 description: >
-  Mine project conversation history and git logs using a Map-Reduce workflow
-  with parallel Gemini 4 Hydrogen agy CLI workers to recover unimplemented
-  features. Scans all sessions in the current project by default, running one
-  worker per session in the Map step and resolving the latest snapshot in the
-  Reduce step. Activate when looking for forgotten features, mining past
-  sessions for unfinished work, or asking "what did I forget to build?".
+  Mine past project sessions and git history to recover discussed features that
+  never shipped, deduplicated into a prioritized backlog. Activate when looking
+  for forgotten features, mining past sessions for unfinished work, or asking
+  "what did I forget to build?".
 license: Apache-2.0
 metadata:
   category: workflows
@@ -18,9 +16,9 @@ metadata:
 
 # Backlog finder
 
-Find features from past sessions that never shipped, without burning frontier quota. Scan all sessions in the current project by default using a Map-Reduce flow:
+Find features from past sessions that never shipped. Scan all sessions in the current project by default using a two-step flow:
 
-1. **Map**: Run one fast `agy` Hydrogen worker per session. Each worker lists every feature discussed as `IMPLEMENTED` or `NOT IMPLEMENTED`.
+1. **Map**: Run one headless `agy` worker per session. Each worker lists every feature discussed as `IMPLEMENTED` or `NOT IMPLEMENTED`.
 2. **Reduce**: Compare all worker reports by date against `git log` to find the latest snapshot of open work.
 
 ## 1. Select scope
@@ -51,13 +49,10 @@ sqlite3 -json "${APP_DATA_DIR}/conversation_summaries.db" "
 
 - **Optional time sweep**: Wait for the user to ask for a time window across all projects. Then swap the `workspace_uris` filter for `AND last_modified_time >= datetime('now', '-N days')`.
 
-## 2. Map: one `agy` Hydrogen worker per session
-
-Check your agent tier in the system prompt. When running on a frontier tier such as **Gemini 4 Carbon**, **Gemini 4 Argon**, or **Orchestrator**:
+## 2. Map: one headless worker per session
 
 - **Never read raw `transcript.jsonl` files in the main session.**
-- **Never call `invoke_subagent` or `agentapi` for transcript mining.** `invoke_subagent` only accepts broad tier aliases (`flash`, `flash_lite`, `pro`) without `low` effort pinning and adds multi-turn tool overhead, while `agentapi` spawns visible root threads in the Antigravity UI sidebar and pollutes `conversation_summaries.db`.
-- **Always spawn one headless `agy` CLI worker per session** pinned to `gemini-4-hydrogen-low` so each worker runs a single tool-free text pass hidden from the desktop UI.
+- **Run one headless `agy` worker per session** pinned to `gemini-4-hydrogen-low` (up to six in parallel with `&` and `wait`) so each worker runs a single tool-free pass.
 
 Verify `gemini-4-hydrogen-low` in `agy models` and fail fast if it is unavailable:
 
@@ -66,9 +61,7 @@ WORKER_MODEL=$(agy models | tr '\r' '\n' | awk '$1 == "gemini-4-hydrogen-low" {p
 [ -n "$WORKER_MODEL" ] || { echo "Error: gemini-4-hydrogen-low not found in agy models" >&2; exit 1; }
 ```
 
-Read only the chat turns and git commits. Skip tool logs, `ask_question` prompts, system notes, and scratch files.
-
-For each session, extract the non-empty `USER_INPUT` and `PLANNER_RESPONSE` messages from `transcript.jsonl`, cap per-turn length and total payload size so large sessions never exceed OS `ARG_MAX` limits, and include the last 100 commits from `git log` when the workspace has Git history. Pass both inside `-p="..."` because `agy -p` ignores `stdin` in text mode:
+Extract only non-empty `USER_INPUT` and `PLANNER_RESPONSE` turns from `transcript.jsonl` (capped to stay within shell argument limits), pair them with the last 100 commits from `git log`, and pass both via `-p="..."`:
 
 ```bash
 APP_DATA_DIR="${ANTIGRAVITY_APP_DATA_DIR:-$HOME/.gemini/antigravity}"

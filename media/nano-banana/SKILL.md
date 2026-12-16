@@ -1,12 +1,10 @@
 ---
 name: nano-banana
 description: >
-  Conversational image generation and multimodal editing with Google Nano
-  Banana models via uv run scripts/banana.py, the gemini-api CLI, and Google
-  Gen AI SDKs. Generates up to 4K visuals, panoramas, character sheets, and
-  chroma-key sprite grids with multi-image reference consistency and Search
-  grounding. Activate when generating or editing images, sprites, or art, or
-  when asked to "banana" an image.
+  Generate and edit images up to 4K, including panoramas, character sheets, and
+  sprite grids with multi-image reference consistency and Search grounding.
+  Activate when generating or editing images, sprites, or art, or when asked to
+  "banana" an image.
 license: Apache-2.0
 metadata:
   category: media
@@ -18,7 +16,7 @@ metadata:
 
 # Nano Banana image generation
 
-Generate, edit, and iterate on visual assets conversationally with Google's **Nano Banana** models (`gemini-nano-banana-2.1`, `gemini-3.1-flash-lite-image`, `gemini-3.1-flash-image`, and `gemini-3-pro-image`) using **`uv run scripts/banana.py`** (which supports both **Vertex AI / Gemini Enterprise** Application Default Credentials and `GEMINI_API_KEY`), the **`gemini-api` CLI** (`gemini-api image`), or the **Google Gen AI SDKs**.
+Generate, edit, and iterate on visual assets conversationally with Google's **Nano Banana** image models.
 
 > [!CAUTION]
 > **Fail fast with zero fallbacks on authentication or tool errors**:
@@ -28,8 +26,7 @@ Generate, edit, and iterate on visual assets conversationally with Google's **Na
 
 ## Available scripts
 
-- **[scripts/banana.py](scripts/banana.py)**: PEP 723 standalone Python CLI (`uv run scripts/banana.py`) for text-to-image generation, multimodal editing, multi-turn `--previous-interaction-id` iteration, and reference consistency with capability guards and first-class **Vertex AI / Gemini Enterprise** (`enterprise=True`, `GOOGLE_CLOUD_PROJECT` or ADC billing project, `GOOGLE_CLOUD_LOCATION="global"`, ADC) and **Gemini Developer API** (`GEMINI_API_KEY`) support.
-- **[scripts/test_banana.py](scripts/test_banana.py)**: Automated contract and execution test suite validating Interactions API payloads directly against `google-genai` Pydantic schemas, end-to-end mocked image writes (including thought-part filtering and steps fallback), ADC/quota-project authentication, capability guards, and retired model rejection (`uv run scripts/test_banana.py`).
+- **[scripts/banana.py](scripts/banana.py)**: Standalone Python CLI (`uv run scripts/banana.py`) for text-to-image generation, multimodal editing, multi-turn `--previous-interaction-id` iteration, and reference consistency across **Vertex AI / Gemini Enterprise** (ADC) and **Gemini Developer API** (`GEMINI_API_KEY`).
 
 ---
 
@@ -37,7 +34,7 @@ Generate, edit, and iterate on visual assets conversationally with Google's **Na
 
 ### Option A: `uv run scripts/banana.py` (Vertex AI / Gemini Enterprise and API key)
 
-`scripts/banana.py` uses PEP 723 inline dependencies (`google-genai>=3.3.0`, `pillow>=10.0.0`, `google-auth>=2.0.0`), so `uv run` sets up an isolated environment automatically.
+`uv run scripts/banana.py` resolves its Python dependencies automatically in an isolated environment.
 
 ```bash
 # 1. Authenticate with Vertex AI / Gemini Enterprise (Application Default Credentials)
@@ -50,9 +47,8 @@ export GOOGLE_GENAI_USE_ENTERPRISE="true"
 # 2. Or authenticate with the Gemini Developer API (API key)
 export GEMINI_API_KEY="your-api-key"
 
-# 3. Verify CLI flags and capability checks offline
+# 3. Verify CLI flags
 uv run scripts/banana.py --help
-uv run scripts/test_banana.py
 ```
 
 ### Option B: `gemini-api` CLI setup
@@ -106,13 +102,13 @@ Activate this skill whenever the user asks to:
 > **Vertex AI `global` endpoint, unsupported parameters, and retired models**:
 > - **Use `global` on Vertex AI / Gemini Enterprise**: `gemini-nano-banana-2.1` runs on the `global` endpoint (`us-central1` returns `404`).
 > - **Do not pass sampling parameters to `gemini-nano-banana-2.1`**: `seed`, `temperature`, `topP`, `topK`, and `logprobs` are unsupported and return an HTTP `400` API error.
-> - **Retired and deprecated models**: All `imagen-4.0*` and `imagen-3.0*` models shut down on August 17, 2026, legacy `gemini-2.5-flash-image` is deprecated, and `gemini-3.1-flash-image` (`nano-banana-2`) was deprecated on October 6, 2026 (no shutdown date announced). Migrate to `gemini-nano-banana-2.1`, `gemini-3.1-flash-lite-image`, or `gemini-3-pro-image`.
+> - **Active models**: Use `gemini-nano-banana-2.1` (default), `gemini-3.1-flash-lite-image`, or `gemini-3-pro-image`. Avoid deprecated `gemini-3.1-flash-image` unless `512` output is required.
 
 ---
 
 ## Technical reference cards
 
-Consult the model cards in `references/` for full resolution grids, token budgets (note `4K` output uses `2,520` tokens on the Gemini Developer API and `3,780` tokens on Vertex AI / Agent Platform), and SDK examples in Python, JavaScript, Java, and Go:
+Consult the model cards in `references/` for full resolution grids, token budgets, and SDK examples in Python, JavaScript, Java, and Go:
 - **[references/nano-banana-2-1.md](references/nano-banana-2-1.md)**
 - **[references/nano-banana-2-lite.md](references/nano-banana-2-lite.md)**
 - **[references/nano-banana-2.md](references/nano-banana-2.md)**
@@ -164,7 +160,7 @@ uv run scripts/banana.py -p "Treasure chest icon" -f "chest.png" -m "nano-banana
 - `-f`, `--filename`, `-o`, `--out`, `--output`: Output image path (required; parent directories are created automatically).
 - `-i`, `--input-image`: Input or reference image path (repeat up to 14 times; `.png`, `.jpg`, `.jpeg`, `.webp`, `.heic`, `.heif`).
 - `-m`, `--model`: `nano-banana-2.1` (default, alias `nano-banana-2-1`), `nano-banana-2-lite`, `nano-banana-2`, `nano-banana-pro`.
-- `-r`, `--resolution`: `512` (`512px`, `nano-banana-2` only; sends `"512"` on Interactions API and `"512px"` on Models API), `1K` (default), `2K`, `4K`.
+- `-r`, `--resolution`: `512` (`nano-banana-2` only), `1K` (default), `2K`, `4K`.
 - `-a`, `--aspect-ratio`: `1:1` (default), `1:4`, `1:8`, `2:3`, `3:2`, `3:4`, `4:1`, `4:3`, `4:5`, `5:4`, `8:1`, `9:16`, `16:9`, `21:9`.
 - `--thinking-level`: `minimal`, `medium` (`nano-banana-2.1` only), or `high`.
 - `--search` / `--image-search`: Enable Google Web Search (`2.1`, `2`, `pro`) or Web + Image Search (`2.1`, `2`).
@@ -214,53 +210,7 @@ uv run scripts/banana.py \
 
 ### 4. SDK integration patterns
 
-#### Interactions API (`client.interactions.create`, recommended)
-
-```python
-import base64
-from google import genai
-
-# Uses GEMINI_API_KEY, or pass enterprise=True, project=..., location="global"
-client = genai.Client()
-
-interaction = client.interactions.create(
-    model="gemini-nano-banana-2.1",
-    input="An infographic chart showing the timeline of space exploration milestones",
-    tools=[{"type": "google_search", "search_types": ["web_search", "image_search"]}],
-    generation_config={"thinking_level": "medium"},
-    response_format={"type": "image", "aspect_ratio": "16:9", "image_size": "4K"},
-)
-
-if interaction.output_image:
-    with open("space_milestones.png", "wb") as f:
-        f.write(base64.b64decode(interaction.output_image.data))
-```
-
-#### Models API (`client.models.generate_content`)
-
-```python
-from google import genai
-from google.genai import types
-from PIL import Image
-
-client = genai.Client()
-img = Image.open("character_sheet.png")
-
-response = client.models.generate_content(
-    model="gemini-nano-banana-2.1",
-    contents=[img, "Place this character at a cozy pixel-art developer desk with warm lighting."],
-    config=types.GenerateContentConfig(
-        response_modalities=["TEXT", "IMAGE"],
-        image_config=types.ImageConfig(aspect_ratio="16:9", image_size="2K"),
-    ),
-)
-
-for part in response.candidates[0].content.parts:
-    if not getattr(part, "thought", False) and part.inline_data:
-        with open("hero_studio.png", "wb") as f:
-            f.write(part.inline_data.data)
-        break
-```
+For application backends calling Nano Banana directly through the Google Gen AI SDKs, see the model reference cards in `references/` (starting with [references/nano-banana-2-1.md](references/nano-banana-2-1.md)).
 
 ---
 

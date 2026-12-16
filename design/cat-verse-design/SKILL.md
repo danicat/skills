@@ -1,13 +1,11 @@
 ---
 name: cat-verse-design
 description: >
-  Visual design language for Daniela Petruzalek's Cat-Verse properties
-  (authored by Daniela and published on danicat.dev, github.com/danicat, or her
-  social channels), including Antigravity plugins and MCP Apps (Speedgrapher,
-  Paint Studio, Game Studio, Chibiten, GoDoctor, and future tools). Covers the
-  pastel sticker plugin icon system with the =^.^= Cream top-left family stamp,
-  the 4-zone side-pane MCP App UI, opaque tooltip tokens, Agent Dock wire
-  envelope, Settings guardrails, and the GeoCities-style README webring.
+  Visual design language for Daniela Petruzalek's Cat-Verse plugins, MCP Apps,
+  and properties. Covers the pastel sticker plugin icon system with the =^.^=
+  Cream top-left family stamp, side-pane visual styling deltas, and the
+  GeoCities-style README webring. Activate when designing Cat-Verse icons,
+  plugin UI chrome, or repository branding.
 license: Apache-2.0
 metadata:
   category: design
@@ -68,12 +66,12 @@ Dark plum outlines blend into dark host menus. Wrap the entire icon `<g>` in thi
 </defs>
 ```
 
-When embedding the logo inline in multiple DOM locations (such as a Zone 1 header and a Settings dialog), scope each instance with a unique filter ID (for example `sg-sticker-halo-top` and `sg-sticker-halo-settings`) and keep `overflow: visible` on the `<svg>` container so the halo never clips at `18px` to `24px`.
+When embedding the logo inline in multiple DOM locations (such as a Zone 1 header and a Settings dialog), scope each instance with a unique filter ID and keep `overflow: visible` on the `<svg>` container so the halo never clips at `18px` to `24px`.
 
 ### The `=^.^=` Cream Top-Left Family Stamp (Required)
 Every Cat-Verse plugin stamps the exact same `=^.^=` Cream cat head in the top-left corner (`translate(9, 7) scale(0.9)`). Shift or gently scale (`0.94` to `0.95`) the underlying object down-right so the cat perches on the top-left edge with harmonic overlap without hiding critical details.
 
-*Mascot exception (`Chibiten`):* When the `=^.^=` Cream Cat itself **is** the entire hero icon (such as Chibiten's full-canvas happy angel cat with golden halo and 3-lobe fluffy wings, filter ID `cb-sticker-halo`), omit the redundant top-left corner stamp.
+*Mascot exception (`Chibiten`):* When the `=^.^=` Cream Cat itself **is** the entire hero icon, omit the redundant top-left corner stamp.
 
 ```xml
 <!-- Cat-Verse =^.^= Cream Top-Left Family Stamp -->
@@ -93,38 +91,13 @@ Every Cat-Verse plugin stamps the exact same `=^.^=` Cream cat head in the top-l
 
 ---
 
-## 2. Unified 4-Zone Side-Pane UI (MCP Apps)
+## 2. Cat-Verse Side-Pane UI Styling
 
-Interactive MCP App side panes share one `@container` Material 3 layout:
+Cat-Verse MCP Apps follow the brand-neutral `mcp-app-design` skill for 4-zone layout, opaque Light/Dark tokens, plain-text wire envelopes, Settings boundaries, and security. Apply these Cat-Verse visual conventions on top:
 
-1. **Zone 1 (Top Header Bar):** Brand logo + bare active target pill (`index.md`, `hero.psd`; only Game Studio appends its Go package mount path) + primary mode/workspace controls + Settings gear (`⌘,`). Never append redundant metrics or dimensions beside the filename.
-2. **Zone 2 (Contextual Strip):** Active tool options, editorial lenses, or local in-app AI helpers (such as local image refine or local paragraph rewrite). Never mix local in-app AI into Zone 4.
-3. **Zone 3 (Primary Canvas + Inline Drawers):** The main document, canvas, or game viewport. File pickers, canvas controls, and secondary panels open as non-blocking inline drawers, never modal popups.
-4. **Zone 4 (Bottom Agent Dock):** Dedicated exclusively to the main coding agent. Strictly separates `Attach` (`ui/update-model-context`, passive context with a visible `Attached` banner and `Clear` button) from `Send` (`ui/message`, immediate chat turn that never silently mutates attached context).
-
-### Toolbars, tooltips, and opaque surfaces
-- **Custom monochrome SVG icons:** Author `24×24` (`1.75px` stroke) inline vector icons for all toolbar buttons. Zero OS emojis in UI chrome.
-- **Perpendicular tooltips:** Show crisp single-layer tooltips with keyboard shortcut `<kbd>` badges and `overflow: hidden; text-overflow: ellipsis` so long labels never overflow narrow panes.
-- **Opaque Light Mode tokens:** Host `--color-background-tertiary` can be translucent (`alpha < 1`) in Light Mode. Always back tooltips with 100% opaque inverse tokens (`#18181b` / `#f8fafc` in Light Mode; `#f8fafc` / `#0f172a` in Dark Mode) and derive `--ui-surface-highest` from opaque `--ui-surface`.
-
-### Canonical plain-text wire envelope
-Antigravity renders programmatic `ui/message` turns as plain text. Ban raw Markdown (`###`, `**`, triple backticks) in outbound messages and follow this uniform envelope:
-
-```text
-[<App Name> · <Context Type>]
-<Optional user note>
-File: <absolute or workspace path>
-Resource: <optional mcp resource uri>
-Target: <optional selection, layer, or line range>
-Context: <concise structured summary>
-```
-
-### Settings `<dialog>` and 3-layer configuration boundary
-Settings (`<dialog closedby="any">`) is the only permitted popup across the UI. Enforce four rules:
-1. **Strict 3-layer boundary:** Host credentials and global defaults live in `mcp_config.json` `env` or shell ADC and render strictly **read-only** in the iframe; workspace overrides live per project; UI ergonomics persist locally in `${PLUGIN_DATA}/preferences.json`.
-2. **Runtime auth parity:** The read-only auth status check must call the exact same credential and ADC resolver as live API calls and refresh whenever Settings opens.
-3. **No buried document actions or raw folder textboxes:** Keep create/resize/switch actions in Zone 1/3 inline drawers, and use server-backed folder pickers instead of free-text path inputs.
-4. **Plain-English labels:** Strip internal implementation jargon from all Settings labels and descriptions.
+- **Zone 1 header**: Pair the Cat-Verse sticker logo with a bare active target pill (`index.md`, `hero.psd`; only Game Studio appends its Go package mount path). Keep redundant metrics and dimensions out of the header.
+- **Toolbar icons & tooltips**: Use `24×24` (`1.75px` stroke) monochrome inline SVG icons with zero OS emojis, and show crisp single-layer tooltips with keyboard shortcut `<kbd>` badges and `text-overflow: ellipsis` so labels never clip in narrow panes.
+- **Plain-English copy**: Strip internal implementation jargon from all UI labels, tooltips, and Settings descriptions.
 
 ---
 

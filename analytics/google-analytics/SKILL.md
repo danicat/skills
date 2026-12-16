@@ -1,12 +1,12 @@
 ---
 name: google-analytics
 description: >
-  Collect and analyze Google Analytics 4 (GA4) website data in a local SQLite
-  database. Stores pageviews, active users, reading dwell time, traffic sources,
-  and outbound clicks so you can run SQL queries or view reports on site
-  performance. Activate when analyzing website traffic, measuring reader
-  engagement and dwell time, evaluating the impact of site updates or
-  milestones, or querying Google Analytics with SQL.
+  Collect and analyze Google Analytics 4 (GA4) website data. Tracks pageviews,
+  active users, reading dwell time, traffic sources, and outbound clicks so you
+  can run reports or ad-hoc SQL queries on site performance. Activate when
+  analyzing website traffic, measuring reader engagement and dwell time,
+  evaluating the impact of site updates or milestones, or querying Google
+  Analytics data.
 license: Apache-2.0
 metadata:
   category: analytics
@@ -18,11 +18,10 @@ metadata:
 
 # Google Analytics 4 ingestion and SQL analytics
 
-The `google-analytics` skill pulls Google Analytics 4 (GA4) traffic, reading depth, acquisition channels, event streams, and outbound clicks into a local `SQLite` database (`google_analytics.db` or `$XDG_DATA_HOME/google-analytics/analytics.db`). It keeps complete raw JSON payloads and gives you fast SQL queries across every synced date.
+The `google-analytics` skill syncs Google Analytics 4 (GA4) traffic, reading depth, acquisition channels, event streams, and outbound clicks locally (`google_analytics.db` or `$XDG_DATA_HOME/google-analytics/analytics.db`) so you can run fast reports and SQL queries across every tracked date.
 
 ## Available scripts
-- `scripts/google_analytics.py`: Sync, reporting, and annotation CLI for GA4. Run it with `uv run scripts/google_analytics.py` (uses Google Cloud ADC or `OAuth` credentials).
-- `scripts/test_google_analytics.py`: Unit and regression test suite covering schema views, query extraction, weighted metrics, pagination, and CLI flags.
+- `scripts/google_analytics.py`: Sync, reporting, and annotation CLI for GA4 (`uv run scripts/google_analytics.py`; uses Google Cloud ADC or `OAuth` credentials).
 
 ---
 
@@ -37,7 +36,7 @@ uv run scripts/google_analytics.py auth --port 8080
 # 2. Discover accessible GA4 properties (read-only scope)
 uv run scripts/google_analytics.py properties
 
-# 3. Create deployment or milestone annotation (Cloud API + local SQLite)
+# 3. Create deployment or milestone annotation (Cloud API + local store)
 uv run scripts/google_analytics.py annotate \
   --title "Major Release / Architecture Overhaul" \
   --date 2026-08-18 \
@@ -68,30 +67,9 @@ When you omit `--db`, the script writes to `google_analytics.db` in the current 
 
 ---
 
-## Database schema and relational structure
-
-The database keeps 7 tables and 7 SQL views. See full DDL and column constraints in [`references/schema.md`](references/schema.md).
-
-### Tables
-
-1. **`daily_pages`**: Daily page metrics by path, country, device, and traffic source.
-   - Key columns: `id` (PK), `property_id`, `date`, `page_path`, `page_title`, `country`, `device_category`, `source_medium`, `screen_page_views`, `active_users`, `sessions`, `user_engagement_duration`, `bounce_rate`, `raw_json`, `synced_at`.
-2. **`daily_traffic`**: Acquisition channels and source/medium pairs.
-   - Key columns: `id` (PK), `property_id`, `date`, `session_source_medium`, `session_default_channel_group`, `country`, `device_category`, `sessions`, `active_users`, `new_users`, `engaged_sessions`, `user_engagement_duration`, `bounce_rate`, `raw_json`, `synced_at`.
-3. **`daily_events`**: User interaction events (`scroll`, `click`, `first_visit`, `user_engagement`, `page_view`).
-   - Key columns: `id` (PK), `property_id`, `date`, `event_name`, `page_path`, `country`, `device_category`, `event_count`, `total_users`, `raw_json`, `synced_at`.
-4. **`outbound_clicks`**: External exit link clicks and referring page paths.
-   - Key columns: `id` (PK), `property_id`, `date`, `link_url`, `page_path`, `country`, `event_count`, `total_users`, `raw_json`, `synced_at`.
-5. **`properties`**: Verified GA4 property details, time zone, and currency settings.
-   - Key columns: `property_id` (PK), `name`, `account_id`, `display_name`, `industry_category`, `time_zone`, `currency_code`, `service_level`, `raw_json`, `last_synced_at`.
-6. **`site_milestones`**: Release milestones and launch dates for cohort comparison.
-   - Key columns: `commit_hash` (PK), `event_date`, `title`, `description`, `category`, `scope`, `author`, `created_at`.
-7. **`sync_history`**: Audit log of sync runs and row counts.
-   - Key columns: `id` (PK), `property_id`, `sync_type`, `start_date`, `end_date`, `pages_synced`, `traffic_synced`, `events_synced`, `outbound_synced`, `status`, `error_message`, `started_at`, `finished_at`.
-
----
-
 ## Analytical SQL views
+
+Query these pre-built views for reporting (see [`references/schema.md`](references/schema.md) for the underlying raw tables and full DDL):
 
 | View Name | Purpose | Key Columns |
 | :--- | :--- | :--- |

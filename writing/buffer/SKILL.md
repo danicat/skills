@@ -22,9 +22,9 @@ Procedures, command workflows, and safety gates for scheduling social media post
 
 ---
 
-## Architecture and progressive disclosure
+## References
 
-To reduce token overhead, `SKILL.md` keeps core operational commands, safety gates, and high-risk pitfalls directly in the body. Load specialized references on demand:
+Load specialized references on demand:
 
 - **Automation workflows**: Read [references/workflows.md](references/workflows.md) for shell scripting patterns, timezone checks, approval gates, and bounded pagination.
 - **Rate limits and retry rules**: Read [references/rate_limits.md](references/rate_limits.md) for `429` wait intervals, retry matrices, and duplicate-post prevention.
@@ -33,7 +33,7 @@ To reduce token overhead, `SKILL.md` keeps core operational commands, safety gat
 
 ## 1. Bootstrapping and installation
 
-The Buffer CLI wraps Buffer's public `GraphQL` API and returns structured JSON with predictable exit codes.
+The Buffer CLI returns structured JSON with predictable exit codes.
 
 ### Agent bootstrap sequence
 
@@ -65,7 +65,7 @@ buffer doctor
    ```bash
    buffer init
    ```
-   *Writes the API token, default organization, and timezone to `$XDG_CONFIG_HOME/buffer/config.json` (or `~/.config/buffer/config.json`).*
+   *Saves your API token, default organization, and timezone locally.*
 
 ---
 

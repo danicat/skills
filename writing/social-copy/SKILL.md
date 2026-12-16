@@ -27,7 +27,7 @@ Load only the reference files needed for the target channels:
 
 - **LinkedIn**: Read [references/linkedin_playbook.md](references/linkedin_playbook.md) for `900` to `2,000` character engineering field notes, PDF carousels, and in-body link placement.
 - **X (Twitter)**: Read [references/twitter_playbook.md](references/twitter_playbook.md) for X Premium long-form posts (`800` to `2,500` chars), standard `280`-character posts, and `3` to `5` post micro-threads.
-- **`Bluesky`**: Read [references/bluesky_playbook.md](references/bluesky_playbook.md) for AT Protocol posts (`300` graphemes max), `180s` video clips, and mandatory image `alt` text.
+- **`Bluesky`**: Read [references/bluesky_playbook.md](references/bluesky_playbook.md) for Bluesky posts (`300` graphemes max), `180s` video clips, and mandatory image `alt` text.
 - **Instagram**: Read [references/instagram_playbook.md](references/instagram_playbook.md) for `4:5` carousels (`6` to `10` slides sweet spot, `20` max), micro-blog captions, and DM triggers.
 - **Reddit**: Read [references/reddit_playbook.md](references/reddit_playbook.md) for zero-click Markdown self-posts across technical communities (`r/programming`, `r/golang`, `r/webdev`, `r/MachineLearning`, `r/devops`).
 - **Threads**: Read [references/threads_playbook.md](references/threads_playbook.md) for builder posts under `500` characters with a single topic tag.
@@ -45,7 +45,7 @@ Load only the reference files needed for the target channels:
 1. **Peer-to-peer engineering voice**: Write like a senior engineer speaking to peers. Name the concrete bottleneck, metric, or failure mode in Line 1, state real trade-offs (memory, latency, complexity), and use exact technical and community nouns (*lock-free ring buffer*, *connection pool*, *Agent Skills*, *skills*) instead of slogans or invented synonyms.
 2. **Zero fabricated author voice (never put words in the author's mouth)**: Never invent first-person quotes, emotions, excitement, anecdotes, or personal reactions absent from the author's real writing or interview.
 3. **One hero idea per post (less is more)**: Focus each post on one core idea instead of summarizing the whole article. Save secondary angles and trade-offs for the blog post or a follow-up wave.
-4. **Hook economy without banned-word lists**: The visible preview before `...see more` (`140` chars on mobile, `210` chars on desktop) carries the highest opportunity cost. Static banned-word lists fail in both directions: synthetic copy passes by dodging listed words, while genuine personal milestones get blocked. Judge the opening lines by reader utility: within two seconds, does a cold reader see a concrete engineering problem or outcome rather than author housekeeping (*"I've been quiet lately"*, *"In Part 3 of my series"*)?
+4. **Hook economy**: The visible preview before `...see more` (`140` chars on mobile, `210` chars on desktop) carries the highest opportunity cost. Judge the opening lines by reader utility: within two seconds, does a cold reader see a concrete engineering problem or outcome rather than author housekeeping (*"I've been quiet lately"*, *"In Part 3 of my series"*)?
 5. **Standalone framing (no `Part N` homework)**: Never label or lead public social posts with series numbering (`Part 4`, `Part 7`); frame every article as standalone so cold readers are not discouraged by perceived prerequisites.
 6. **Standalone zero-click value**: Deliver a complete technical insight directly in the timeline so readers learn something useful even without clicking an outbound URL.
 7. **Clean punctuation without em dashes**: Break clauses with periods, commas, or colons. Never use mid-sentence em dashes, en dashes, or spaced double hyphens.
@@ -122,7 +122,7 @@ Before drafting any channel post, confirm the locked hero angle from Stage 1 (if
 **Mandatory native media and link-card override**:
 - Every post must attach at least one visual asset (architecture diagram, dark-mode code card, screenshot, benchmark chart, or demo video) in `media:`. Never publish naked text-only posts.
 - Pairing an in-body URL with native media overrides compact Open Graph link cards so feeds render full-height visuals while keeping links clickable in the text.
-- Preserve every campaign image from `CANONICAL.md` up to each platform's multi-image limit, and verify `len(payload.assets) == len(frontmatter.media)` when building CLI or API payloads.
+- Preserve every campaign image from `CANONICAL.md` up to each platform's multi-image limit, and ensure every campaign image in frontmatter is attached before publishing.
 
 ### Stage 5: Pre-presentation self-critique
 Run these checks alongside [references/anti_patterns.md](references/anti_patterns.md) (and optionally load the `deslopify` skill for deeper prose cleanup) before showing a draft:
@@ -133,7 +133,7 @@ Run these checks alongside [references/anti_patterns.md](references/anti_pattern
 5. **Formatting and link check**: Place primary URLs directly in the post body on LinkedIn, X, `Bluesky`, Threads, and Reddit instead of hiding them in a first comment. Avoid Unicode bold fonts and mid-sentence em dashes, attach descriptive `alt` text to every image, and respect platform hashtag caps (`0` on X, `1` on Threads, `0` to `1` on `Bluesky`, `1` to `3` on LinkedIn, `3` to `5` on Instagram).
 
 ### Stage 6: Per-post approval and cadence check
-Get explicit user approval for every individual post before scheduling or publishing. Ask whether to **Publish Immediately** (`shareNow`), **Add to Queue** (`addToQueue`), or **Schedule** (`customScheduled`) unless already specified, test payloads with `--dry-run`, and match each feed's decay horizon:
+Get explicit user approval for every individual post before scheduling or publishing. Ask whether to publish now, add to queue, or schedule for a specific time unless already specified, then hand off to the publishing tool or `buffer` skill for dry-run validation and dispatch, matching each feed's decay horizon:
 
 | Platform | Feed half-life | Same-day multi-posting effect | Cadence rule | Visual and link mechanics |
 | :--- | :--- | :--- | :--- | :--- |

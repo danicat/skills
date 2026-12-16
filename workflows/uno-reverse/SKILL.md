@@ -19,8 +19,6 @@ metadata:
 
 # Uno-Reverse: radical simplification and red-teaming
 
-> *"Perfection is achieved, not when there is nothing more to add, but when there is nothing left to take away."* (Antoine de Saint-Exupery)
-
 The `uno-reverse` skill provides a strict **contrarian simplification and red-teaming framework**. While standard engineering processes naturally drift toward feature accretion, defensive layering, and speculative generalization, `uno-reverse` forces the opposite path: **aggressive subtraction, primitive collapsing, and minimum viable execution**.
 
 ---
@@ -29,13 +27,9 @@ The `uno-reverse` skill provides a strict **contrarian simplification and red-te
 
 To preserve the impartiality of an Occam's Razor red-team assessment, **run uno-reverse reviews inside a dedicated, isolated subagent rather than inside the active conversation context**.
 
-### 1. Rationale: why in-context audits fail
+### 1. Why isolate the review
 
-When an agent that designed, brainstormed, or iteratively built a solution tries to evaluate its own work inline, the review suffers from three failure modes:
-
-1. **Confirmation bias and sunk-cost defense:** An agent that spent several turns proposing abstractions, schemas, microservices, or config flags naturally defends their existence. A dedicated subagent has zero conversational investment in earlier proposals.
-2. **Context contamination:** Long conversation histories carry discarded ideas, exploratory reasoning, edge-case anxieties, and premature compromises. This residue biases the audit toward keeping accidental complexity. A fresh subagent sees only the target specification and the audit mandate.
-3. **Preserving impartiality and objective distance:** Genuine red-teaming needs contrarian detachment. An isolated subagent is unconstrained by politeness or conversational continuity: it can propose deleting 90% of a specification without defending prior turns.
+An agent evaluating its own work defends earlier abstractions and carries discarded ideas and compromises from the chat history. A fresh subagent sees only the target specification and the audit mandate, making it free to propose deleting 90% of a bloated design.
 
 ### 2. Default delegation policy and inline override
 
@@ -80,17 +74,6 @@ Instructions:
 ---
 
 ## The 4 inversion principles
-
-```text
-  +-----------------------------------------------------------------+
-  |                      THE UNO-REVERSE RAZOR                      |
-  +-----------------------------------------------------------------+
-  | 1. Subtraction Before Addition: "Can we delete our way out?"    |
-  | 2. Primitive Collapsing: "Can 1 composable primitive do 5 jobs?"|
-  | 3. Zero-Speculation (YAGNI): "Are we solving an imagined bug?"  |
-  | 4. Failure-Surface Inversion: "How will this complexity break?" |
-  +-----------------------------------------------------------------+
-```
 
 1. **Subtraction before addition:** Before designing a new subsystem, caching layer, or protocol, ask: *What existing assumption or artificial constraint can we delete to make this entire feature unnecessary?*
 2. **Primitive collapsing:** Engineers frequently add flags, endpoints, and micro-abstractions for every sub-case. Find the single underlying mathematical or conceptual primitive that covers all sub-cases without bespoke code.
@@ -156,15 +139,6 @@ AI systems are especially prone to multi-agent and prompt bloat. Apply these rul
 ## The 4-step Uno-Reverse audit workflow
 
 When auditing a design document, PRD, or codebase change, run this 4-step inversion sequence:
-
-```mermaid
-flowchart TD
-    A[Incoming Proposal or Complex Spec] --> B[Step 1: The Subtraction Test]
-    B --> C[Step 2: Primitive Collapsing and Flag Pruning]
-    C --> D[Step 3: The Cache and State Invalidation Probe]
-    D --> E[Step 4: The 10% Minimum Viable Proposal]
-    E --> F[Output: Simplification Scorecard and Minimalist Spec]
-```
 
 ### Step 1: the subtraction test (the 3 deadly questions)
 Apply these questions to every component in the proposal:

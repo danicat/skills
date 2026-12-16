@@ -2,12 +2,11 @@
 name: skill-analytics
 description: >
   Mine and analyze Agent Skill usage, prompt-tax ROI, and trigger attribution
-  from conversation transcripts in a local SQLite database. Scans conversation
-  transcripts and installed skill tiers (built-in, plugin, global, workspace,
-  and catalog) to detect zero-use shelfware and tune activation descriptions.
-  Activate when analyzing skill usage over time, auditing system-prompt token
-  overhead, measuring autonomous vs. explicit (::skill or //skill) triggers, or
-  querying conversation skill events with SQL.
+  from conversation transcripts. Scans conversation history and installed skill
+  tiers (built-in, plugin, global, workspace, and catalog) to detect zero-use
+  shelfware and tune activation descriptions. Activate when analyzing skill
+  usage over time, auditing system-prompt token overhead, measuring autonomous
+  vs. manual shortcut triggers, or querying conversation skill events.
 license: Apache-2.0
 metadata:
   category: analytics
@@ -19,12 +18,11 @@ metadata:
 
 # Skill analytics
 
-The `skill-analytics` skill mines local agent conversation transcripts (with full coverage and automatic `transcript.jsonl` + `transcript_full.jsonl` truncation merging) alongside your installed skill inventory across `builtin`, `plugin`, `global`, `workspace`, and `catalog` tiers into a local `SQLite` database (`skill_analytics.db`). Use these metrics to prune zero-use idle skills and improve under-performing frontmatter descriptions.
+The `skill-analytics` skill mines local agent conversation transcripts alongside your installed skill inventory across `builtin`, `plugin`, `global`, `workspace`, and `catalog` tiers (`skill_analytics.db`). Use these metrics to prune zero-use idle skills and improve under-performing frontmatter descriptions.
 
 ## Available scripts
 
-- `scripts/analyze.py`: Zero-dependency Python `3.11+` CLI (`uv run scripts/analyze.py`) for incremental transcript syncs, full rebuilds, pre-packaged ROI/trigger/velocity/gap reports, and SQL queries.
-- `scripts/test_analyze.py`: Unit and regression test suite covering schema DDL, views, parser accuracy (`read_file`, `view_file`, nested `::` notation, `.go` scripts), and Markdown SQL blocks.
+- `scripts/analyze.py`: CLI (`uv run scripts/analyze.py`) for syncing conversation transcripts, running ROI/trigger/velocity/gap reports, and executing ad-hoc SQL queries.
 
 ---
 
@@ -54,29 +52,14 @@ When you omit `--db`, the script defaults to `skill_analytics.db` in the current
 
 ---
 
-## Database schema and relational structure
+## Prompt tax metrics
 
-The database maintains `4` tables and `5` analytical views. See [`references/schema.md`](references/schema.md) for full column definitions and constraints.
+Always-in-prompt skills impose three tracked costs in `v_skill_roi`:
+- **Uncached exposure (`cumulative_prompt_tax_tokens`)**: Full uncached Tier-1 exposure across every planner turn.
+- **Billed token cost (`cache_adjusted_tax_tokens`)**: Estimated billed Tier-1 token cost after accounting for prompt caching.
+- **Attention dilution (`tier1_tokens_est`)**: Per-turn token footprint passed through model attention alongside all other installed skills.
 
-### Tables
-
-1. **`skills_inventory`**: Discovered skills across `builtin`, `plugin`, `global`, `workspace`, and `catalog` tiers, storing `is_always_in_prompt`, `tier1_tokens_est` (`name + description` routing tax), and `tier2_tokens_est` (`SKILL.md` body tokens).
-2. **`conversations`**: Metadata across the union of `conversation_summaries.db` and `brain/` transcript folders (`total_steps`, `user_input_steps`, `planner_steps`, `cached_planner_steps`, `total_input_tokens`, `total_cache_read_tokens`, `total_output_tokens`, `first_step_at`, `last_step_at`).
-3. **`ingestion_state`**: File size, `mtime_ns`, and SHA-256 head watermarks per conversation for fast incremental updates.
-4. **`skill_events`**: Extracted skill events across conversation transcripts:
-   - `direct_skill_view`: Direct `read_file` and legacy `view_file` initial reads (`page_number = 1`) on `*/<skill>/SKILL.md`.
-   - `skill_resource_view`: Companion `references/`, `examples/`, `assets/`, `scripts/`, `evals/`, or `resources/` reads.
-   - `slash_command`: Built-in slash-command skill injections (`/<cmd> is a [Slash Command]: <SKILL>...`), attributed as `user_explicit` activations.
-   - `cli_invocation`: CLI calls (`load`, `learn`, `run`, `find`, `show`, `list`, `status`, `update`, `forget`, `catalog`, `telemetry`) and direct script executions (`script_exec`, including `.py`, `.sh`, `.js`, `.ts`, `.go`).
-   - `user_notation`: User prompt shortcuts (`modern_::`, `classic_//`, `find_:?`, including nested `::skill(params...)` expressions).
-   - Tracks `trigger_mode` (`autonomous`, `user_explicit`, `rule_driven`) and `is_self_test` (`0` for production usage, `1` for self-tests or authoring).
-
-### Gemini 4 prompt tax and implicit caching
-
-Always-in-prompt skills impose two separate costs:
-- **Uncached exposure (`cumulative_prompt_tax_tokens`)**: Full uncached Tier-1 exposure across every planner turn (`tier1_tokens_est * total_planner_steps`).
-- **Billed token cost (`cache_adjusted_tax_tokens`)**: Gemini 4 applies a `95%` implicit cache discount (cached input tokens cost `5%`, or `0.05x`). When transcripts log `input_tokens` and `cache_read_tokens`, `v_skill_roi` measures cached vs. uncached turns empirically via `cached_planner_steps` (`cache_read_tokens >= total_always_on_tier1_tokens`), falling back to turn `1` uncached + `5%` on subsequent turns when token telemetry is absent.
-- **Attention dilution (`tier1_tokens_est`)**: Every turn still passes `tier1_tokens_est` through model attention alongside all other installed skills, increasing routing interference as the prompt grows.
+For underlying raw tables (`skills_inventory`, `conversations`, `ingestion_state`, `skill_events`) and column constraints, see [`references/schema.md`](references/schema.md).
 
 ---
 
@@ -118,7 +101,7 @@ ORDER BY tier1_tokens_est DESC;
 
 ### 2. Find skills whose descriptions miss autonomous triggers
 
-Identify skills invoked manually (`::skill` or `//skill`) because agents miss their frontmatter descriptions (`NEEDS_DESCRIPTION_TUNING` or `WEAK_AUTONOMOUS_TRIGGER`):
+Identify skills invoked via manual shortcuts because agents miss their frontmatter descriptions (`NEEDS_DESCRIPTION_TUNING` or `WEAK_AUTONOMOUS_TRIGGER`):
 
 ```sql
 SELECT
@@ -138,5 +121,5 @@ ORDER BY explicit_activations DESC;
 
 ## Progressive disclosure and references
 
-- **Full DDL schema reference**: [`references/schema.md`](references/schema.md): Complete `SQLite` table definitions, indexes, and analytical view logic.
+- **Full schema reference**: [`references/schema.md`](references/schema.md): Complete table definitions, indexes, and analytical view logic.
 - **SQL query cookbook**: [`references/queries.md`](references/queries.md): Tested queries for prompt-tax ROI, trigger attribution, progressive disclosure depth, catalog gap discovery, and multi-skill workflows.

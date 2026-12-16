@@ -4,8 +4,8 @@ description: >
   Guide and .sprite engine for 2D game sprites, tilesets, and frame animations
   in Ebitengine. Covers the two-step AI character sheet to chroma-key grid
   pipeline with nano-banana, normalization into .sprite, .aseprite, .png, and
-  .json containers, procedural SDF sprites, visual QA checks, and zero-allocation
-  AnimationController state machines.
+  .json containers, procedural sprites, visual QA checks, and zero-allocation
+  frame animation for Ebitengine.
 license: Apache-2.0
 metadata:
   category: game-dev
@@ -38,18 +38,12 @@ metadata:
 
 ## Available scripts
 
-Run CLI commands from the skill root (`go run ./scripts <command> ...`) or change into `scripts/` when working inside the Go module:
+Run CLI commands from the skill root (`go run ./scripts <command> ...`):
 
-- `scripts/sprite.go`: `.sprite` parser (`LoadSpriteFile`, `ParseSpriteDSL`), procedural SDF compiler (`CompileSprite`), sheet normalizer (`NormalizeMultiSpriteSheets`), visual QA validator (`ValidateSprite`), and Ebitengine `GridSpriteSheet` / `AnimationController`.
-- `scripts/aseprite.go`: Binary `.aseprite` v1.3 importer/exporter (`ImportAseprite`, `ExportAseprite`), PNG/JSON exporter (`ExportPNGSheet`), and palette ramp extractor (`ExtractPaletteRamps`).
-- `scripts/play.go`: CLI runner (`validate`, `normalize`, `export`, `extract-palette`, `inspect-json`, `synth-json`).
-- `scripts/sprite_test.go`: Unit tests covering premultiplied RGBA math, palettes, SDF primitives, container round-trips, and controller lifecycles.
-- `scripts/slime_familiar.sprite`: Sample procedural SDF sprite for testing zero-argument `go run . validate`.
+- **CLI commands (`scripts/play.go`)**: `validate`, `normalize`, `export`, `extract-palette`, `inspect-json`, and `synth-json`.
+- **Sample sprite**: `scripts/slime_familiar.sprite` for testing `go run ./scripts validate`.
 
 ```bash
-# Run unit tests inside scripts/
-(cd scripts && go test -v ./...)
-
 # Validate .sprite, .aseprite, or .png assets
 go run ./scripts validate scripts/slime_familiar.sprite
 
@@ -122,7 +116,7 @@ Enforce two rules in every Step 2 prompt:
 - **15% empty cell margin**: Leave at least `15%` empty `#00FF00` padding on all four sides of every character cell so tails, ears, and weapons never cross row boundaries.
 - **Complete 4-frame jump arc**: Specify `crouch anticipation`, `upward launch`, `rising ascent`, and `horizontal mid-air apex` so `jump` transitions smoothly into `fall`.
 
-Run `go run ./scripts normalize` to split gutters, prune disconnected border artifacts (`findMainBodyAndFullBBox`), unmix chroma fringes into premultiplied RGBA ($R, G, B \le A$), center horizontally, ground non-airborne frames, and emit `.png`, `.sprite`, `.json`, `.aseprite`, preview PNG, and per-tag GIFs:
+Run `go run ./scripts normalize` to split gutters, prune disconnected border artifacts, unmix chroma fringes into premultiplied RGBA ($R, G, B \le A$), center horizontally, ground non-airborne frames, and emit `.png`, `.sprite`, `.json`, `.aseprite`, preview PNG, and per-tag GIFs:
 
 ```bash
 # Native 256x256 2D HD (omit -fw and -fh to preserve native w/cols x h/rows cell resolution)
@@ -197,13 +191,13 @@ tag spin frames=4 loop=loop
 
 ---
 
-## Five visual QA checks (`ValidateSprite`)
+## Five visual QA checks (`go run ./scripts validate`)
 
-1. **Premultiplied alpha (`R, G, B <= A`)**: Every pixel in every frame and `SheetRGBA` must pass `ValidatePremultipliedRGBA` to prevent bright blending halos.
-2. **Bounding-box fill ratio**: `type sprite` must occupy `8.0%` to `92.0%` of the frame area; `type tileset` must occupy `50.0%` to `100.0%`.
-3. **Center-of-mass stability**: Horizontal center of mass across frames must remain within `18%` to `82%` of frame width so `flipX` mirrors naturally without shifting position.
-4. **Shading contrast**: Opaque pixels must span at least `3` distinct luminance buckets (out of `16` Rec. 601 quantized levels).
-5. **Tag bounds and timing**: Every tag must satisfy `0 <= FromFrame <= ToFrame < TotalFrames` with positive `DurationMs`.
+1. **Premultiplied alpha**: Ensures every pixel uses valid premultiplied alpha (`R, G, B <= A`) to prevent bright blending halos.
+2. **Bounding-box fill ratio**: Ensures sprites are neither clipped nor tiny in their frame, and tilesets fill their tile bounds.
+3. **Center-of-mass stability**: Ensures horizontal balance stays centered across frames so horizontal flips mirror cleanly without position drift.
+4. **Shading contrast**: Ensures opaque pixels have enough tonal separation rather than flat silhouettes.
+5. **Tag bounds and timing**: Ensures every animation tag references valid frame indices with positive frame durations.
 
 ---
 

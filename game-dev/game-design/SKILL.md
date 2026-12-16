@@ -43,8 +43,8 @@ Use this skill to turn a rough game idea into a clear, genre-matched **Game Desi
 | `vibe-game-developer` | Orchestrates discovery, asset production, Ebitengine implementation, verification, and WASM deployment from `GDD.md`. |
 | `ebitengineer` | Implements virtual resolution, spatial/collision rules, simulation timing (`60 TPS`), scene FSM, save storage, and zero-allocation `Draw()` loops. |
 | `sprite-design`, `nano-banana` | Delivers sprite resolution (`256x256+` 2D HD vs. `32x32`/`64x64` pixel art), animation tags, two-step AI sheets (`nano-banana` -> `normalize`), or `.sprite` DSL assets. |
-| `procedural-sfx`, `procedural-music`, `lyria` | Builds zero-latency `.sfx` sound effects, polyphonic `.music` scores (pure-Go YM2612/PSG or macOS `-apple` CoreAudio), or `lyria` studio BGM tracks. |
-| `gemini-omni` | Generates, edits, extends, or upscales `3s` to `15s` animated intro/outro cutscenes and title loops (`gemini-omni-1.2-flash`) with synchronized audio. |
+| `procedural-sfx`, `procedural-music`, `lyria` | Builds zero-latency procedural `.sfx` sound effects, procedural chiptune or real-instrument `.music` scores, or `lyria` AI studio BGM tracks. |
+| `gemini-omni` | Generates, edits, extends, or upscales `3s` to `15s` animated intro/outro cutscenes and title loops with synchronized audio. |
 
 ## Interactive co-creation protocol
 
@@ -89,18 +89,18 @@ Branch 4: Visual Art Direction, Resolution & Sprite Pipeline
   └── Entity animation motion tags (e.g., idle, walk, run, jump, fall, attack, hit, death)
 
 Branch 5: Audio, Music & Cutscene Pipeline
-  ├── Sound effects (SFX): Pure-code procedural-sfx (.sfx DSL: 18 archetypes, PolyBLEP, Galois LFSR noise, SVF/FM)
+  ├── Sound effects (SFX): Pure-code procedural sound effects via procedural-sfx (.sfx DSL)
   ├── Background music (BGM):
-  │    ├── Option A: Pure-code procedural-music (.music DSL: 8 to 12+ tracks, YM2612/PSG or macOS -apple DLS)
-  │    ├── Option B: AI studio music via lyria (lyria-3.5, lyria-3-pro-preview, lyria-3-clip-preview)
+  │    ├── Option A: Pure-code procedural chiptune or real-instrument BGM via procedural-music (.music DSL)
+  │    ├── Option B: AI studio music via lyria
   │    └── Option C: Hybrid (lyria for flagship/ambient themes + procedural-music/.sfx for loops and gameplay cues)
-  ├── Optional cutscenes: gemini-omni (gemini-omni-1.2-flash 3s to 15s intro/outro/title video clips with audio)
+  ├── Optional cutscenes: AI video cutscenes via gemini-omni (3s to 15s intro/outro/title clips with audio)
   └── Tempo (BPM), time signature, key, mood, and SFX trigger map
 
 Branch 6: Scene Flow, HUD & Save Persistence
   ├── Scene FSM & overlays (Boot, Title, Gameplay, Pause/Inventory/Deck/Dialogue, Victory/Game Over)
   ├── HUD layout anchors (top-left status, top-right score/minimap, bottom action bar)
-  └── Save storage & verification (desktop JSON in os.UserConfigDir() + WASM window.localStorage, or Cloud Run REST leaderboard; go test ./... + WASM localhost verification)
+  └── Save storage & verification (local desktop/browser save storage or Cloud Run leaderboard; unit tests + WASM localhost verification)
 ```
 
 ## Single-decision question templates
@@ -124,8 +124,8 @@ Ask one prompt at a time instead of stacking unrelated questions together:
 > - **Recommendation**: *"Use a `1280x720` virtual canvas with `Path C (Hybrid)`: generate `256x256` 2D HD heroes and backgrounds via `nano-banana` + `sprite-design` `normalize`, and author tilesets, projectiles, and pickups in `.sprite` DSL."*
 
 ### Prompt 5: Sound effects, music, and cutscenes
-> *"Do you prefer pure-code `.sfx` + `.music` synthesis (YM2612 chiptune or macOS `-apple` CoreAudio), AI-generated `lyria` music tracks, or a hybrid mix, and do you want any `gemini-omni` video cutscenes?"*
-> - **Recommendation**: *"Use `procedural-sfx` for zero-latency gameplay SFX and `procedural-music` for sample-exact stage loops (or `lyria` for studio orchestral tracks), reserving `gemini-omni` (`gemini-omni-1.2-flash`) for optional title or ending cutscenes."*
+> *"Do you prefer pure-code procedural `.sfx` + `.music` synthesis (chiptune or real instruments), AI-generated `lyria` music tracks, or a hybrid mix, and do you want any `gemini-omni` video cutscenes?"*
+> - **Recommendation**: *"Use `procedural-sfx` for zero-latency gameplay SFX and `procedural-music` for sample-exact stage loops (or `lyria` for studio orchestral tracks), reserving `gemini-omni` for optional title or ending cutscenes."*
 
 ## Template and pre-handoff checklist
 
@@ -135,5 +135,5 @@ Compile confirmed decisions into `GDD.md` using [`references/gdd_template.md`](r
 - [ ] **Core loop and numeric win/loss rules defined**: Victory, defeat, and run pacing are testable.
 - [ ] **Controls mapped**: Logical actions cover Keyboard, Mouse/Pointer, Gamepad, or Touch targets.
 - [ ] **Visual pipeline and animation tags specified**: States virtual resolution, frame tier (`256x256` 2D HD vs. `32x32`/`64x64` pixel art), pipeline path (`A`, `B`, or `C`), and exact motion tags per entity.
-- [ ] **Audio and cutscene plan specified**: Lists `.sfx` cues, `.music` (YM2612/`-apple`) or `lyria` BGM tracks, and optional `gemini-omni` clips.
-- [ ] **Persistence and handoff ready**: Specifies desktop/WASM storage (`os.UserConfigDir()` + `localStorage`) or Cloud Run leaderboard and saves `GDD.md` in the workspace root.
+- [ ] **Audio and cutscene plan specified**: Lists `.sfx` cues, `procedural-music` or `lyria` BGM tracks, and optional `gemini-omni` clips.
+- [ ] **Persistence and handoff ready**: Specifies local desktop/browser save storage or Cloud Run leaderboard and saves `GDD.md` in the workspace root.

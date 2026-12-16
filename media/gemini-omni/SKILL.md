@@ -1,12 +1,10 @@
 ---
 name: gemini-omni
 description: >
-  Generate, animate, edit, interpolate, extend, and upscale video clips (3 to
-  15 seconds, 360p to 4K at 24 FPS) with native synchronized audio using Gemini
-  Omni 1.2 Flash (gemini-omni-1.2-flash) via uv run scripts/omni.py and the
-  Google Gen AI Interactions API across Gemini Enterprise / Vertex AI (global)
-  and Gemini API. Activate when creating videos from text or images, editing or
-  extending clips, or upscaling video resolution.
+  Generate, animate, edit, extend, and upscale short videos (3s to 15s, up to
+  4K) with synchronized audio from text, images, or video clips using Gemini
+  Omni. Activate when creating videos from text or images, editing or extending
+  clips, or upscaling video.
 license: Apache-2.0
 metadata:
   category: media
@@ -16,9 +14,9 @@ metadata:
   catalog: https://skills.danicat.dev
 ---
 
-# Gemini Omni 1.2 Flash video generation and editing (`gemini-omni`)
+# Gemini Omni video generation and editing (`gemini-omni`)
 
-Generate, edit, interpolate, extend, and upscale video (`360p` to `4k` MP4 at `24 FPS`) with native synchronized audio (speech, dialogue, music, and sound effects) using **Gemini Omni 1.2 Flash** (`gemini-omni-1.2-flash`) via `uv run scripts/omni.py` and the **Google Gen AI Interactions API** (`client.interactions.create`).
+Generate, edit, interpolate, extend, and upscale video (`360p` to `4k` MP4 at `24 FPS`) with native synchronized audio (speech, dialogue, music, and sound effects) using **Gemini Omni** (`gemini-omni-1.2-flash`).
 
 > [!CAUTION]
 > **Strict fail-fast authentication policy**:
@@ -30,14 +28,13 @@ Generate, edit, interpolate, extend, and upscale video (`360p` to `4k` MP4 at `2
 
 ## Available scripts
 
-- **[scripts/omni.py](scripts/omni.py)**: PEP 723 standalone Python CLI (`uv run scripts/omni.py`) for **Gemini Omni 1.2 Flash** (`gemini-omni-1.2-flash`, with aliases `omni-1.2-flash`, `omni-1.2`, `1.2`, `flash-1.2`). Supports text-to-video, image-to-video, first-and-last-frame interpolation, multi-reference video generation, conversational video editing (`--previous-interaction-id` or `-i video.mp4`), video extension (`--task extend`), standalone video upscaling (`--task upscale`), seeds (`--seed`), Cloud Storage output (`--gcs-uri`), URI delivery polling (`--delivery uri`), optional 44.1 kHz stereo WAV audio extraction (`--extract-audio`), and both Gemini Enterprise / Vertex AI ADC (`--enterprise`, `--vertexai`) and Gemini API Key (`GEMINI_API_KEY`).
-- **[scripts/test_omni.py](scripts/test_omni.py)**: Automated contract and execution test suite validating Interactions API payloads directly against `google-genai` Pydantic schemas, mocked end-to-end video writes (inline bytes/str, `steps` fallback, `gcs_uri`, Files API `uri` polling, and background runs), duration/upscale/`--background` guards, MIME detection, deprecated control tag detection, and ADC/quota-project authentication.
+- **[scripts/omni.py](scripts/omni.py)**: Standalone Python CLI (`uv run scripts/omni.py`) for text-to-video, image-to-video, first-and-last-frame interpolation, multi-reference generation, conversational video editing (`--previous-interaction-id` or `-i video.mp4`), video extension (`--task extend`), standalone video upscaling (`--task upscale`), seeds (`--seed`), Cloud Storage output (`--gcs-uri`), URI delivery (`--delivery uri`), optional WAV audio extraction (`--extract-audio`), and both Gemini Enterprise / Vertex AI ADC (`--enterprise`, `--vertexai`) and `GEMINI_API_KEY`.
 
 ---
 
 ## Prerequisites: `uv` (`scripts/omni.py`) setup
 
-`scripts/omni.py` declares inline PEP 723 metadata (`requires-python = ">=3.12"`, `dependencies = ["google-genai>=3.3.0", "google-auth>=2.0.0"]`) so `uv run` resolves dependencies automatically in an isolated environment.
+`uv run scripts/omni.py` resolves its Python dependencies automatically in an isolated environment.
 
 ```bash
 # 1a. Authenticate with Gemini Enterprise / Vertex AI (Application Default Credentials)
@@ -49,9 +46,8 @@ export GOOGLE_GENAI_USE_ENTERPRISE="true"
 # 1b. Or authenticate with the Gemini Developer API
 export GEMINI_API_KEY="your-api-key"
 
-# 2. Verify CLI flags and run the offline test suite
+# 2. Verify CLI flags
 uv run scripts/omni.py --help
-uv run scripts/test_omni.py
 ```
 
 ---
@@ -68,31 +64,25 @@ Activate this skill when the user asks to:
 
 ---
 
-## Model specifications (`gemini-omni-1.2-flash`)
+## Operational limits (`gemini-omni-1.2-flash`)
 
 | Feature / parameter | Gemini Omni 1.2 Flash |
 | :--- | :--- |
-| **Canonical model ID** | `gemini-omni-1.2-flash` (GA November 5, 2026) |
-| **CLI short aliases** | `omni-1.2-flash`, `omni-1.2`, `1.2`, `flash-1.2` |
-| **API surface** | Interactions API (`client.interactions.create`; `GenerateContent` not supported) |
+| **Canonical model ID** | `gemini-omni-1.2-flash` (CLI aliases: `omni-1.2-flash`, `omni-1.2`, `1.2`, `flash-1.2`) |
 | **Vertex AI / Enterprise region** | `global` |
-| **Input / output token limits** | `131,072` input / `65,536` output (`260,640` on Enterprise) |
-| **Supported input formats** | Images: `.jpg`, `.jpeg`, `.png`, `.webp`, `.heic`, `.heif`; Video: `.mp4`, `.mov` (`video/quicktime`), `.webm`, `.mpeg`, `.mpg`, `.wmv`, `.3gp`, `.flv` |
-| **Video duration (`duration`)** | `3s` to `15s` (default `10s`, whole seconds); `3s` to `10s` for 2-frame interpolation |
-| **Video extension (`extend`)** | `3s` to `10s` per turn (`10s` reference window; up to `30s` Gemini API / `40s` Enterprise) |
-| **Standalone video upscaling** | Supported (`task: "upscale"`; `360p -> 720p/1080p`, `720p -> 1080p/4k`, zero input tokens) |
+| **Supported input formats** | Images: `.jpg`, `.jpeg`, `.png`, `.webp`, `.heic`, `.heif`; Video: `.mp4`, `.mov`, `.webm`, `.mpeg`, `.mpg`, `.wmv`, `.3gp`, `.flv` |
+| **Video duration (`--duration`)** | `3s` to `15s` (default `10s`, whole seconds); `3s` to `10s` for 2-frame interpolation |
+| **Video extension (`--task extend`)** | `3s` to `10s` per turn (`10s` reference window; up to `30s` Gemini API / `40s` Enterprise) |
+| **Standalone upscaling (`--task upscale`)** | `360p -> 720p/1080p`, `720p -> 1080p/4k` (up to `15s` at `24 FPS`) |
 | **Reference images** | Up to `6` in Gemini API / `10` on Enterprise (up to 3 per character for 2 characters) across `3s` to `15s` |
 | **Reference videos** | Up to `3` (around `3s` each) for `3s` to `10s` clips; `1` (around `3s`) for `11s` to `15s` clips |
 | **Resolutions and aspect ratios** | `360p`, `720p` (default), `1080p`, `4k` at `24 FPS`; `16:9` (default), `9:16` |
-| **Lifecycle** | Active GA model (retirement November 5, 2027 or later); `gemini-omni-1.1-flash` routes to `1.2` on December 3, 2026 and preview models are shut down |
-| **Watermarking** | Invisible **SynthID** watermark embedded in video frames and audio |
-| **Reference guide** | [gemini-omni-1-2-flash.md](references/gemini-omni-1-2-flash.md) |
+| **Full specification** | [gemini-omni-1-2-flash.md](references/gemini-omni-1-2-flash.md) |
 
 > [!IMPORTANT]
 > **Key rules for Gemini Omni 1.2 Flash**:
-> 1. **Use natural language instead of control tags**: Do not include deprecated control tags (`<FIRST_FRAME>`, `<LAST_FRAME>`, `<IMAGE_REF_0>`, `<VIDEO_REF_0>`) in prompts for `gemini-omni-1.2-flash`. Describe how each image or video works in plain natural language (`"Use the first image as the starting frame and the second image as the ending frame"`).
-> 2. **Optional task fallback (`--task`)**: `gemini-omni-1.2-flash` infers the task from natural language. Pass `--task` (`text_to_video`, `image_to_video`, `reference_to_video`, `edit`, `extend`, or `upscale`) when forcing a mode. `--task upscale` is always required when upscaling.
-> 3. **Never use deprecated or shut-down models**: `gemini-omni-1.1-flash`, `gemini-omni-1.1-flash-preview`, and `gemini-omni-flash-preview` are deprecated or shut down; `scripts/omni.py` rejects them immediately and requires `gemini-omni-1.2-flash`.
+> 1. **Use natural language instead of control tags**: Do not include deprecated control tags (`<FIRST_FRAME>`, `<LAST_FRAME>`, `<IMAGE_REF_0>`, `<VIDEO_REF_0>`). Describe how each image or video works in plain natural language (`"Use the first image as the starting frame and the second image as the ending frame"`).
+> 2. **Optional task flag (`--task`)**: `gemini-omni-1.2-flash` infers the task from natural language. Pass `--task` (`text_to_video`, `image_to_video`, `reference_to_video`, `edit`, `extend`, or `upscale`) when forcing a mode. `--task upscale` is always required when upscaling.
 
 ---
 
@@ -198,7 +188,7 @@ uv run scripts/omni.py \
 
 ### 5. Standalone video upscaling (`--task upscale`)
 
-`gemini-omni-1.2-flash` upscales `360p` clips to `720p` or `1080p`, and `720p` clips to `1080p` or `4k` (up to `15s` at `24 FPS`) with zero text input token cost (`total_input_tokens: 0`):
+`gemini-omni-1.2-flash` upscales `360p` clips to `720p` or `1080p`, and `720p` clips to `1080p` or `4k` (up to `15s` at `24 FPS`):
 
 ```bash
 # Iterate quickly at 360p or 720p, then upscale the approved clip to 1080p or 4K

@@ -1,12 +1,9 @@
 ---
 name: lyria
 description: >
-  Generate 44.1 kHz stereo music, full songs with lyrics, and instrumental
-  tracks from text prompts or reference images using Google Lyria models
-  (lyria-3.5, lyria-3-clip-preview, lyria-3-pro-preview) via uv run
-  scripts/lyria.py, the gemini-api CLI, or Google Gen AI SDKs across Gemini
-  Enterprise / Vertex AI (global) and Gemini API. Activate when composing
-  soundtracks, generating songs, or creating audio from images.
+  Generate songs with lyrics, instrumental tracks, and image-inspired
+  soundtracks using Google Lyria. Activate when composing music or audio tracks
+  from text or images.
 license: Apache-2.0
 metadata:
   category: media
@@ -18,7 +15,7 @@ metadata:
 
 # Lyria music generation (`lyria`)
 
-Generate 44.1 kHz stereo music, full songs with structured lyrics, and instrumental audio tracks from text prompts or reference images using Google's **Lyria** models (`lyria-3.5`, `lyria-3-clip-preview`, and `lyria-3-pro-preview`) via `uv run scripts/lyria.py`, the `gemini-api` CLI (`gemini-api music`), or Google Gen AI SDKs across **Gemini Enterprise / Vertex AI** (`global` location) and the **Gemini Developer API**.
+Generate stereo music, full songs with structured lyrics, and instrumental audio tracks from text prompts or reference images using Google's **Lyria** models.
 
 > [!CAUTION]
 > **Strict fail-fast authentication policy**:
@@ -30,8 +27,7 @@ Generate 44.1 kHz stereo music, full songs with structured lyrics, and instrumen
 
 ## Available scripts
 
-- **[scripts/lyria.py](scripts/lyria.py)**: PEP 723 standalone Python CLI (`uv run scripts/lyria.py`) for text-to-music and image-to-music generation, lyric export, and MP3/WAV output via `google-genai`. Supports **Gemini Enterprise / Vertex AI** (`--enterprise`, `--vertexai`, `--project`, `--location`, `GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION`, ADC) and **Gemini Developer API** (`GEMINI_API_KEY`).
-- **[scripts/test_lyria.py](scripts/test_lyria.py)**: Automated contract and execution test suite validating Interactions API payloads directly against `google-genai` Pydantic schemas, mocked end-to-end audio/lyrics writes (`output_audio`, `steps`, and `models` API), ADC/quota-project authentication, MP3/WAV constraints, and retired model rejection.
+- **[scripts/lyria.py](scripts/lyria.py)**: Standalone Python CLI (`uv run scripts/lyria.py`) for text-to-music and image-to-music generation, lyric export, and MP3/WAV output. Supports **Gemini Enterprise / Vertex AI** (`--enterprise`, `--vertexai`, `--project`, `--location`, ADC) and **Gemini Developer API** (`GEMINI_API_KEY`).
 
 ---
 
@@ -41,7 +37,7 @@ You can run Lyria music generation with either the bundled Python script (`uv ru
 
 ### Option A: `uv` (`scripts/lyria.py`) with Gemini Enterprise / Vertex AI or Gemini API key
 
-`scripts/lyria.py` declares inline PEP 723 dependencies (`requires-python = ">=3.12"`, `google-genai>=3.3.0`, `pillow>=10.0.0`, `google-auth>=2.0.0`) so `uv run` resolves an isolated environment automatically without manual `pip install` steps.
+`uv run scripts/lyria.py` resolves its Python dependencies automatically in an isolated environment.
 
 ```bash
 # 1a. Authenticate with Gemini Enterprise / Vertex AI (Application Default Credentials)
@@ -53,9 +49,8 @@ export GOOGLE_GENAI_USE_ENTERPRISE="true"
 # 1b. Or authenticate with the Gemini Developer API
 export GEMINI_API_KEY="your-api-key"
 
-# 2. Verify CLI flags and run the offline test suite
+# 2. Verify CLI flags
 uv run scripts/lyria.py --help
-uv run scripts/test_lyria.py
 ```
 
 ### Option B: `gemini-api` CLI setup
@@ -231,72 +226,9 @@ gemini-api music "Upbeat synthwave with a driving bassline" --out "synthwave.mp3
 
 ---
 
-### 3. SDK integration patterns (application backends)
+### 3. SDK integration patterns
 
-Use the Google Gen AI SDK (`google-genai>=3.3.0`) with either `GEMINI_API_KEY` or `enterprise=True` (`location="global"`):
-
-#### Interactions API (`client.interactions.create`, recommended)
-
-```python
-import base64
-import os
-from google import genai
-
-# Supports GEMINI_API_KEY or Gemini Enterprise / Vertex AI (global location)
-if os.environ.get("GOOGLE_GENAI_USE_ENTERPRISE", "").lower() in ("true", "1"):
-    client = genai.Client(
-        enterprise=True,
-        project=os.environ["GOOGLE_CLOUD_PROJECT"],
-        location=os.environ.get("GOOGLE_CLOUD_LOCATION", "global"),
-    )
-else:
-    client = genai.Client()
-
-prompt = """
-An atmospheric lo-fi beat in D Minor at 80 BPM:
-[0:00 - 0:15] Intro: Dusty vinyl crackle and mellow electric piano chords.
-[0:15 - 0:45] Verse: Warm boom-bap drum groove enters with subtle bassline.
-[0:45 - 1:15] Chorus: Full melodic progression with saxophone accents.
-[1:15 - 1:30] Outro: Slow fade out with piano alone.
-Instrumental only, no vocals.
-"""
-
-interaction = client.interactions.create(
-    model="lyria-3.5",
-    input=prompt,
-)
-
-if interaction.output_audio:
-    with open("lofi_track.mp3", "wb") as f:
-        f.write(base64.b64decode(interaction.output_audio.data))
-
-if interaction.output_text:
-    print("Generated Lyrics / Structure:\n", interaction.output_text)
-```
-
-#### Multimodal image-to-audio in Python
-
-```python
-import base64
-from google import genai
-
-client = genai.Client()
-
-with open("art_concept.png", "rb") as f:
-    img_b64 = base64.b64encode(f.read()).decode("utf-8")
-
-interaction = client.interactions.create(
-    model="lyria-3.5",
-    input=[
-        {"type": "image", "data": img_b64, "mime_type": "image/png"},
-        {"type": "text", "text": "Compose an ethereal cyberpunk synth soundtrack matching this neon cityscape. Instrumental only, no vocals."},
-    ],
-)
-
-if interaction.output_audio:
-    with open("cyberpunk_theme.mp3", "wb") as f:
-        f.write(base64.b64decode(interaction.output_audio.data))
-```
+For application backends calling Lyria directly through the Google Gen AI SDK, see [references/lyria-3-5.md](references/lyria-3-5.md) and [references/README.md](references/README.md).
 
 ---
 

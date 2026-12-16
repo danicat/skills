@@ -1,7 +1,7 @@
 ---
 name: parallel
 description: >
-  General-purpose task parallelization and agent scaling engine.
+  General-purpose task parallelization and subagent orchestration.
   Orchestrates concurrent subagents for research, analysis, writing,
   coding, planning, and evaluation across numeric budgets (DOP) or
   automatic sizing (auto). Enforces non-blocking coordination, disjoint
@@ -17,30 +17,11 @@ metadata:
   catalog: https://skills.danicat.dev
 ---
 
-# Parallel: task concurrency and agent scaling engine
+# Parallel: task concurrency and subagent orchestration
 
-`parallel` is a domain-agnostic task parallelization and subagent scaling engine. It partitions complex work across concurrent subagents using an explicit **Degree of Parallelism (`DOP`)** budget or automatic sizing (`parallel(auto)`), ensuring clean context isolation and high throughput.
+`parallel` partitions complex work across concurrent subagents using an explicit **Degree of Parallelism (`DOP`)** budget or automatic sizing (`parallel(auto)`), ensuring clean context isolation and high throughput.
 
 Unlike domain-specific multi-agent workflows, `parallel` scales any task: research, long-form writing, technical analysis, strategic planning, full-stack coding, multi-angle reviews, ETL data processing, UI design, or model evaluation.
-
-```text
-+-------------------------------------------------------------------------+
-|                         PARALLEL TOPOLOGY                               |
-|                                                                         |
-|                          ROOT COORDINATOR                               |
-|                 (Unblocked, Reactive, User-Facing)                      |
-|                     /           |           \                           |
-|                    v            v            v                          |
-|             +------------+ +------------+ +------------+                |
-|             |  Worker 1  | |  Worker 2  | |  Worker N  |                |
-|             |  (Slice A) | |  (Slice B) | |  (Slice N) |                |
-|             +------------+ +------------+ +------------+                |
-|                    \            |            /                          |
-|                     v           v           v                           |
-|                        REDUCE & RECONCILE                               |
-|               (Synthesize, Validate & Deliver to User)                  |
-+-------------------------------------------------------------------------+
-```
 
 ---
 
@@ -130,23 +111,11 @@ flowchart TD
 
 The Coordinator preserves user responsiveness during intensive background work:
 
-```text
-+--------------------------------------------------------------------------+
-|                     COORDINATOR LIFECYCLE PROTOCOL                       |
-|                                                                          |
-|  1. Resolve DOP (Numeric N or auto) & Mode (Single or Multi-Phase)       |
-|  2. Define Disjoint Scopes & Output Contracts                            |
-|  3. Dispatch Parallel Subagents Concurrently                             |
-|  4. Brief User: "Dispatched N parallel workers. Standing by..."          |
-|  5. END TURN IMMEDIATELY (Main session remains interactive)              |
-|                                                                          |
-|     - User asks status: Coordinator inspects active workers              |
-|     - User steers: Coordinator redirects or cancels workers              |
-|     - Workers finish: Runtime wakes Coordinator with results             |
-|                                                                          |
-|  6. Execute Reduce & Deliver Verified Synthesis to User                  |
-+--------------------------------------------------------------------------+
-```
+1. Resolve `DOP` (numeric `N` or `auto`) and mode (single or multi-phase).
+2. Define disjoint scopes and output contracts.
+3. Dispatch parallel subagents concurrently.
+4. Brief the user (`"Dispatched N parallel workers. Standing by..."`) and **end your turn immediately** so the main session stays interactive for status checks or steering.
+5. On reactive wakeup when workers finish, run the Reduce phase and deliver the verified synthesis.
 
 ---
 
