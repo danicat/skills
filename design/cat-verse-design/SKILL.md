@@ -97,7 +97,11 @@ Cat-Verse MCP Apps follow the brand-neutral `mcp-app-design` skill for 4-zone la
 
 - **Zone 1 header**: Pair the Cat-Verse sticker logo with a bare active target pill (`index.md`, `hero.psd`; only Game Studio appends its Go package mount path). Keep redundant metrics and dimensions out of the header.
 - **Toolbar icons & tooltips**: Use `24×24` (`1.75px` stroke) monochrome inline SVG icons with zero OS emojis, and show crisp single-layer tooltips with keyboard shortcut `<kbd>` badges and `text-overflow: ellipsis` so labels never clip in narrow panes.
-- **Plain-English copy**: Strip internal implementation jargon from all UI labels, tooltips, and Settings descriptions.
+
+### Absolute UI copy and signal rule
+1. **No meta-commentary in user-facing UI**: Never leak design-spec terms or internal rationale (such as `Layer 1`, `Read-Only`, `mode 0600`, or `never stored through this UI`) into labels, banners, tooltips, or toasts. State only what the user needs to see or do.
+2. **No implementation detail leaks in the UI**: Never volunteer internal file modes, backend plumbing, or protocol mechanics to the user.
+3. **Zero vanity metrics**: Every UI element must give the user useful, actionable information. Cut any stat, badge, or label that does not help the user decide or act.
 
 ---
 
