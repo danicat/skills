@@ -272,14 +272,14 @@
       "type": "skill-md",
       "description": "Visual design language for Daniela Petruzalek's Cat-Verse plugins, MCP Apps, and properties. Covers the pastel sticker plugin icon system with the =^.^= Cream top-left family stamp, side-pane visual styling deltas, and the GeoCities-style README webring. Activate when designing Cat-Verse icons, plugin UI chrome, or repository branding.",
       "url": "https://skills.danicat.dev/design/cat-verse-design/SKILL.md",
-      "digest": "sha256:45946392cbb9487b5dcbb849c7aa53ae56638d1b6989a270f24296708a66f1d6"
+      "digest": "sha256:a6fcfe99279795df2b43fb8d64d9b22718002697d6b4a017dddcd9adf7cd5e9d"
     },
     {
       "name": "mcp-app-design",
       "type": "archive",
       "description": "Design, user-journey, workspace-isolation, and security rules for building Model Context Protocol (MCP) Apps served as interactive ui:// HTML documents. Covers surface selection and AI vs. non-AI user journeys (global, side panel, inline, file viewer), side-panel interaction forms, four-zone layout, opaque theming, stateless worktree handling, and auth boundaries. Activate when designing, scaffolding, implementing, or reviewing an MCP App or its server.",
       "url": "https://skills.danicat.dev/.well-known/agent-skills/mcp-app-design.tar.gz",
-      "digest": "sha256:d033d0963b335ce8fdbee3194f941e878ef4fd8fb6df9cf875a8894a947941bd"
+      "digest": "sha256:456f57024e9c87f9f17aa65ff5842ce2f971caf7cb7cda20a62b647b90bcd0c0"
     }
   ]
 }
