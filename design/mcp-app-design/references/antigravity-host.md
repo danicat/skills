@@ -31,6 +31,9 @@ Do not rely on unshipped workspace-picker extensions or deprecated `roots/list`.
 | **Inline height fallback** | `150 px` fallback after `100 ms`; `800 px` hard cap | Emit `ui/notifications/size-changed` within `100 ms` and design inline cards for `≤ 450 px` |
 | **Enterprise inline policy (`v2.41.0+`)** | Ad-hoc `generative_ui` HTML embeds are blocked by default | Ship a native `ui://` inline MCP App tool (with no `global`, `aux_pane`, or `file` entrypoints) |
 | **Detached `sendMessage()`** | Resolves `{ isError: true }` without throwing | Gate Zone 4 on `app.getHostCapabilities()` and always check `res?.isError` |
+| **`toggle-aux-pane` in Global views** | No-op in detached Global views | Never ship an `Open .env` button; show the exact path with a **Copy path** button instead |
+| **`agentapi` in stdio MCP servers** | `ANTIGRAVITY_LS_ADDRESS` is unset in stdio subprocesses | Never ship a `Launch setup chat` button; rely on `suggestedPrompts` + `rules/AGENTS.md` |
+| **Dual-auth `variables` / `sampling`** | Plugin UI rejects empty `mcpServers.<server>.variables` fields; `sampling/createMessage` returns `-32601` | Store dual-auth credentials in `${PLUGIN_DATA}/.env` (`0600`) via `<plugin> setup auth` and call model APIs directly from the plugin backend |
 | **Antigravity CLI (`agy`)** | Ignores `_meta.ui.visibility` and exposes all tools to the model | Gate sensitive or token-fetching `visibility: ["app"]` tools on the client advertising `io.modelcontextprotocol/ui` |
 | **MCP `initialize` handshake** | Still used to advertise `io.modelcontextprotocol/ui` | Keep `initialize` enabled via the official SDK while keeping every `tools/call` sessionless |
 
@@ -51,8 +54,27 @@ Antigravity treats `file` (`{"type": "file", "extensions": [".psd", ".stl"]}`) a
 
 ---
 
-## 4. Packaging (`mcp_config.json`) and host directories
+## 4. Packaging (`mcp_config.json`), binary distribution, and host directories
 
-* **`${PLUGIN_ROOT}` placement:** Place `${PLUGIN_ROOT}` **only** in `mcp_config.json` `args` or `env`, **never** in `command`. Antigravity does not expand `${PLUGIN_ROOT}` inside `command`; launch bundled binaries via `env` or `sh -c` / `bash`.
+* **`${PLUGIN_ROOT}` placement:** Place `${PLUGIN_ROOT}` **only** in `mcp_config.json` `args` or `env`, **never** in `command`. Antigravity does not expand `${PLUGIN_ROOT}` inside `command`.
 * **Persistent plugin data (`${PLUGIN_DATA}`):** Expands to `~/.gemini/antigravity/plugin_data/<plugin-name>`, surviving plugin upgrades. Store Layer 1 credentials in `${PLUGIN_DATA}/.env` (`0600`) and Layer 3 UI preferences in `${PLUGIN_DATA}/preferences.json`.
 * **Worktree allowlist:** Include `~/.gemini/antigravity/worktrees` in local filesystem root checks so linked worktree sessions are not rejected by `$HOME` allowlists.
+
+### Compiled-binary plugin distribution (`bin/launch.mjs`)
+
+For Go, Rust, or other compiled MCP App plugins, ship a zero-dependency Node 18+ trampoline (`bin/launch.mjs`) with version-pinned SHA-256 auto-bootstrap so clean machines install with `agy plugin install https://github.com/<owner>/<repo>` and need no local compiler toolchain:
+
+1. **Cross-platform `mcp_config.json` entrypoint:** Invoke `node` with `["${PLUGIN_ROOT}/bin/launch.mjs", "mcp"]`. Works identically on macOS, Linux, and Windows, avoids bash scripts, and keeps `${PLUGIN_ROOT}` out of `command`.
+2. **Binary resolution order:**
+   1. `${PLUGIN_ROOT}/bin/<name>[.exe]` (local dev build always wins with zero network traffic).
+   2. `${PLUGIN_ROOT}/bin/<name>-v<version>-<os>-<arch>[.exe]` matching `version` in `plugin.json`.
+   3. `${PLUGIN_ROOT}/bin/<name>-<os>-<arch>[.exe]` (manually placed platform binary).
+3. **First-run auto-bootstrap (built-in `fetch` + `node:crypto`, zero npm deps):**
+   * Read `version` and `repository` from `plugin.json`.
+   * Download `checksums.txt` from `https://github.com/<owner>/<repo>/releases/download/v<version>/checksums.txt` with `AbortSignal.timeout()`.
+   * Download `<name>-<os>-<arch>[.exe]` and verify its SHA-256 digest strictly against `checksums.txt` (refuse to write unverified bytes on mismatch).
+   * Write to a PID-scoped temp file, `chmod 0755` on Unix, atomically rename into `bin/` (safe under concurrent MCP + hook startup and Apple Silicon code signing), and prune older cached `v*` binaries for that platform.
+   * Write progress and errors strictly to `stderr` (never `stdout`, which carries MCP stdio JSON-RPC).
+   * Use `fs.realpathSync()` when checking direct entrypoint execution so macOS `/var` -> `/private/var` and symlinked plugin directories resolve cleanly.
+   * Fail fast with HTTP status, URL, and a local build fallback hint if offline, unsupported OS/arch, or checksum mismatch.
+4. **CI and release pairing:** Pair with `.github/workflows/release.yml` cross-compiling `darwin/arm64`, `darwin/amd64`, `linux/amd64`, `linux/arm64`, and `windows/amd64` plus `sha256sum checksums.txt` on every `v*` tag, and run `node --test bin/launch.test.mjs` in CI.

@@ -6,33 +6,48 @@ Use this guide when a plugin needs its own AI or API keys (Global apps, Side pan
 
 ## 1. Layer 1 credentials (`${PLUGIN_DATA}/.env`)
 
-Independent plugin credentials belong in **Layer 1** (host-managed, strictly read-only inside the app UI). Never duplicate, edit, or override Layer 1 secrets inside the app's Settings dialog.
+Independent plugin credentials belong in **Layer 1** (`${PLUGIN_DATA}/.env`). Never accept raw API keys or secrets inside the iframe UI or chat history.
 
-### Single default source of truth
+### Single source of truth and `ReloadDotEnv()`
 
 * **Storage path:** Store plugin-owned credentials in `${PLUGIN_DATA}/.env` with owner-only permissions (`mode 0600`). On Antigravity, `${PLUGIN_DATA}` resolves to `~/.gemini/antigravity/plugin_data/<plugin-name>`.
-* **Why `${PLUGIN_DATA}/.env`:** Sandboxed harnesses and GUI-launched host processes do not reliably forward interactive shell environment variables, and plugin installation directories (`${PLUGIN_ROOT}`) are overwritten during updates.
-* **Precedence and zero silent fallback:** Explicit process environment variables override `.env` values for CLI and CI runs. Never auto-detect or silently fall back to hidden files belonging to other plugins or accounts, which risks billing the wrong account.
-* **Standard variable names:** For Google GenAI plugins, support the standard SDK variables (`GOOGLE_GENAI_USE_ENTERPRISE`, `GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION`, `GOOGLE_API_KEY` / `GEMINI_API_KEY`). Apply the exact same `.env` pattern to any non-Google cloud or third-party API.
+* **Why `${PLUGIN_DATA}/.env`:** Sandboxed harnesses and GUI-launched host processes do not reliably forward interactive shell environment variables, and `${PLUGIN_ROOT}` is overwritten on plugin updates.
+* **Standard variable names:** For Google GenAI / ADK plugins, use the official SDK variables:
+  * **Enterprise / ADC:** `GOOGLE_GENAI_USE_ENTERPRISE=true`, `GOOGLE_CLOUD_PROJECT`, and `GOOGLE_CLOUD_LOCATION=global`.
+  * **API Key:** `GOOGLE_GENAI_USE_ENTERPRISE=false` and `GEMINI_API_KEY` (or `GOOGLE_API_KEY`).
+  * Apply the same `.env` pattern for any non-Google cloud or third-party API.
+* **In-process hot reload (`ReloadDotEnv()`):** Clear **all managed auth environment variables** before re-parsing `${PLUGIN_DATA}/.env` so backend switches and key removals take effect immediately without restarting the MCP server. Use zero legacy `config.json` fallbacks and zero ambient-env magic (never auto-detect or silently inherit hidden files from other plugins or accounts).
 
-### Plugin setup scaffolding
+### Plugin setup scaffolding (cross-platform CLI)
 
-Every AI-enabled plugin ships four small pieces so users can set up keys safely without pasting secrets into chat:
+Every AI-enabled plugin ships four pieces so macOS, Linux, and Windows users can configure credentials cleanly without bash scripts or secrets in chat:
 
-1. **`skills/setup-ai/SKILL.md`:** Guides the user through setting up credentials cleanly. Agents may write non-secret configuration (such as provider choice or cloud project and location), while secrets are entered directly by the user into the `0600` `.env` file or via a silent-stdin terminal prompt (`read -rs`), then verified with a secret-free `--check` command.
-2. **`scripts/setup-env.sh` (`mode 0755`):** Executable helper that creates `${PLUGIN_DATA}/.env` (`0600`), writes non-secret values or prompts safely via `read -rs`, and exposes a secret-free `--check` mode.
-3. **One `suggestedPrompts` setup chip in `plugin.json`:** Surfaces the `setup-ai` workflow cleanly when a user first installs the plugin.
-4. **Thin trigger in `rules/AGENTS.md`:** Points the host agent to `skills/setup-ai/SKILL.md` whenever authentication is missing or the user asks to configure AI features, and reminds the agent never to request raw API keys in chat.
+1. **Native `<plugin> setup auth` CLI subcommand:** Replaces bash `scripts/setup-env.sh`. Supports `--check` (secret-free status check), `--init` (creates `${PLUGIN_DATA}/.env` `0600`), `--enterprise <project> --location <loc>`, and `--set-secret <KEY>` (hidden TTY prompt).
+2. **`skills/setup-ai/SKILL.md`:** Guides the user through `<plugin> setup auth` with zero secrets pasted into chat.
+3. **One `suggestedPrompts` setup chip in `plugin.json`:** Surfaces `setup-ai` when a user first installs the plugin.
+4. **Thin trigger in `rules/AGENTS.md`:** Points the host agent to `skills/setup-ai/SKILL.md` whenever authentication is missing or the user asks to configure AI features.
 
-### Read-only Settings auth card
+### Settings AI Authentication card and `Configure AI support` screen
 
-Inside the single `<dialog closedby="any">` Settings modal, render **one read-only AI Authentication card** showing:
+* **Entry behaviour:** Global AI-first apps gate behind a centered **Configure AI support** screen when unconfigured. Hybrid apps whose core works without AI keep non-AI features unlocked and open this same setup screen from Settings or when an AI action is clicked.
+* **Settings status card:** Inside `<dialog closedby="any">`, render one compact **AI Authentication** card showing the active backend pill and plain status detail (zero design-spec meta-commentary such as `Layer 1`, `Read-Only`, or `mode 0600`) plus a **Configure AI support** button.
+* **Two-tab setup screen with orthogonal single-purpose buttons (No Surprises):**
+  * **Tab 1 (Enterprise / ADC):** Inputs for Project ID and Location (default `global`), paired with three distinct buttons:
+    * **Save:** Writes `${PLUGIN_DATA}/.env` (`0600`) and calls `ReloadDotEnv()`. Never runs a network probe or auto-closes the screen.
+    * **Test:** Calls `app_refresh_auth` with `expected_backend`, verifies the configured backend + ADC + a live `15 s` `ListModels` probe, and reports pass/fail status in place without auto-closing.
+    * **Continue:** Disabled until the test passes green.
+  * **Tab 2 (API Key; never accepts raw keys in the iframe):** Displays the exact `${PLUGIN_DATA}/.env` path, a **Copy path** button, and a 2-line `.env` snippet, paired with two distinct buttons:
+    * **Refresh:** Calls `app_refresh_auth` with `expected_backend`, fails fast if `.env` is missing or set to the wrong backend, runs the live `15 s` `ListModels` probe, and reports status in place without auto-closing.
+    * **Continue:** Disabled until the check passes green.
 
-* Active backend and resolved credential source (for example, process `env` vs. `${PLUGIN_DATA}/.env`).
-* Exact `.env` file path.
-* An **Open `.env`** button that opens the file for direct editing (creating a commented template with mode `0600` if absent).
+### Removed patterns and host limits
 
-**Startup check and live resolver parity:** Run the auth check in the background when the server starts. Use the **exact same credential lookup** that live API calls use. Opening Settings then stays fast (no cloud metadata timeout stalls) and never reports a false green check.
+* **No `Open .env` button:** `com.google.antigravity/toggle-aux-pane` is a no-op in detached Global views.
+* **No `Launch setup chat` button:** `agentapi new-conversation` fails inside stdio MCP server subprocesses because `ANTIGRAVITY_LS_ADDRESS` is unset.
+* **No `mcpServers.<server>.variables` for dual-auth:** Antigravity's plugin UI rejects empty variable fields.
+* **No `sampling/createMessage`:** Returns `-32601 Method not found` on Antigravity.
+
+**Startup check and live resolver parity:** Pre-warm the auth check in the background at server startup using the **exact same credential lookup** that live API calls use so Settings opens fast and never reports a false green check.
 
 ---
 
