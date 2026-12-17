@@ -422,5 +422,51 @@
       "/procedural-composer/",
       "/game-dev/procedural-composer/"
     ]
+  },
+  {
+    "id": "inverted-pyramid",
+    "name": "inverted-pyramid",
+    "formerCategory": "writing",
+    "categoryEmoji": "✍️",
+    "retiredAt": "2026-12-17",
+    "lifespan": "Aug 2026 - Dec 2026",
+    "lastCommitSha": "b3ab11c",
+    "installs": 6,
+    "causeOfDeath": "Merged into plain-english",
+    "tier": "rip",
+    "tierLabel": "R.I.P.",
+    "tierEmoji": "🪦",
+    "epitaph": "Verdict-first framing and README quickstart ordering now live inside plain-english.",
+    "successorId": "plain-english",
+    "successorUrl": "/writing/plain-english/",
+    "migrationCommand": "kungfu forget inverted-pyramid && kungfu learn plain-english",
+    "legacyAliases": [
+      "/inverted-pyramid/",
+      "/writing/inverted-pyramid/"
+    ]
+  },
+  {
+    "id": "deslopify",
+    "name": "deslopify",
+    "formerCategory": "writing",
+    "categoryEmoji": "✍️",
+    "retiredAt": "2026-12-17",
+    "lifespan": "Aug 2026 - Dec 2026",
+    "lastCommitSha": "b3ab11c",
+    "installs": 5,
+    "causeOfDeath": "Merged into plain-english",
+    "tier": "rip",
+    "tierLabel": "R.I.P.",
+    "tierEmoji": "🪦",
+    "epitaph": "AI-trope removal and references/tropes.md moved into plain-english so clarity and anti-slop rules live in one hub.",
+    "successorId": "plain-english",
+    "successorUrl": "/writing/plain-english/",
+    "migrationCommand": "kungfu forget deslopify && kungfu learn plain-english",
+    "legacyAliases": [
+      "/deslopify/",
+      "/writing/deslopify/",
+      "/de-sloppify/",
+      "/writing/de-sloppify/"
+    ]
   }
 ]

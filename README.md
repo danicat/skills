@@ -80,10 +80,8 @@ Multi-agent swarm orchestration, evidence-first discovery, divergent ideation, p
 Editorial guidelines, Inverted Pyramid hierarchy, AI slop removal, social copy, and developer documentation.
 
 * **[`buffer`](writing/buffer/SKILL.md)**: Manage, draft, schedule, and publish social media content across connected channels using the Buffer CLI.
-* **[`deslopify`](writing/deslopify/SKILL.md)**: Re-write, edit, and purge text of common AI tropes, clichés, and formulaic filler using strict editorial guidelines.
-* **[`inverted-pyramid`](writing/inverted-pyramid/SKILL.md)**: Action-first, summary-first information hierarchy for technical documentation and developer guides.
-* **[`my-voice`](writing/my-voice/SKILL.md)**: Daniela Petruzalek's personal writer voice reference (6 stylistic parameters and final editorial filter), shared as a template for building your own voice skill.
-* **[`plain-english`](writing/plain-english/SKILL.md)**: Universal plain-English communication principles for clear, high-signal writing and presentation across replies, reports, errors, articles, tables, dashboards, diagrams, slides, and UI copy.
+* **[`my-voice`](writing/my-voice/SKILL.md)**: Daniela Petruzalek's personal writer voice reference (stance, British English diction, cadence, figurative posture, and personal filter), shared as a template for building your own voice skill.
+* **[`plain-english`](writing/plain-english/SKILL.md)**: Universal plain-English principles for clear, high-signal communication across prose, docs, reports, slides, and UI copy, including verdict-first ordering, zero meta-commentary, zero implementation leaks, and AI-slop removal.
 * **[`seo-optimizer`](writing/seo-optimizer/SKILL.md)**: Technical SEO and Generative Engine Optimization (GEO) for developer blogs and documentation, including metadata split (summary vs. description), heading hierarchies, and `llms.txt` generation.
 * **[`social-copy`](writing/social-copy/SKILL.md)**: Draft, audit, and optimize high-performing technical and developer social media copy across LinkedIn, Twitter/X, Bluesky, Instagram, Reddit, and Threads.
 
@@ -137,6 +135,8 @@ Retired skills live in the **[Graveyard](https://skills.danicat.dev/graveyard/)*
 | `procedural-art` | Aug 2026 - Nov 2026 | Consolidated into `sprite-design` | [`sprite-design`](game-dev/sprite-design/SKILL.md) | `kungfu forget procedural-art && kungfu learn sprite-design` |
 | `sprite-animation` | Aug 2026 - Nov 2026 | Consolidated into `sprite-design` | [`sprite-design`](game-dev/sprite-design/SKILL.md) | `kungfu forget sprite-animation && kungfu learn sprite-design` |
 | `procedural-composer` | Aug 2026 - Nov 2026 | Split into `procedural-sfx` and `procedural-music` | [`procedural-sfx`](game-dev/procedural-sfx/SKILL.md), [`procedural-music`](game-dev/procedural-music/SKILL.md) | `kungfu forget procedural-composer && kungfu learn procedural-sfx && kungfu learn procedural-music` |
+| `inverted-pyramid` | Aug 2026 - Dec 2026 | Merged into `plain-english` | [`plain-english`](writing/plain-english/SKILL.md) | `kungfu forget inverted-pyramid && kungfu learn plain-english` |
+| `deslopify` | Aug 2026 - Dec 2026 | Merged into `plain-english` | [`plain-english`](writing/plain-english/SKILL.md) | `kungfu forget deslopify && kungfu learn plain-english` |
 
 ---
 

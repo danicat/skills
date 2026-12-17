@@ -4,15 +4,15 @@ description: >
   Universal plain-English principles for clear, high-signal communication across
   agent replies, prompts, skills, reports, documentation, tables, charts,
   diagrams, slides, imagery, and UI copy. Applies progressive disclosure,
-  verdict-first framing, the Data-Information-Knowledge ladder, zero assumed
-  context, and plain, jargon-free language. Activate when drafting, editing, or
-  reviewing any text, prompt, or visual presentation.
+  verdict-first ordering, zero meta-commentary, zero implementation leaks,
+  decision-focused metrics, and AI-slop removal. Activate when drafting,
+  editing, or reviewing any text, prompt, UI copy, or visual presentation.
 license: Apache-2.0
 metadata:
   category: writing
   tags: "plain-english, communication, clarity, technical-writing, data-storytelling, presentation, ux-writing"
   author: Daniela Petruzalek (daniela@danicat.dev)
-  version: "0.1.1"
+  version: "0.2.0"
   catalog: https://skills.danicat.dev
 ---
 
@@ -39,6 +39,8 @@ Lead replies, status reports, and reference docs with the conclusion, answer, or
 
 A reader opening a quarterly report wants to know "Was it a good quarter or a bad quarter?" before reading five tables. State what changed and what works before explaining how you got there. Reserve slower, chronological builds for essays or stories where the narrative arc genuinely earns the delay; forcing an inverted pyramid onto every piece of writing makes it formulaic.
 
+For `README.md` files and technical guides, order sections by reader budget: one-sentence summary -> runnable quickstart -> usage recipes and option tables -> local development and architecture -> license. Never bury install and run commands behind project history.
+
 > **Before:** "Over the last 90 days we published 12 posts, ran 4 campaigns, and saw impressions shift across channels. Table 1 shows weekly breakdowns..."
 > **After:** "Strong quarter: organic traffic rose 34% over Q2, driven by two tutorials that account for half the gain. Breakdown below."
 
@@ -59,7 +61,7 @@ Keep four metric rules in mind:
 1. **Drop useless benchmarks**: A timing or score without a baseline, comparison, or target is noise. Cut standalone numbers like "ran in 142 ms" unless the reader knows what it beat or what budget it met.
 2. **Drop useless dates**: Do not repeat calendar dates ("on November 20") across evergreen prose unless chronology is central to the point.
 3. **Avoid volatile counts**: Skip hardcoded totals in bios, footers, and static UI copy ("40 articles", "34 tools") that go stale on the next update.
-4. **Reject vanity throughput**: Activity counts (commit totals, lines of code) measure motion, not outcomes. Use outcome ratios instead, and define derived metrics (such as "churn" or "activation rate") before citing them.
+4. **Zero vanity metrics**: Follow the `Data -> Information -> Decision` ladder. Activity counts (commit totals, lines of code) and decorative badges or counters measure motion, not outcomes. Cut any stat, badge, or counter from prose, dashboards, or UI chrome that does not help the reader decide or act, and define derived metrics (such as "churn" or "activation rate") before citing them.
 
 > **Before:** "Grounded on 40 articles. On November 20, the classifier ran in 142 ms across 760 commits."
 > **After:** "Grounded on published articles. Response latency dropped from 410 ms to 142 ms (-65%), bringing p95 under the 200 ms budget."
@@ -104,11 +106,13 @@ Use concrete active verbs, short noun clusters, and functional precision over st
 | Short noun cluster | "Legacy auth token refresh fallback handler" | "Fallback handler that refreshes expired auth tokens" |
 | Functional precision over status jargon | "Leverage synergistic cross-functional alignment" | "Sync the API and mobile teams" |
 
-Four everyday prose habits keep writing clean:
+Six everyday prose habits keep writing clean:
 
-- **No implementation leaks**: Keep internal file names, repo paths, raw code identifiers, repeated spec numbers, and low-level plumbing out of reader prose unless the reader must edit that file or implement that spec.
+- **Zero meta-commentary**: Never leak design-spec rationale, taxonomy tags, or self-referential drafting notes (such as `Layer 1`, `Read-Only`, `mode 0600`, `never stored through this UI`, `"this article stands on its own"`, or `"in early drafts"`) into reader-facing prose, labels, banners, tooltips, or toasts. State only what the reader needs to see or do.
+- **No implementation leaks**: Never volunteer internal file names, file modes, repo paths, raw code identifiers, backend plumbing, storage engines advertised as features (`"analytics powered by SQLite backend"`), or wire mechanics unless the reader must literally edit that file or act on that detail.
 - **Affirmative framing**: State what a thing *is* and *does* rather than opening with what it *is not*.
 - **Stories over spec dumps**: Describe designs by what they solve, not hype. Replace dense parenthetical lists of limits and specs with plain prose or a clean table.
+- **Cut synthetic AI filler**: Drop pompous buzzwords (*delve*, *tapestry*, *seamless*, *quietly*), negative-parallelism theatrics (*"It's not X, it's Y"*), mid-sentence em dashes, and fractal section recaps. Read [references/tropes.md](references/tropes.md) on demand when auditing drafts for AI writing tells.
 - **Actionable errors**: Pair every error with what failed, why, and the exact recovery step.
 
 > **Before (implementation leak):** "`sync_worker.go` calls `refreshETagCache()` over loopback; if `ErrStaleManifest` fires, the pipeline fails."
@@ -142,7 +146,9 @@ A hero image represents **one clear concept**, not a visual laundry list of ever
 Ramp live talks gradually: **What is it -> Live demo -> Architecture -> Trade-offs**. Never jump straight into protocol internals on slide 2, never spoil a live demo by pasting its code or output onto the preceding slide (use a clean demo placeholder), and drop machine-only columns from human slides.
 
 ### UI copy
-Name buttons, links, and labels plainly for what they actually are (`Article` instead of `Materials`). Keep hover-only hints out of visible inline chrome, and link upcoming events to the event page rather than unrelated posts or unreleased decks.
+- **Plain, bare naming**: Name buttons, links, and labels for what they actually are (`Article` instead of `Materials`, `proposal.md` instead of `proposal.md · 142 lines · wt`). Never bolt redundant metrics, dimensions, or shorthand tags beside names.
+- **One concept per control**: Never bucket two distinct concepts or options into one button, heading, dropdown option, or menu item (treat labels joined by `and`, `&`, or `or` as a design smell), and state plainly what each option affects, reads, or writes.
+- **Zero UI meta-commentary and vanity chrome**: Keep hover-only hints, design-spec rationale, parenthetical self-justifications, and non-actionable badges or counters out of visible chrome. Link upcoming events to the event page rather than unrelated posts or unreleased decks.
 
 ---
 
