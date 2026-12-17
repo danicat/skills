@@ -226,32 +226,18 @@
       "digest": "sha256:98c008b6692a1552fc4c2bb156aa7e298c179bc2ece740343d07293f3b5a6769"
     },
     {
-      "name": "deslopify",
-      "type": "archive",
-      "description": "Editorial guide and rewriting workflow for removing AI cliches, tropes, and formulaic filler from prose. Flags overused vocabulary (such as delve, tapestry, seamlessly), negative parallelism, dramatic countdowns, reasoning throat-clearing, and fractal summaries while preserving the author's voice. Activate when auditing prose for AI tells or polishing drafts to read naturally.",
-      "url": "https://skills.danicat.dev/.well-known/agent-skills/deslopify.tar.gz",
-      "digest": "sha256:aac5e58ec34239e619f0f158e34cf33896bfa8cea8f7cd710f32dea75489b219"
-    },
-    {
-      "name": "inverted-pyramid",
-      "type": "skill-md",
-      "description": "Structural guide for organizing technical articles, developer documentation, and README files with the inverted pyramid model. Places summaries and runnable quickstarts first, followed by usage workflows, architecture, and compliance. Activate when structuring technical posts, writing or refactoring README files, or designing scannable documentation hierarchies.",
-      "url": "https://skills.danicat.dev/writing/inverted-pyramid/SKILL.md",
-      "digest": "sha256:0bd87a8644ce4c69e65a02cf78f117affa96de0d5df2295121728ef15c33fa8c"
-    },
-    {
       "name": "my-voice",
       "type": "skill-md",
       "description": "Daniela Petruzalek's writer voice: pragmatic, candid, peer-to-peer engineering prose defined by stance, register, diction, syntax, cadence, and figurative posture. Activate when writing, rewriting, or reviewing text to match her voice.",
       "url": "https://skills.danicat.dev/writing/my-voice/SKILL.md",
-      "digest": "sha256:d37e4bf8cf8530b8c6ed3cdc59663bfa843eb3e6f37161088235aa2084875f2c"
+      "digest": "sha256:bdd4664248d0445585e77f23c43206fe14a0e466fb27e0d4237f722c4c7dceb4"
     },
     {
       "name": "plain-english",
-      "type": "skill-md",
-      "description": "Universal plain-English principles for clear, high-signal communication across agent replies, prompts, skills, reports, documentation, tables, charts, diagrams, slides, imagery, and UI copy. Applies progressive disclosure, verdict-first framing, the Data-Information-Knowledge ladder, zero assumed context, and plain, jargon-free language. Activate when drafting, editing, or reviewing any text, prompt, or visual presentation.",
-      "url": "https://skills.danicat.dev/writing/plain-english/SKILL.md",
-      "digest": "sha256:0a66138418b7d3d4dcaab3dddce93c271cb94b97c7901e551cbeba72999ccdba"
+      "type": "archive",
+      "description": "Universal plain-English principles for clear, high-signal communication across agent replies, prompts, skills, reports, documentation, tables, charts, diagrams, slides, imagery, and UI copy. Applies progressive disclosure, verdict-first ordering, zero meta-commentary, zero implementation leaks, decision-focused metrics, and AI-slop removal. Activate when drafting, editing, or reviewing any text, prompt, UI copy, or visual presentation.",
+      "url": "https://skills.danicat.dev/.well-known/agent-skills/plain-english.tar.gz",
+      "digest": "sha256:644a806b307f1339f0f1ebe0d8a0e2d9b601fc84ab7a40789cd4258ec3d5fc40"
     },
     {
       "name": "seo-optimizer",
