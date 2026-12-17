@@ -22,22 +22,32 @@ Independent plugin credentials belong in **Layer 1** (`${PLUGIN_DATA}/.env`). Ne
 
 Every AI-enabled plugin ships four pieces so macOS, Linux, and Windows users can configure credentials cleanly without bash scripts or secrets in chat:
 
-1. **Native `<plugin> setup auth` CLI subcommand:** Replaces bash `scripts/setup-env.sh`. Supports `--check` (secret-free status check), `--init` (creates `${PLUGIN_DATA}/.env` `0600`), `--enterprise <project> --location <loc>`, and `--set-secret <KEY>` (hidden TTY prompt).
+1. **Native `<plugin> setup auth` CLI subcommand:** Replaces bash `scripts/setup-env.sh`. Supports `--path` (prints the resolved `${PLUGIN_DATA}/.env` path), `--check` (secret-free status check), `--init` (creates `${PLUGIN_DATA}/.env` `0600`), `--enterprise <project> --location <loc>`, and `--set-secret <KEY>`.
+   * **`--set-secret <KEY>` rules:** Fail fast (`exit 2`) when stdin is not a TTY, read with hidden input (such as `golang.org/x/term.ReadPassword`), zero the raw byte slice after trimming, reject blank values, and auto-upsert `GOOGLE_GENAI_USE_ENTERPRISE=false` whenever setting `GEMINI_API_KEY` or `GOOGLE_API_KEY`.
 2. **`skills/setup-ai/SKILL.md`:** Guides the user through `<plugin> setup auth` with zero secrets pasted into chat.
 3. **One `suggestedPrompts` setup chip in `plugin.json`:** Surfaces `setup-ai` when a user first installs the plugin.
 4. **Thin trigger in `rules/AGENTS.md`:** Points the host agent to `skills/setup-ai/SKILL.md` whenever authentication is missing or the user asks to configure AI features.
+
+### App-only MCP tool contracts (`_meta.ui.visibility: ["app"]`)
+
+Expose these three app-only tools (gated on `io.modelcontextprotocol/ui`) so every plugin follows one predictable wire contract:
+
+* **`app_get_settings`:** Must return `env_path` (string), `env_exists` (bool), and `auth: { configured, backend ("gemini_enterprise" | "gemini_api" | "none"), source, project, location, detail }`.
+* **`app_configure_enterprise_auth({ project, location })`:** Validates non-empty `project` (defaulting `location` to `"global"`), writes `${PLUGIN_DATA}/.env` (`0600`), calls `ReloadDotEnv()`, rebuilds the live LLM client, and returns fresh `SettingsOutput`. Save only: never runs a live network probe or auto-closes the screen.
+* **`app_refresh_auth({ expected_backend })`:** Fails fast if `.env` is missing; calls `ReloadDotEnv()` and rebuilds the live LLM client; fails fast with a mismatch error if `expected_backend` is non-empty and differs from the loaded backend; fails fast if `!auth.configured`; runs a live `15 s` `ListModels` probe (exposed via an injectable `AuthProbe` hook on server `Config` for deterministic offline tests); and redacts secrets from any returned error.
 
 ### Settings AI Authentication card and `Configure AI support` screen
 
 * **Entry behaviour:** Global AI-first apps gate behind a centered **Configure AI support** screen when unconfigured. Hybrid apps whose core works without AI keep non-AI features unlocked and open this same setup screen from Settings or when an AI action is clicked.
 * **Settings status card:** Inside `<dialog closedby="any">`, render one compact **AI Authentication** card showing the active backend pill and plain status detail (zero design-spec meta-commentary such as `Layer 1`, `Read-Only`, or `mode 0600`) plus a **Configure AI support** button.
 * **Two-tab setup screen with orthogonal single-purpose buttons (No Surprises):**
+  * **Guard against silent auto-close:** Set `authSetupOpen = true` at the start of the `Save`, `Test`, and `Refresh` handlers so an unconfigured app transitioning to green never silently closes the setup screen before the user explicitly clicks **Continue**.
   * **Tab 1 (Enterprise / ADC):** Inputs for Project ID and Location (default `global`), paired with three distinct buttons:
-    * **Save:** Writes `${PLUGIN_DATA}/.env` (`0600`) and calls `ReloadDotEnv()`. Never runs a network probe or auto-closes the screen.
-    * **Test:** Calls `app_refresh_auth` with `expected_backend`, verifies the configured backend + ADC + a live `15 s` `ListModels` probe, and reports pass/fail status in place without auto-closing.
+    * **Save:** Calls `app_configure_enterprise_auth` (`Save` only, no probe or auto-close).
+    * **Test:** Calls `app_refresh_auth` with `expected_backend: "gemini_enterprise"` and reports pass/fail status in place without auto-closing.
     * **Continue:** Disabled until the test passes green.
   * **Tab 2 (API Key; never accepts raw keys in the iframe):** Displays the exact `${PLUGIN_DATA}/.env` path, a **Copy path** button, and a 2-line `.env` snippet, paired with two distinct buttons:
-    * **Refresh:** Calls `app_refresh_auth` with `expected_backend`, fails fast if `.env` is missing or set to the wrong backend, runs the live `15 s` `ListModels` probe, and reports status in place without auto-closing.
+    * **Refresh:** Calls `app_refresh_auth` with `expected_backend: "gemini_api"` and reports pass/fail status in place without auto-closing.
     * **Continue:** Disabled until the check passes green.
 
 ### Removed patterns and host limits
