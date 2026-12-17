@@ -44,26 +44,38 @@ Side panel apps dock beside an active chat session for iterative work inside one
 
 ### Unbound cold start ("Connect Workspace" handshake)
 
-Side panel apps opened manually from the host `+` or Plugins menu launch with an empty JSON arguments object (`{}`). One MCP server can serve several open chats at once, including primary checkouts and linked Git worktrees side by side. Use this stateless three-part handshake instead of `roots/list`, a global `LastWorkspace`, or an OS folder picker:
+Side panel apps opened manually from the host `+` or Plugins menu launch with an empty JSON arguments object (`{}`). One MCP server can serve several open chats at once, including primary checkouts and linked Git worktrees side by side. Use this stateless handshake instead of `roots/list`, a global `LastWorkspace`, or a freeform OS folder picker.
 
-1. **Server side (stateless per request):**
-   * The `aux_pane` entrypoint tool accepts optional `workspace` and `target` parameters.
-   * When invoked with `{}` (no `workspace`), return an unbound payload (`workspace: ""`, `needsWorkspace: true`) instead of falling back to the server's current working directory, `'.'`, `roots/list`, or a process-global last-workspace variable.
-   * Keep zero process-global active-workspace state on the server. Every app-only tool accepts explicit `workspace` and `target` arguments from the iframe so parallel checkouts and linked worktrees never cross-contaminate.
-   * When `workspace` is supplied, resolve and validate the path (including Git worktree detection: `isWorktree`, `mainRepo`, `branch`) and return those fields in `structuredContent`.
-2. **UI side (iframe):**
-   * Pin `activeWorkspace` strictly in iframe JavaScript memory. Never offer a freeform OS folder picker in a side panel app.
-   * While unbound (`!activeWorkspace`), display `Connect Workspace` in Zone 1 and a single unbound card in Zone 3 with a primary **Connect Workspace** button gated on `app.getHostCapabilities().message`. When `message` is unavailable, render plain text telling the user to ask the host agent in chat.
-   * Clicking **Connect Workspace** (strictly inside a direct user click handler) calls `app.sendMessage()` (checking `res?.isError`) with this plain-text envelope:
+#### User journey
 
-     ```text
-     [<App Name> · Connect Workspace]
-     Open this conversation's active workspace in <App Name> by calling <entrypoint_tool> with the active workspace path.
-     ```
+1. **Unbound launch:** The panel opens immediately into a clean empty state showing `Connect Workspace` in Zone 1 and a single unbound card in Zone 3 with a primary **Connect Workspace** button. Never load a previous project or offer a freeform OS folder picker. If the host cannot send chat messages, show plain text asking the user to open the project through chat.
+2. **One-click request:** The user clicks **Connect Workspace**. The button switches to a visible **Connecting...** state while the panel sends a plain-text request to the owning chat carrying a single-use random `bind_token`:
 
-   * When the host agent replies by calling `<entrypoint_tool>({ workspace: "<exact path>" })`, the host delivers the new `tool-result` into the already-open iframe. The iframe stores `activeWorkspace` in memory and switches to the bound view. Zone 1 then shows the bare target name, plus a monochrome branch icon and opaque `repo · branch` tooltip on linked worktrees.
-3. **Plugin `rules/AGENTS.md` rule:**
-   * Add one standing rule instructing the host agent to pass the conversation's exact active workspace or linked Git worktree path whenever opening `<App Name>` or answering a `[<App Name> · Connect Workspace]` message, and never guess another repository path.
+   ```text
+   [<App Name> · Connect Workspace]
+   Open this conversation's active workspace in <App Name> by calling <entrypoint_tool> with the active workspace path and bind_token "<token>".
+   ```
+
+3. **Agent binds the active checkout:** Guided by the plugin's `rules/AGENTS.md`, the host agent calls `<entrypoint_tool>` with this conversation's exact active workspace or linked Git worktree path and forwards `bind_token`.
+4. **Instant transition in place:** Whichever arrives first binds the open panel immediately: a native host `tool-result` update, or the single-use `bind_token` handoff. The panel pins that workspace strictly in its own memory, cancels the remaining wait path, updates Zone 1 to the bare target name (plus a monochrome branch icon and opaque `repo · branch` tooltip on linked worktrees), and loads the project in Zone 3.
+5. **Clear timeout or error recovery:** If the agent has not replied before the wait window ends, or if a real error occurs, reset the button out of **Connecting...** and show an actionable message telling the user to retry or open the tool card in chat. Never swallow errors or hang silently.
+
+#### Behavioral contract (language-agnostic)
+
+* **Stateless server:** Keep zero process-global active-workspace state. When `<entrypoint_tool>` runs with `{}`, return an unbound state (`workspace: ""`). Require every app-only tool to accept explicit `workspace` and `target` arguments from the open panel. When `workspace` is provided, resolve and validate it (including Git worktree detection) and return those fields in `structuredContent`.
+* **Single-use, bounded rendezvous:**
+  * When `<entrypoint_tool>` receives both `workspace` and `bind_token`, store the resolved workspace in an ephemeral in-memory slot keyed by `bind_token` (`60 s` expiry, bounded capacity that evicts the earliest-expiring entry first) and wake any waiting request immediately.
+  * Expose one UI-gated app-only wait tool (`visibility: ["app"]`, gated on `io.modelcontextprotocol/ui`) that accepts `bind_token` and a short bounded wait duration (for example `10` to `15 s`, safely under host tool-call timeouts).
+  * Handle both arrival orders cleanly: if `<entrypoint_tool>` already fulfilled the token, return it right away; otherwise wait until fulfillment or the short burst expires. Delete the slot on first pickup so every token is strictly single-use.
+  * On the UI side, generate cryptographically random tokens (validated on the server for length and safe characters) and issue wait bursts **sequentially** (never overlapping interval timers that can pile up against the host's concurrent RPC cap), stopping as soon as either the wait tool or a native `tool-result` binds the panel.
+* **Standing `rules/AGENTS.md` rule:** Instruct the host agent to pass the conversation's exact active workspace or linked Git worktree path whenever opening `<App Name>` or replying to `[<App Name> · Connect Workspace]`, forward any `bind_token`, and never guess another repository path.
+
+**Why `bind_token` is needed today:** `bind_token` is an **app-level rendezvous pattern**, not part of the MCP Apps spec (`SEP-1865`) or an Antigravity host extension. Plugins need it today only because three host gaps line up at once:
+1. Manual `+` and Plugins menu `aux_pane` launches pass `{}` with no workspace path in `hostContext`.
+2. MCP `roots/list` is deprecated.
+3. Antigravity currently does not forward a later chat-triggered entrypoint call's `tool-result` into an already-open manual `+` tab (it renders an open-in-side-pane button on the chat card instead).
+
+Once a host passes workspace context natively or forwards `tool-result` into existing manual `aux_pane` tabs, plugins can drop `bind_token` cleanly without changing the user journey.
 
 ### AI-enabled side panel app (Forms 1 to 4)
 
