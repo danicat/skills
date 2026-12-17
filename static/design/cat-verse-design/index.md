@@ -1,11 +1,12 @@
 ---
 name: cat-verse-design
 description: >
-  Visual design language for Daniela Petruzalek's Cat-Verse plugins, MCP Apps,
-  and properties. Covers the pastel sticker plugin icon system with the =^.^=
-  Cream top-left family stamp, side-pane visual styling deltas, and the
-  GeoCities-style README webring. Activate when designing Cat-Verse icons,
-  plugin UI chrome, or repository branding.
+  Visual design language and product/UI design principles for Daniela
+  Petruzalek's Cat-Verse plugins, MCP Apps, and properties. Covers core product
+  and UI principles, the pastel sticker plugin icon system with the =^.^= Cream
+  top-left family stamp, side-pane styling deltas, and the GeoCities-style
+  README webring. Activate when designing Cat-Verse icons, plugin UIs, copy, or
+  repository branding.
 license: Apache-2.0
 metadata:
   category: design
@@ -91,21 +92,33 @@ Every Cat-Verse plugin stamps the exact same `=^.^=` Cream cat head in the top-l
 
 ---
 
-## 2. Cat-Verse Side-Pane UI Styling
+## 2. Design Principles
 
-Cat-Verse MCP Apps follow the brand-neutral `mcp-app-design` skill for 4-zone layout, opaque Light/Dark tokens, plain-text wire envelopes, Settings boundaries, and security. Apply these Cat-Verse visual conventions on top:
+Apply these non-negotiable product and UI principles across every Cat-Verse plugin, app, and tool:
+
+1. **Principle of No Surprises**: Avoid unexpected behavior, hidden side effects, or automatic state transitions the user did not trigger. For example, validating credentials must report pass or fail status in place rather than silently closing the screen.
+2. **Never Combine Orthogonal Concepts**: Keep one clear concept per control, menu item, dropdown option, or action. Treat any button, label, or menu option joined by `and`, `&`, or `or` as a design smell (such as combining validation and navigation in one button, or bucketing two separate auth modes into one dropdown option).
+3. **Zero Meta-Commentary**: The UI must never explain itself, narrate its own architecture, or volunteer design justifications in labels, banners, tooltips, or toasts. Treat explanatory remarks in parentheses on UI elements (such as `(mode 0600, never stored through this UI)` or `Layer 1` / `Read-Only` spec tags) as a design smell.
+4. **Never Leak Implementation Details**: Focus strictly on user-facing behavior and outcomes, never internals. Never advertise plumbing as a feature (for example, "analytics powered by SQLite backend"); users care that the analytics are accurate, not what stores them. Keep internal layer numbers, file modes, protocol jargon, and storage mechanics out of UI copy unless the user must literally edit a file or value.
+5. **Do Not Oversell or Over-Explain**: Apply the inverted pyramid and progressive disclosure. Show only what the user needs to decide or act first; place deeper detail behind a detail view, secondary page, or tab instead of dumping walls of text onto the default screen.
+6. **Zero Vanity Metrics**: Follow the `Data -> Information -> Decision` ladder. Any stat, badge, or label that does not help the user decide or act has zero or negative value and must be cut from UI chrome.
+7. **Fail Fast with Visible, Actionable Errors**: Never swallow errors or show generic messages like "An error has occurred." Fail visibly with the concrete cause and enough detail for the user to react and recover.
+8. **Zero Silent Fallbacks**: Avoid legacy shims, silent fallbacks, auto-magic code paths, and stretched compatibility promises that cause UI or runtime drift and brittle bugs. Break compatibility cleanly during fast iteration; add a fallback only when the user explicitly asks for one.
+9. **Intentional Setup Over Hidden Magic**: Never silently inherit ambiguous ambient state (such as billing a random cloud project or falling back to a plugin install folder) without explicit user intent, and show visually what changes when toggling an option.
+10. **Uncluttered Single-Focus Flows**: Prefer clean master-detail page transitions and focused views over cramped side-by-side panes whenever simultaneous comparison is not required.
+
+---
+
+## 3. Cat-Verse Side-Pane UI Styling
+
+Cat-Verse MCP Apps follow the brand-neutral `mcp-app-design` skill for 4-zone layout, opaque Light/Dark tokens, plain-text wire envelopes, Settings boundaries, and security, plus the Design Principles in Section 2. Apply these Cat-Verse visual conventions on top:
 
 - **Zone 1 header**: Pair the Cat-Verse sticker logo with a bare active target pill (`index.md`, `hero.psd`; only Game Studio appends its Go package mount path). Keep redundant metrics and dimensions out of the header.
 - **Toolbar icons & tooltips**: Use `24×24` (`1.75px` stroke) monochrome inline SVG icons with zero OS emojis, and show crisp single-layer tooltips with keyboard shortcut `<kbd>` badges and `text-overflow: ellipsis` so labels never clip in narrow panes.
 
-### Absolute UI copy and signal rule
-1. **No meta-commentary in user-facing UI**: Never leak design-spec terms or internal rationale (such as `Layer 1`, `Read-Only`, `mode 0600`, or `never stored through this UI`) into labels, banners, tooltips, or toasts. State only what the user needs to see or do.
-2. **No implementation detail leaks in the UI**: Never volunteer internal file modes, backend plumbing, or protocol mechanics to the user.
-3. **Zero vanity metrics**: Every UI element must give the user useful, actionable information. Cut any stat, badge, or label that does not help the user decide or act.
-
 ---
 
-## 3. Cat-Verse README Webring
+## 4. Cat-Verse README Webring
 
 Every Cat-Verse repository appends a single centered GeoCities-style webring footer at the very bottom of `README.md` (below License) linking its previous neighbor, `https://danicat.dev`, and its next neighbor:
 
