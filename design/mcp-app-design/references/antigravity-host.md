@@ -56,25 +56,48 @@ Antigravity treats `file` (`{"type": "file", "extensions": [".psd", ".stl"]}`) a
 
 ## 4. Packaging (`mcp_config.json`), binary distribution, and host directories
 
-* **`${PLUGIN_ROOT}` placement:** Place `${PLUGIN_ROOT}` **only** in `mcp_config.json` `args` or `env`, **never** in `command`. Antigravity does not expand `${PLUGIN_ROOT}` inside `command`.
-* **Persistent plugin data (`${PLUGIN_DATA}`):** Expands to `~/.gemini/antigravity/plugin_data/<plugin-name>`, surviving plugin upgrades. Store Layer 1 credentials in `${PLUGIN_DATA}/.env` (`0600`) and Layer 3 UI preferences in `${PLUGIN_DATA}/preferences.json`.
+Per the Antigravity plugin contract (https://antigravity.google/docs/build-plugins), hosts provide two distinct directories to plugin MCP servers and hooks as both environment variables and `${...}` placeholders in `mcp_config.json`:
+
+* **`${PLUGIN_ROOT}` is strictly read-only:** Holds installed plugin code, manifests, skills, and static assets. Never write to `${PLUGIN_ROOT}` at runtime (nor relative to `os.Executable()`, `import.meta.url`, `import.meta.dirname`, or `__dirname`) from launchers, MCP servers, hooks, or bundled scripts. Writing into `${PLUGIN_ROOT}` fails with `EROFS` or `EACCES` on read-only, symlinked, managed, or container installs, loses cached binaries on docs- or skill-only updates, breaks old-version pruning across staged updates, and dirties local dev checkouts. Place `${PLUGIN_ROOT}` **only** in `mcp_config.json` `args` or `env`, **never** in `command` (Antigravity does not expand it inside `command`).
+* **`${PLUGIN_DATA}` is read-write:** Dedicated host-managed persistent directory (`<app_data_dir>/plugin_data/<plugin-dir-name>`, such as `~/.gemini/antigravity/plugin_data/<plugin-name>`), created automatically on enable, preserved across disable/re-enable and plugin updates, and deleted automatically on uninstall. Pass it for writable runtime state (such as `--data_dir ${PLUGIN_DATA}` or `env`), and store cached executables in `${PLUGIN_DATA}/bin/`, Layer 1 credentials in `${PLUGIN_DATA}/.env` (`0600`), Layer 3 UI preferences in `${PLUGIN_DATA}/preferences.json`, and any databases, logs, or caches inside `${PLUGIN_DATA}`.
 * **Worktree allowlist:** Include `~/.gemini/antigravity/worktrees` in local filesystem root checks so linked worktree sessions are not rejected by `$HOME` allowlists.
 
 ### Compiled-binary plugin distribution (`bin/launch.mjs`)
 
 For Go, Rust, or other compiled MCP App plugins, ship a zero-dependency Node 18+ trampoline (`bin/launch.mjs`) with version-pinned SHA-256 auto-bootstrap so clean machines install with `agy plugin install https://github.com/<owner>/<repo>` and need no local compiler toolchain:
 
-1. **Cross-platform `mcp_config.json` entrypoint:** Invoke `node` with `["${PLUGIN_ROOT}/bin/launch.mjs", "mcp"]`. Works identically on macOS, Linux, and Windows, avoids bash scripts, and keeps `${PLUGIN_ROOT}` out of `command`.
-2. **Binary resolution order:**
-   1. `${PLUGIN_ROOT}/bin/<name>[.exe]` (local dev build always wins with zero network traffic).
-   2. `${PLUGIN_ROOT}/bin/<name>-v<version>-<os>-<arch>[.exe]` matching `version` in `plugin.json`.
-   3. `${PLUGIN_ROOT}/bin/<name>-<os>-<arch>[.exe]` (manually placed platform binary).
-3. **First-run auto-bootstrap (built-in `fetch` + `node:crypto`, zero npm deps):**
-   * Read `version` and `repository` from `plugin.json`.
+1. **Cross-platform `mcp_config.json` entrypoint:** Invoke `node` with `${PLUGIN_ROOT}` strictly for read-only script paths and `${PLUGIN_DATA}` for writable state (for example `["${PLUGIN_ROOT}/bin/launch.mjs", "mcp", "--data_dir", "${PLUGIN_DATA}"]`, or pass `PLUGIN_DATA` via `env`). Works identically on macOS, Linux, and Windows, avoids bash scripts, and keeps `${PLUGIN_ROOT}` out of `command`.
+2. **Step 1: Local dev override (read-only check):** Check `${PLUGIN_ROOT}/bin/<name>[.exe]` first (and any companion helper binary, such as a macOS recording helper). If present, launch it directly with zero network traffic. Never write to or delete files in `${PLUGIN_ROOT}/bin/`. Local build targets (such as `make install-plugin`) can still build into the local repository's `bin/` directory to trigger this dev override.
+3. **Step 2: Resolve a writable `cacheDir` (never `${PLUGIN_ROOT}`):**
+   * **Primary:** `path.join(pluginDataDir, 'bin')`, where `pluginDataDir` comes from `process.env.PLUGIN_DATA` (or an explicit `--data_dir` flag passed by `mcp_config.json`). Keep cached executables inside a `bin/` subdirectory so they do not collide with databases, `.env`, or user state in `${PLUGIN_DATA}`.
+   * **Fallback when `PLUGIN_DATA` is unset** (standalone CLI runs, tests, or workspace-local plugins without a host-assigned `PLUGIN_DATA`): use an OS-standard user cache directory:
+     * macOS: `~/Library/Caches/<plugin-name>/bin`
+     * Linux: `${XDG_CACHE_HOME:-~/.cache}/<plugin-name>/bin`
+     * Windows: `%LOCALAPPDATA%\<plugin-name>\Cache\bin`
+   * **Avoid `os.tmpdir()`** for cached binaries (it can be wiped on reboot or mounted `noexec` on Linux).
+   * Call `fs.mkdirSync(cacheDir, { recursive: true })` before writing.
+4. **Step 3: Version-matched cache lookup in `cacheDir`:**
+   * Check `path.join(cacheDir, '<name>-v<version>-<os>-<arch>[.exe]')` matching `version` in `plugin.json`.
+   * If the plugin bundles a companion helper binary (such as a platform audio helper), cache and version-match it in `cacheDir` as well, never in `${PLUGIN_ROOT}/bin/`.
+5. **Step 4: Atomic, race-safe download and SHA-256 verification (zero npm deps):**
+   * Use Node 18+ built-in `fetch` and `node:crypto`, reading `version` and `repository` from `plugin.json`.
    * Download `checksums.txt` from `https://github.com/<owner>/<repo>/releases/download/v<version>/checksums.txt` with `AbortSignal.timeout()`.
-   * Download `<name>-<os>-<arch>[.exe]` and verify its SHA-256 digest strictly against `checksums.txt` (refuse to write unverified bytes on mismatch).
-   * Write to a PID-scoped temp file, `chmod 0755` on Unix, atomically rename into `bin/` (safe under concurrent MCP + hook startup and Apple Silicon code signing), and prune older cached `v*` binaries for that platform.
+   * Download `<name>-<os>-<arch>[.exe]` (plus any platform companion helper) and verify SHA-256 strictly against `checksums.txt` before moving anything into place (refuse to write unverified bytes on mismatch).
+   * Write downloads to a unique temp file **inside `cacheDir`** (such as `.<filename>.tmp-${process.pid}-${randomHex}`). Keeping the temp file in `cacheDir` guarantees an atomic same-filesystem `rename` (no `EXDEV` across mounts, safe for Apple Silicon code signing) and stops concurrent launches from clobbering each other.
+   * Set executable permissions (`0o755`) on Unix before or after rename, and delete the temp file on any error.
+   * Handle concurrent first-launch races (especially on Windows, where renaming over an active `.exe` can throw `EEXIST`, `EPERM`, or `EBUSY`): if `rename` fails and the target file already exists and passes size/checksum verification, delete the temp file and launch the existing target.
    * Write progress and errors strictly to `stderr` (never `stdout`, which carries MCP stdio JSON-RPC).
-   * Use `fs.realpathSync()` when checking direct entrypoint execution so macOS `/var` -> `/private/var` and symlinked plugin directories resolve cleanly.
-   * Fail fast with HTTP status, URL, and a local build fallback hint if offline, unsupported OS/arch, or checksum mismatch.
-4. **CI and release pairing:** Pair with `.github/workflows/release.yml` cross-compiling `darwin/arm64`, `darwin/amd64`, `linux/amd64`, `linux/arm64`, and `windows/amd64` plus `sha256sum checksums.txt` on every `v*` tag, and run `node --test bin/launch.test.mjs` in CI.
+   * Use `fs.realpathSync()` when checking direct entrypoint execution so macOS `/var` -> `/private/var` and symlinked plugin roots resolve cleanly.
+   * Fail fast with HTTP status, URL, and a local build hint if offline, unsupported OS/arch, or checksum mismatch.
+6. **Step 5: Safe pruning of older versions in `cacheDir`:**
+   * After ensuring the current version is in place, prune older `v*` binaries for the plugin inside `cacheDir`.
+   * Ignore `ENOENT`, `EBUSY`, and `EPERM` when unlinking so another concurrently running session's binary cannot fail startup.
+   * Never attempt to delete stale binaries from `${PLUGIN_ROOT}/bin/` (it may be read-only).
+7. **Step 6: Server, companion-binary, and static asset paths:**
+   * Confirm the launched server never assumes writable files live next to `os.Executable()`; route all runtime writes (databases, temp files, logs, `.env`, state) to `--data_dir` / `${PLUGIN_DATA}`.
+   * Resolve companion helpers from `cacheDir` (sibling directory, explicit flag/env, or `PATH`), not `${PLUGIN_ROOT}/bin/`.
+   * Read non-embedded static assets from `${PLUGIN_ROOT}`, not `cacheDir`.
+8. **Step 7: CI, release pairing, and read-only verification:**
+   * Pair with `.github/workflows/release.yml` cross-compiling `darwin/arm64`, `darwin/amd64`, `linux/amd64`, `linux/arm64`, and `windows/amd64` plus `sha256sum checksums.txt` on every `v*` tag.
+   * Run unit tests (`node --test bin/launch.test.mjs`) covering cache-dir resolution (including unset `PLUGIN_DATA` OS fallback), temp-file cleanup on checksum mismatch, concurrent rename recovery, and `ENOENT`/`EBUSY`/`EPERM`-tolerant pruning.
+   * Run a **read-only `PLUGIN_ROOT` smoke test** before shipping: copy the plugin to a temp directory, strip write permissions recursively (`chmod -R a-w "$TMP_ROOT"`, including `bin/`), point `PLUGIN_DATA` to a fresh writable temp directory, and launch with the exact `mcp_config.json` arguments. Confirm it succeeds without `EROFS`/`EACCES`, writes the binary into `$PLUGIN_DATA/bin/`, leaves `$TMP_ROOT` untouched, honours a local dev binary in read-only `$TMP_ROOT/bin/`, hits cache on re-run without network traffic, falls back to the OS user cache when `PLUGIN_DATA` is unset, and prunes older `v*` binaries in `$PLUGIN_DATA/bin/` (restore `chmod -R u+w "$TMP_ROOT"` before cleanup).

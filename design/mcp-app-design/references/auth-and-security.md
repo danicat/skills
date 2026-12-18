@@ -11,7 +11,7 @@ Independent plugin credentials belong in **Layer 1** (`${PLUGIN_DATA}/.env`). Ne
 ### Single source of truth and `ReloadDotEnv()`
 
 * **Storage path:** Store plugin-owned credentials in `${PLUGIN_DATA}/.env` with owner-only permissions (`mode 0600`). On Antigravity, `${PLUGIN_DATA}` resolves to `~/.gemini/antigravity/plugin_data/<plugin-name>`.
-* **Why `${PLUGIN_DATA}/.env`:** Sandboxed harnesses and GUI-launched host processes do not reliably forward interactive shell environment variables, and `${PLUGIN_ROOT}` is overwritten on plugin updates.
+* **Why `${PLUGIN_DATA}/.env`:** Sandboxed harnesses and GUI-launched host processes do not reliably forward interactive shell environment variables, and `${PLUGIN_ROOT}` is strictly read-only and replaced on plugin updates.
 * **Standard variable names:** For Google GenAI / ADK plugins, use the official SDK variables:
   * **Enterprise / ADC:** `GOOGLE_GENAI_USE_ENTERPRISE=true`, `GOOGLE_CLOUD_PROJECT`, and `GOOGLE_CLOUD_LOCATION=global`.
   * **API Key:** `GOOGLE_GENAI_USE_ENTERPRISE=false` and `GEMINI_API_KEY` (or `GOOGLE_API_KEY`).
