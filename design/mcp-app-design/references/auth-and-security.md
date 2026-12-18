@@ -18,15 +18,15 @@ Independent plugin credentials belong in **Layer 1** (`${PLUGIN_DATA}/.env`). Ne
   * Apply the same `.env` pattern for any non-Google cloud or third-party API.
 * **In-process hot reload (`ReloadDotEnv()`):** Clear **all managed auth environment variables** before re-parsing `${PLUGIN_DATA}/.env` so backend switches and key removals take effect immediately without restarting the MCP server. Use zero legacy `config.json` fallbacks and zero ambient-env magic (never auto-detect or silently inherit hidden files from other plugins or accounts).
 
-### Plugin setup scaffolding (cross-platform CLI)
+### Plugin setup scaffolding (cross-platform CLI + thin rule)
 
-Every AI-enabled plugin ships four pieces so macOS, Linux, and Windows users can configure credentials cleanly without bash scripts or secrets in chat:
+Every plugin with separate AI auth ships two lightweight pieces alongside the in-app **Configure AI support** UI so macOS, Linux, and Windows users can configure credentials cleanly without bash scripts or secrets in chat:
 
-1. **Native `<plugin> setup auth` CLI subcommand:** Replaces bash `scripts/setup-env.sh`. Supports `--path` (prints the resolved `${PLUGIN_DATA}/.env` path), `--check` (secret-free status check), `--init` (creates `${PLUGIN_DATA}/.env` `0600`), `--enterprise <project> --location <loc>`, and `--set-secret <KEY>`.
+1. **Native `<plugin> setup auth` CLI subcommand:** Replaces bash `scripts/setup-env.sh` for terminal workflows. Supports `--path` (prints the resolved `${PLUGIN_DATA}/.env` path), `--check` (secret-free status check), `--init` (creates `${PLUGIN_DATA}/.env` `0600`), `--enterprise <project> --location <loc>`, and `--set-secret <KEY>`.
    * **`--set-secret <KEY>` rules:** Fail fast (`exit 2`) when stdin is not a TTY, read with hidden input (such as `golang.org/x/term.ReadPassword`), zero the raw byte slice after trimming, reject blank values, and auto-upsert `GOOGLE_GENAI_USE_ENTERPRISE=false` whenever setting `GEMINI_API_KEY` or `GOOGLE_API_KEY`.
-2. **`skills/setup-ai/SKILL.md`:** Guides the user through `<plugin> setup auth` with zero secrets pasted into chat.
-3. **One `suggestedPrompts` setup chip in `plugin.json`:** Surfaces `setup-ai` when a user first installs the plugin.
-4. **Thin trigger in `rules/AGENTS.md`:** Points the host agent to `skills/setup-ai/SKILL.md` whenever authentication is missing or the user asks to configure AI features.
+2. **One-line rule in `rules/AGENTS.md`:** Never ask the user to paste raw API keys into chat; direct AI setup or credential changes to **Configure AI support** (shown on first launch and reachable anytime via **Settings (`⌘,`)**).
+
+Do **not** ship a per-plugin `skills/setup-ai/SKILL.md` or a `suggestedPrompts` setup chip. The centered 2-tab **Configure AI support** UI handles first-launch onboarding directly; shipping a separate setup skill in every plugin wastes `<skills>` context tokens on every turn.
 
 ### App-only MCP tool contracts (`_meta.ui.visibility: ["app"]`)
 
@@ -38,8 +38,8 @@ Expose these three app-only tools (gated on `io.modelcontextprotocol/ui`) so eve
 
 ### Settings AI Authentication card and `Configure AI support` screen
 
-* **Entry behaviour:** Global AI-first apps gate behind a centered **Configure AI support** screen when unconfigured. Hybrid apps whose core works without AI keep non-AI features unlocked and open this same setup screen from Settings or when an AI action is clicked.
-* **Settings status card:** Inside `<dialog closedby="any">`, render one compact **AI Authentication** card showing the active backend pill and plain status detail (zero design-spec meta-commentary such as `Layer 1`, `Read-Only`, or `mode 0600`) plus a **Configure AI support** button.
+* **Unified first-launch gate (no degraded non-AI mode):** Whenever a plugin uses its own AI credentials (independent of host chat AI), always gate initialization behind the centered 2-tab **Configure AI support** screen on first launch when unconfigured. Do not offer a degraded non-AI mode or disabled AI buttons with setup hints. Pure non-AI plugins that never call a separate AI backend omit this screen and the Settings card entirely.
+* **Settings status card (`Settings (⌘,) -> AI Authentication -> Configure AI support`):** Inside `<dialog closedby="any">`, always render one compact **AI Authentication** card showing the active backend pill and plain status detail (zero design-spec meta-commentary such as `Layer 1`, `Read-Only`, or `mode 0600`) plus a **Configure AI support** button so users can replace or fix credentials anytime.
 * **Two-tab setup screen with orthogonal single-purpose buttons (No Surprises):**
   * **Guard against silent auto-close:** Set `authSetupOpen = true` at the start of the `Save`, `Test`, and `Refresh` handlers so an unconfigured app transitioning to green never silently closes the setup screen before the user explicitly clicks **Continue**.
   * **Tab 1 (Enterprise / ADC):** Inputs for Project ID and Location (default `global`), paired with three distinct buttons:
@@ -52,6 +52,7 @@ Expose these three app-only tools (gated on `io.modelcontextprotocol/ui`) so eve
 
 ### Removed patterns and host limits
 
+* **No per-plugin `skills/setup-ai/SKILL.md` or `suggestedPrompts` setup chip:** First-launch onboarding belongs in the centered 2-tab **Configure AI support** UI; extra setup skills bloat `<skills>` context on every turn.
 * **No `Open .env` button:** `com.google.antigravity/toggle-aux-pane` is a no-op in detached Global views.
 * **No `Launch setup chat` button:** `agentapi new-conversation` fails inside stdio MCP server subprocesses because `ANTIGRAVITY_LS_ADDRESS` is unset.
 * **No `mcpServers.<server>.variables` for dual-auth:** Antigravity's plugin UI rejects empty variable fields.
