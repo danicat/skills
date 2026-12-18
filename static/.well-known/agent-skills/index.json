@@ -16,6 +16,13 @@
       "digest": "sha256:9467c25eb62234877663d27c6e5bdb8afd312b16f4a80e156a3431a4809fd523"
     },
     {
+      "name": "agent-comms-guidelines",
+      "type": "skill-md",
+      "description": "Standalone agent-to-human chat communication guidelines for clear, low-scroll replies. Enforces a strict three-part chat payload (visuals, executive summary, and decisions/next steps), bans unrequested Markdown report files, prefers compact visuals over text walls, and bundles core plain-English, verdict-first, decision-metric, and anti-slop rules. Activate for all agent chat replies and status updates.",
+      "url": "https://skills.danicat.dev/workflows/agent-comms-guidelines/SKILL.md",
+      "digest": "sha256:931e6d7d5719da504b2e312ff3c4a668d10c2597ae5aa850ff3dcfa727128377"
+    },
+    {
       "name": "brainstorm",
       "type": "skill-md",
       "description": "Divergent ideation workflow that avoids textbook defaults to generate 3 distinct, testable options per run, or fans out across N parallel subagents and clusters consensus versus outlier ideas. Activate on brainstorm(N) or when exploring non-obvious solutions, architectures, or creative directions.",
