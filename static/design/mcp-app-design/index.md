@@ -12,7 +12,7 @@ metadata:
   category: design
   tags: "ui, architecture, workspaces, security, design-language"
   author: Daniela Petruzalek (daniela@danicat.dev)
-  version: "0.2.1"
+  version: "0.2.2"
   catalog: https://skills.danicat.dev
 ---
 
@@ -98,6 +98,7 @@ Match the user's end-to-end flow to the chosen surface so detached apps never in
    * **Layer 3 (UI ergonomics):** Personal preferences saved in `${PLUGIN_DATA}/preferences.json`.
 4. **Save eagerly and guard co-editing:** Hosts can unload iframes without teardown warnings and abort in-flight calls, so persist edits right away. Guard concurrent human and agent disk edits by skipping unchanged writes, pausing sync polls while typing, or merging with increasing revision numbers.
 5. **Single-file bundle and CLI parity:** Inline all CSS and JS into one HTML file without external Content Delivery Network (CDN) scripts unless allowlisted in `_meta.ui.csp`. Keep initial `CallToolResult` payloads lean (fetch large binaries via app-only calls) and always return useful plain-text `content` for CLI clients.
+6. **Treat `${PLUGIN_ROOT}` as strictly read-only:** Never write downloaded binaries, caches, temp files, logs, or state into `${PLUGIN_ROOT}` (or relative to the executable) from launchers, servers, or hooks. Store all runtime writes in `${PLUGIN_DATA}`, cache compiled binaries in `${PLUGIN_DATA}/bin/` (falling back to an OS user cache directory, never `os.tmpdir()`, when `${PLUGIN_DATA}` is unset), and keep `${PLUGIN_ROOT}/bin/` as a read-only local dev override. Read [references/antigravity-host.md](references/antigravity-host.md) for the full launcher and verification contract.
 
 ---
 
@@ -134,6 +135,7 @@ Apply these baseline guardrails on every MCP App. For full `.env` scaffolding, p
 - [ ] **Visual and Settings hygiene:** Single HTML bundle with no unapproved external CDNs, opaque tooltips and `--ui-surface-highest`, `@container` layout, `24x24` inline SVG icons with unique filter IDs, zero OS emojis, and one `<dialog closedby="any">` Settings modal with clear non-bucketed controls.
 - [ ] **Stateless state and host caps:** Sessionless per request with zero process-global active-workspace state (no `roots/list`, `LastWorkspace`, or `'.'`), unbound `aux_pane` uses the Connect Workspace handshake (no OS folder picker) plus a `rules/AGENTS.md` binding rule, co-editing guarded, host size and lifecycle limits respected, and plain-text `content` returned for CLI clients.
 - [ ] **Security and Layer 1 auth:** Sensitive app-only tools gated on `io.modelcontextprotocol/ui`, zero secrets in model output/chat/iframe, AI plugins wired with `${PLUGIN_DATA}/.env` (`0600`) + `setup-ai` playbook, gesture-only chat bridge, escaped strings, and confined local paths.
+- [ ] **Read-only install boundary:** Zero runtime writes to `${PLUGIN_ROOT}` (launchers, hooks, and servers write only to `${PLUGIN_DATA}`, downloaded binaries cache in `${PLUGIN_DATA}/bin/` with OS user-cache fallback, and a read-only `${PLUGIN_ROOT}` smoke test passes).
 
 ---
 
@@ -143,4 +145,4 @@ Load these guides on demand depending on what you are building or auditing:
 
 * **Surface user journeys (AI vs. non-AI):** [references/user-journeys.md](references/user-journeys.md) covers step-by-step user flows for global, side panel, inline, and file viewer apps across both AI-enabled and non-AI variants.
 * **Authentication and security playbook:** [references/auth-and-security.md](references/auth-and-security.md) covers `${PLUGIN_DATA}/.env` (`0600`), `ReloadDotEnv()`, the cross-platform `<plugin> setup auth` CLI, the 2-tab **Configure AI support** screen, path containment, CSP, and loopback HTTP hardening.
-* **Antigravity host contract:** [references/antigravity-host.md](references/antigravity-host.md) covers Antigravity wire extensions, verified host limits, the `antigravity-file://` `10 MiB` JSON-RPC read/write contract, `v2.41.0+` inline policy, `agy` CLI behaviour, `mcp_config.json` path rules, and compiled-binary distribution via `bin/launch.mjs`.
+* **Antigravity host contract:** [references/antigravity-host.md](references/antigravity-host.md) covers Antigravity wire extensions, verified host limits, the `antigravity-file://` `10 MiB` JSON-RPC read/write contract, `v2.41.0+` inline policy, `agy` CLI behaviour, strict read-only `${PLUGIN_ROOT}` vs. `${PLUGIN_DATA}` rules, and compiled-binary distribution via `bin/launch.mjs`.
