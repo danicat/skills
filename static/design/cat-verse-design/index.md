@@ -12,7 +12,7 @@ metadata:
   category: design
   tags: "design-system, icons, svg, mcp-apps, ui, plugins, cat-verse"
   author: Daniela Petruzalek (daniela@danicat.dev)
-  version: "0.1.0"
+  version: "0.1.1"
   catalog: https://skills.danicat.dev
 ---
 
@@ -115,6 +115,7 @@ Cat-Verse MCP Apps follow the brand-neutral `mcp-app-design` skill for 4-zone la
 
 - **Zone 1 header**: Pair the Cat-Verse sticker logo with a bare active target pill (`index.md`, `hero.psd`; only Game Studio appends its Go package mount path). Keep redundant metrics and dimensions out of the header.
 - **Toolbar icons & tooltips**: Use `24×24` (`1.75px` stroke) monochrome inline SVG icons with zero OS emojis, and show crisp single-layer tooltips with keyboard shortcut `<kbd>` badges and `text-overflow: ellipsis` so labels never clip in narrow panes.
+- **Unified AI onboarding (plugins with separate AI auth)**: When a Cat-Verse plugin uses its own AI credentials (independent of host chat AI), never offer a degraded non-AI mode. Gate first launch behind the centered 2-tab **Configure AI support** screen (Tab 1 Gemini Enterprise / ADC: `Save`, `Test`, `Continue`; Tab 2 API Key: exact `${PLUGIN_DATA}/.env` path, `Copy path`, 2-line snippet, `Refresh`, `Continue`; never auto-closing before `Continue`), and always expose **Settings (`⌘,`) -> AI Authentication -> Configure AI support** so users can replace or fix credentials anytime. Do not ship a separate `skills/setup-ai/SKILL.md` or `suggestedPrompts` setup chip; keep a 1-line rule in `rules/AGENTS.md` (never ask for raw API keys in chat; direct users to **Configure AI support** / **Settings**) and keep `<plugin> setup auth` for terminal workflows.
 
 ---
 
