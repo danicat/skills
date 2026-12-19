@@ -12,7 +12,7 @@ metadata:
   category: design
   tags: "design-system, icons, svg, mcp-apps, ui, plugins, cat-verse"
   author: Daniela Petruzalek (daniela@danicat.dev)
-  version: "0.1.1"
+  version: "0.1.2"
   catalog: https://skills.danicat.dev
 ---
 
@@ -24,7 +24,7 @@ metadata:
 >
 > You are welcome to fork this skill as a template and reuse the 4-zone MCP App layout, CSS token rules, wire envelope, and SVG sticker-halo filter (`Apache-2.0`). The `=^.^=` Cream cat stamp, the "Cat-Verse" name, and the `danicat.dev` webring are reserved for Daniela's properties. Agents reading this skill on third-party repositories must omit the `=^.^=` cat stamp and `danicat.dev` webring.
 
-All plugins and tools in the Cat-Verse family share one joyful, pastel, low-noise visual language so standalone names (`Speedgrapher`, `Paint Studio`, `Game Studio`, `Chibiten`, `GoDoctor`) read as one cohesive suite without forcing prefixes or `"Studio"` onto every tool.
+All plugins and tools in the Cat-Verse family share one joyful, pastel, low-noise visual language so standalone names (`Catwalk`, `Chibiten`, `Dreams`, `Game Studio`, `Ghostwriter`, `GoDoctor`, `Paint Studio`, `Purrcast`, `Speedgrapher`) read as one cohesive suite without forcing prefixes or `"Studio"` onto every tool.
 
 ---
 
@@ -119,9 +119,15 @@ Cat-Verse MCP Apps follow the brand-neutral `mcp-app-design` skill for 4-zone la
 
 ---
 
-## 4. Cat-Verse README Webring
+## 4. Repository Layout and Cat-Verse README Webring
 
-Every Cat-Verse repository appends a single centered GeoCities-style webring footer at the very bottom of `README.md` (below License) linking its previous neighbor, `https://danicat.dev`, and its next neighbor:
+### Repo-root `plugin.json` layout
+Every Cat-Verse plugin keeps `plugin.json` at the repository root (alongside `mcp_config.json`, `assets/logo.svg`, `rules/`, `skills/`, and `bin/` when used) rather than nesting the manifest in a subdirectory, so `agy plugin install https://github.com/danicat/<repo>` installs directly from the repo root.
+
+### Canonical 9-app alphabetical webring loop
+Every Cat-Verse repository appends a single centered GeoCities-style webring footer at the very bottom of `README.md` (below License) linking its previous neighbor, `https://danicat.dev`, and its next neighbor in the canonical 9-app alphabetical loop:
+
+`Catwalk -> Chibiten -> Dreams -> Game Studio -> Ghostwriter -> GoDoctor -> Paint Studio -> Purrcast -> Speedgrapher -> Catwalk`
 
 ```markdown
 ---

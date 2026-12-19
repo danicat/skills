@@ -24,7 +24,7 @@ Global apps run in a full-page workspace detached from any chat session. They se
    * Selecting two or more items reveals a contextual action bar (visually distinct from any chat dock) with optional user guidance and a batch AI action (such as combining items).
    * Keep mutations reversible by archiving originals instead of deleting them, and open the newly generated output right away.
 5. **Detached handoff and export:**
-   * Because no owning chat exists, never rely on `sendMessage()` or `updateModelContext()` to hand off AI outputs (such as a drafted skill or report).
+   * Because no owning chat exists, never rely on `ui/message` or `ui/update-model-context` to hand off AI outputs (such as a drafted skill or report).
    * Provide native detached actions instead: preview in-app, copy to clipboard, save or export to disk, and track export or promotion status locally.
 6. **Model, thinking, and runtime settings:**
    * Place non-secret AI settings inside the single `<dialog closedby="any">` Settings modal: a live-queried model list with a free-text override, thinking level, schedules, and custom prompts.
@@ -99,16 +99,16 @@ Inline widgets live inside a single turn of a scrolling chat feed. They cannot b
 ### Interactive host-turn inline widget
 
 1. **Compact visual or decision card:** The host agent calls a native `ui://` inline tool with turn arguments to render a visual picker, layout comparison, approval card, or quick decision prompt. Keep at most one compact control row with no nested scroll boxes.
-2. **One clear click model:** Gate chat calls on `app.getHostCapabilities()` and fire them strictly inside a direct user click handler. Commit upfront to one click behaviour with clear button labels:
-   * **One-click reply (`app.sendMessage()`):** Sends a concise plain-text decision right back to the host agent (such as approve/reject, multiple choice, or run now vs. snooze). The user acts without typing a follow-up prompt.
-   * **Stage for next prompt (`app.updateModelContext()`):** Attaches the selection as a context chip so the user can add notes before sending.
+2. **One clear click model:** Gate chat calls on advertised host chat capabilities and fire them strictly inside a direct user click handler. Commit upfront to one click behaviour with clear button labels:
+   * **One-click reply (`ui/message`):** Sends a concise plain-text decision right back to the host agent (such as approve/reject, multiple choice, or run now vs. snooze). The user acts without typing a follow-up prompt.
+   * **Stage for next prompt (`ui/update-model-context`):** Attaches the selection as a context chip so the user can add notes before sending.
    * **Visual-only preview:** Highlights or filters items inside the card without touching chat.
 3. **Host agent owns AI reasoning:** Because interactive widgets can pass user decisions straight back to the host agent, inline widgets never carry their own AI credentials or background job runners.
 
 ### Non-AI read-only inline widget
 
 1. **Reliable rendering:** Uses a native `ui://` inline tool (never ad-hoc `generative_ui` embeds, which enterprise hosts can block) to display a diagram, table, chart, or status card.
-2. **Zero side effects:** Makes no `sendMessage()` or `updateModelContext()` calls, holds no unsaved edits, and assumes the card is read once before the feed moves on.
+2. **Zero side effects:** Makes no `ui/message` or `ui/update-model-context` calls, holds no unsaved edits, and assumes the card is read once before the feed moves on.
 
 ---
 
@@ -119,7 +119,7 @@ File viewers replace the built-in viewer for chosen file extensions (such as `.p
 ### AI-enabled file viewer
 
 1. **Opaque file open:** Opening a matching file passes an opaque host-managed URI (such as `antigravity-file://<uuid>/...`) with no disk path. Load file bytes through `resources/read` without applying local directory allowlists to the URI, and report host size-limit errors clearly if a file exceeds the host transfer cap.
-2. **Capability-gated writes and chat:** Enable edit and save controls only when `hostContext` advertises write support (non-local files stay read-only). Show optional `Attach` / `Send` controls only when `app.getHostCapabilities()` confirms an active chat link, hiding them cleanly in standalone windows.
+2. **Capability-gated writes and chat:** Enable edit and save controls only when `hostContext` advertises write support (non-local files stay read-only). Show optional `Attach` / `Send` controls only when advertised host chat capabilities confirm an active chat link, hiding them cleanly in standalone windows.
 3. **Reversible built-in AI and eager save:** Built-in AI helpers use pre-warmed Layer 1 credentials, gating first launch behind the centered 2-tab **Configure AI support** screen when unconfigured (no degraded non-AI mode) with **Settings (`⌘,`) -> AI Authentication -> Configure AI support** always available. Stage reversible previews and write accepted local edits immediately through the host write method. Because the host destroys file viewer iframes when the tab closes, never rely on background frame caching to keep unsaved edits.
 
 ### Non-AI file viewer
