@@ -22,8 +22,7 @@ Independent plugin credentials belong in **Layer 1** (`${PLUGIN_DATA}/.env`). Ne
 
 Every plugin with separate AI auth ships two lightweight pieces alongside the in-app **Configure AI support** UI so macOS, Linux, and Windows users can configure credentials cleanly without shell scripts or secrets in chat:
 
-1. **Native `<plugin> setup auth` CLI subcommand:** Cross-platform terminal interface supporting `--path` (prints the resolved `${PLUGIN_DATA}/.env` path), `--check` (secret-free status check), `--init` (creates `${PLUGIN_DATA}/.env` `0600`), `--enterprise <project> --location <loc>`, and `--set-secret <KEY>`.
-   * **`--set-secret <KEY>` rules:** Fail fast with a non-zero exit code when stdin is not an interactive terminal, read with masked/no-echo input, clear sensitive buffers from memory after trimming, reject blank values, and automatically set `GOOGLE_GENAI_USE_ENTERPRISE=false` whenever storing `GEMINI_API_KEY` or `GOOGLE_API_KEY`.
+1. **Native `<plugin> setup auth` CLI subcommand:** Cross-platform terminal interface supporting `--path` (prints the resolved `${PLUGIN_DATA}/.env` path), `--check` (secret-free status check), `--init` (creates `${PLUGIN_DATA}/.env` `0600`), and `--enterprise <project> --location <loc>`. API key users edit `${PLUGIN_DATA}/.env` directly in their editor using the path and 2-line snippet shown in Tab 2 of **Configure AI support**.
 2. **One-line rule in `rules/AGENTS.md`:** Never ask the user to paste raw API keys into chat; direct AI setup or credential changes to **Configure AI support** (shown on first launch and reachable anytime via **Settings (`⌘,`)**).
 
 Do **not** ship a per-plugin `skills/setup-ai/SKILL.md` or a `suggestedPrompts` setup chip. The centered 2-tab **Configure AI support** UI handles first-launch onboarding directly; shipping a separate setup skill in every plugin wastes `<skills>` context tokens on every turn.
