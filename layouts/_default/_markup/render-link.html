@@ -13,8 +13,6 @@
 
   {{- if or (eq $pathPart "../lyria/SKILL.md") (eq $pathPart "../lyria/") -}}
     {{- $pathPart = ("/media/lyria/" | relLangURL) -}}
-  {{- else if or (eq $pathPart "../nano-banana/SKILL.md") (eq $pathPart "../nano-banana/") -}}
-    {{- $pathPart = ("/media/nano-banana/" | relLangURL) -}}
   {{- else if or (eq $pathPart "../godoctor/SKILL.md") (eq $pathPart "../godoctor/") -}}
     {{- $pathPart = ("/coding/godoctor/" | relLangURL) -}}
   {{- else if or (eq $pathPart "../swarm-coding/SKILL.md") (eq $pathPart "../swarm-coding/") -}}

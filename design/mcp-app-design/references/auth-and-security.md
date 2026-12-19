@@ -34,7 +34,7 @@ Expose these three app-only tools (gated on `io.modelcontextprotocol/ui`) so eve
 
 * **`app_get_settings`:** Returns the resolved `.env` path, whether `.env` exists, and structured auth status (`configured`, `backend` as `"gemini_enterprise" | "gemini_api" | "none"`, `source`, `project`, `location`, and a plain-language `detail` string).
 * **`app_configure_enterprise_auth({ project, location })`:** Validates a non-empty `project` (defaulting `location` to `"global"`), writes `${PLUGIN_DATA}/.env` (`0600`), reloads the isolated credential store, rebuilds the live AI client, and returns the refreshed settings payload. Save only: never runs a live network probe or auto-closes the screen.
-* **`app_refresh_auth({ expected_backend })`:** Fails fast if `.env` is missing; reloads the isolated credential store and rebuilds the live AI client; fails fast with a mismatch error if `expected_backend` is provided and differs from the loaded backend; fails fast if credentials are incomplete; runs a bounded `15 s` live provider verification probe (kept injectable so offline tests stay deterministic); and redacts secrets from any returned error.
+* **`app_refresh_auth({ expected_backend })`:** Fails fast if `.env` is missing; reloads the isolated credential store and rebuilds the live AI client; fails fast with a mismatch error if `expected_backend` is provided and differs from the loaded backend; fails fast if credentials are incomplete; and runs a bounded `15 s` live provider verification probe (kept injectable so offline tests stay deterministic).
 
 ### Settings AI Authentication card and `Configure AI support` screen
 

@@ -40,18 +40,15 @@ Specialized skills for designing and building 2D games in Go with Ebitengine, ch
 ---
 
 ### 🎨 GenAI (`media/`)
-Generate and edit audio, images, and video using Google AI models.
+Generate high-fidelity stereo music and soundtracks using Google AI models.
 
-* **[`gemini-omni`](media/gemini-omni/SKILL.md)**: Conversational video generation, multimodal video editing, frame interpolation, video extension, and video upscaling using Gemini Omni 1.2 Flash.
 * **[`lyria`](media/lyria/SKILL.md)**: High-fidelity 44.1 kHz stereo music and soundtrack generation from text prompts and images using Google's Lyria 3.5 and Lyria 3 models.
-* **[`nano-banana`](media/nano-banana/SKILL.md)**: Conversational image generation and multimodal editing using Google's Nano Banana 2.1 and Pro models with multi-reference character consistency.
 
 ---
 
 ### 💻 Engineering (`coding/`)
-Compiler gates, architectural decision records, and language-specific tools.
+Compiler gates, mutation testing, open-source compliance, and language-specific tools.
 
-* **[`design-docs`](coding/design-docs/SKILL.md)**: Author and manage collaborative Request for Comments (RFC) proposals and immutable Architecture Decision Records (ADRs).
 * **[`godoctor`](coding/godoctor/SKILL.md)**: Go developer tooling and static analysis orchestrator with automatic compiler rollback gates, mutation testing, and test analytics.
 * **[`google-oss`](coding/google-oss/SKILL.md)**: Apply and verify Google open-source compliance, Apache-2.0 license headers, copyright attributions, and repository disclaimers.
 
@@ -68,7 +65,6 @@ Multi-agent swarm orchestration, evidence-first discovery, divergent ideation, p
 * **[`intercom`](workflows/intercom/SKILL.md)**: Discover and message active Antigravity agent sessions across projects.
 * **[`less-is-more`](workflows/less-is-more/SKILL.md)**: Focus on the 1 to 3 essential elements that matter and execute them well across product choices, writing, architecture, and frontend interfaces.
 * **[`parallel`](workflows/parallel/SKILL.md)**: General-purpose task parallelization and agent scaling engine across concurrent subagents.
-* **[`show-me-the-money`](workflows/show-me-the-money/SKILL.md)**: Mine past conversation history and transcripts to recover high-value features lost to drift or abandonment.
 * **[`skill-optimizer`](workflows/skill-optimizer/SKILL.md)**: Meta-skill for authoring, auditing, and optimizing Agent Skills according to the official specification, trigger evaluation, and MCP setup (`https://agentskills.io/mcp`).
 * **[`spike`](workflows/spike/SKILL.md)**: Pragmatic Agile spike workflow for retiring technical, design, or functional risk before committing to implementation or estimates using spec/source audits, blast-radius traces, state-table walk-throughs, and throwaway probes.
 * **[`swarm-coding`](workflows/swarm-coding/SKILL.md)**: Parallelized multi-agent swarm task decomposition and coordination for complex full-stack features and refactorings.
@@ -125,18 +121,22 @@ Retired skills live in the **[Graveyard](https://skills.danicat.dev/graveyard/)*
 | `experiment-analyst` | Mar 15 - Apr 7, 2026 | Niche analysis skill not meant for general use | None | `kungfu forget experiment-analyst` |
 | `catalog` | Feb 14 - Apr 2026 | Unnecessary; replaced by `kungfu list` and `kungfu find` | `kungfu list` / `kungfu find` | `kungfu forget catalog` |
 | `google-blog-style` | Feb 2026 - Nov 2026 | Never used in real life | None | `kungfu forget google-blog-style` |
-| `veo` | Oct 2026 - Nov 2026 | Model deprecated in favor of `gemini-omni` | [`gemini-omni`](media/gemini-omni/SKILL.md) | `kungfu forget veo && kungfu learn gemini-omni` |
+| `veo` | Oct 2026 - Nov 2026 | Model deprecated (successor `gemini-omni` later retired) | None | `kungfu forget veo` |
 | `router` | Nov 2026 | Replaced by built-in Orchestrator | Orchestrator (built-in) | `kungfu forget router` |
 | `latest-version` | Feb 2026 - Nov 2026 | Obsolete | None | `kungfu forget latest-version` |
 | `engineering-flow` | Aug 2026 - Nov 2026 | Superseded by dedicated workflow skills | [`discovery`](workflows/discovery/SKILL.md), [`spike`](workflows/spike/SKILL.md), [`less-is-more`](workflows/less-is-more/SKILL.md) | `kungfu forget engineering-flow` |
-| `adr-template` | Jul 2026 - Nov 2026 | Merged into `design-docs` | [`design-docs`](coding/design-docs/SKILL.md) | `kungfu forget adr-template && kungfu learn design-docs` |
-| `rfc-template` | Jul 2026 - Nov 2026 | Merged into `design-docs` | [`design-docs`](coding/design-docs/SKILL.md) | `kungfu forget rfc-template && kungfu learn design-docs` |
+| `adr-template` | Jul 2026 - Nov 2026 | Merged into `design-docs` (later retired) | None | `kungfu forget adr-template` |
+| `rfc-template` | Jul 2026 - Nov 2026 | Merged into `design-docs` (later retired) | None | `kungfu forget rfc-template` |
 | `pyhd` | Feb 2026 - Nov 2026 | Obsolete | None | `kungfu forget pyhd` |
 | `procedural-art` | Aug 2026 - Nov 2026 | Consolidated into `sprite-design` | [`sprite-design`](game-dev/sprite-design/SKILL.md) | `kungfu forget procedural-art && kungfu learn sprite-design` |
 | `sprite-animation` | Aug 2026 - Nov 2026 | Consolidated into `sprite-design` | [`sprite-design`](game-dev/sprite-design/SKILL.md) | `kungfu forget sprite-animation && kungfu learn sprite-design` |
 | `procedural-composer` | Aug 2026 - Nov 2026 | Split into `procedural-sfx` and `procedural-music` | [`procedural-sfx`](game-dev/procedural-sfx/SKILL.md), [`procedural-music`](game-dev/procedural-music/SKILL.md) | `kungfu forget procedural-composer && kungfu learn procedural-sfx && kungfu learn procedural-music` |
 | `inverted-pyramid` | Aug 2026 - Dec 2026 | Merged into `plain-english` | [`plain-english`](writing/plain-english/SKILL.md) | `kungfu forget inverted-pyramid && kungfu learn plain-english` |
 | `deslopify` | Aug 2026 - Dec 2026 | Merged into `plain-english` | [`plain-english`](writing/plain-english/SKILL.md) | `kungfu forget deslopify && kungfu learn plain-english` |
+| `nano-banana` | Aug 2026 - Dec 2026 | Replaced by Antigravity native image generation | Native image generation | `kungfu forget nano-banana` |
+| `gemini-omni` | Oct 2026 - Dec 2026 | Immature and untested | None | `kungfu forget gemini-omni` |
+| `design-docs` | Nov 2026 - Dec 2026 | Keeping ADRs/RFCs in repos did more harm than good for coding agents | None | `kungfu forget design-docs` |
+| `show-me-the-money` | Oct 2026 - Dec 2026 | Replaced by the Dreams plugin | Dreams plugin | `kungfu forget show-me-the-money` |
 
 ---
 

@@ -120,13 +120,13 @@
       },
       "media": {
         "name": "GenAI",
-        "subtitle": "Video, music, and image generation with Gemini Omni 1.2, Lyria 3.5, and Nano Banana 2.1.",
-        "description": "Generate and edit video with Gemini Omni 1.2 Flash, compose stereo soundtracks with Lyria 3.5, and create consistent visuals with Nano Banana 2.1."
+        "subtitle": "Stereo music and soundtrack generation with Google Lyria 3.5 and Lyria 3.",
+        "description": "Compose high-fidelity 44.1 kHz stereo soundtracks, songs with lyrics, and image-inspired audio using Google Lyria models."
       },
       "coding": {
         "name": "Engineering",
-        "subtitle": "Go compiler and mutation gates, RFCs and ADRs, and open-source compliance.",
-        "description": "Enforce Go quality gates with GoDoctor, Selene mutation testing, and TestQuery analytics alongside RFC/ADR design docs and Google open-source compliance."
+        "subtitle": "Go compiler and mutation gates and Google open-source compliance.",
+        "description": "Enforce Go quality gates with GoDoctor, Selene mutation testing, and TestQuery analytics alongside Google open-source compliance."
       },
       "workflows": {
         "name": "Workflows",
@@ -272,13 +272,13 @@
       },
       "media": {
         "name": "GenAI",
-        "subtitle": "Geração de vídeo, música e imagens com Gemini Omni 1.2, Lyria 3.5 e Nano Banana 2.1.",
-        "description": "Gere e edite vídeos com o Gemini Omni 1.2 Flash, componha trilhas sonoras estéreo com o Lyria 3.5 e crie artes visuais consistentes com o Nano Banana 2.1."
+        "subtitle": "Geração de música e trilhas sonoras estéreo com Google Lyria 3.5 e Lyria 3.",
+        "description": "Componha trilhas sonoras estéreo de 44,1 kHz, músicas com letras e áudio inspirado em imagens com os modelos Google Lyria."
       },
       "coding": {
         "name": "Engenharia",
-        "subtitle": "Portões de qualidade em Go, RFCs, ADRs e conformidade open source.",
-        "description": "Aplique portões de compilação em Go com GoDoctor, testes de mutação Selene e análises TestQuery junto com documentos de design RFC/ADR e conformidade open source."
+        "subtitle": "Portões de qualidade em Go e conformidade open source.",
+        "description": "Aplique portões de compilação em Go com GoDoctor, testes de mutação Selene e análises TestQuery junto com conformidade Google open source."
       },
       "workflows": {
         "name": "Fluxos de Trabalho",
@@ -305,12 +305,9 @@
       "ebitengineer": "Arquitetura de engenharia e boas práticas para construir jogos 2D em Go com Ebitengine (v2). Aborda máquinas de estado de cenas, escala de resolução virtual, física com delta-time, loops de renderização sem alocação, shaders Kage e sincronização de áudio em WebAssembly.",
       "game-design": "Fluxo interativo de game design e guia de criação de Game Design Document (GDD) para jogos 2D. Estrutura a concepção do jogo por meio de entrevistas guiadas (/grill-me), definindo loops principais, condições de vitória/derrota, controles, pipeline visual e estratégia de áudio.",
       "vibe-game-developer": "Orquestrador mestre e roteador de fluxo de trabalho para criar jogos 2D em Go com Ebitengine. Coordena todo o ciclo de desenvolvimento desde o GDD até arquitetura da engine, pipelines de assets (procedurais vs. IA), animações e publicação em WebAssembly.",
-      "gemini-omni": "Geração conversacional e edição multimodal de vídeo com áudio sincronizado usando Gemini Omni 1.2 Flash (gemini-omni-1.2-flash). Suporta interpolação de quadros, extensão de clipes, upscaling até 4K e cutscenes para jogos 2D.",
       "lyria": "Síntese generativa de música e áudio a partir de prompts de texto ou imagens de referência usando modelos Google Lyria. Gera clipes estéreo de 44.1 kHz, músicas completas com letras personalizadas e trilhas instrumentais com exportação em MP3/WAV.",
-      "nano-banana": "Geração conversacional e edição multimodal de imagens com modelos Google Nano Banana. Cria imagens em alta resolução (512px a 4K), aplica transferência de estilo, edições com máscara e mantém consistência de personagens usando múltiplas referências.",
       "godoctor": "Ferramental de desenvolvimento e regras de segurança arquitetural para Go. Orquestra ferramentas da linguagem e análise estática (gofmt, goimports, go vet, modernize, golangci-lint, deadcode), previne regressões com rollbacks de compilador, elimina pontos cegos com testes de mutação Selene e analisa cobertura via SQL no TestQuery.",
       "less-is-more": "Filosofia de vida e ofício para focar no que realmente importa e fazer o essencial com excelência, em vez de tentar fazer tudo de forma medíocre. Inspirada na disciplina de empratamento do MasterChef (valorizar o ingrediente principal e executar de 1 a 3 elementos com perfeição), aplica subtração intencional a escolhas de produto, escrita, arquitetura e interfaces frontend.",
-      "design-docs": "Crie e gerencie propostas de Request for Comments (RFC) e Registros de Decisão Arquitetural (ADRs). Cobre propostas colaborativas, análise de trade-offs, evidências de spikes, estados de ciclo de vida e registros imutáveis em design/rfc/ e design/adr/.",
       "google-oss": "Guia de conformidade e licenciamento para repositórios Google Open Source e projetos pessoais publicados por Googlers. Aplica cabeçalhos de licença Apache-2.0 via addlicense, verifica arquivos LICENSE e insere avisos obrigatórios de pré-lançamento.",
       "abstract": "Fluxo filosófico e indutivo de destilação de conhecimento que extrai princípios universais, leis causais e conceitos portáveis a partir de fatos concretos, evidências e exemplos. Aplica a separação entre essência e acidente de Aristóteles, a ascensão indutiva de Bacon, a nomeação de conceitos de Peirce e o teste de falseabilidade de Popper.",
       "advocu": "Liste, crie rascunhos e atualize atividades do Google Developer Experts (GDE) no Advocu, cobrindo criação de conteúdo, palestras, workshops, mentorias, feedback de produto, interações com Googlers e histórias de impacto.",
@@ -319,7 +316,6 @@
       "double-diamond": "Fluxo universal de orquestração multiagente baseado no framework Double Diamond (Incepção -> Descoberta -> Definição -> Desenvolvimento -> Entrega). Coordena subagentes paralelos com isolamento de contexto para separar a pesquisa do problema da implementação da solução.",
       "intercom": "Colaboração entre projetos e entre sessões de agentes no Antigravity usando a CLI agentapi e conversation_summaries.db. Localiza sessões ativas em outros workspaces, consulta o projectId de destino, roteia mensagens entre projetos com cabeçalho de retorno e inicia novas sessões.",
       "parallel": "Motor de paralelização de tarefas e escalonamento de agentes de propósito geral. Orquestra subagentes concorrentes para qualquer tarefa (pesquisa, análise, escrita, código, avaliação) com desbloqueio imediato da sessão principal e particionamento ortogonal.",
-      "show-me-the-money": "Minera o histórico local de conversas, artefatos e transcrições completas usando subagentes paralelos flash/flash_lite e scripts run_workflow para recuperar funcionalidades de alto valor perdidas por mudança de assunto (drift) ou abandono de sessão sem gastar cota de modelos de fronteira.",
       "skill-optimizer": "Guia completo para desenvolver, auditar e aprimorar a performance de Agent Skills. Reúne boas práticas de formatação (frontmatter e metadados), nomenclatura, gatilhos de ativação, avaliações, prontidão para produção e publicação open source.",
       "spike": "Fluxo pragmático de spike Agile e Extreme Programming para reduzir incertezas técnicas, arquiteturais ou funcionais antes de assumir compromissos ou estimativas. Seleciona o método mais rápido de verificação (auditoria de especificações/código-fonte, rastreamento de impacto, tabela de estados ou protótipo descartável em /tmp) para emitir um veredito Go/No-Go/Pivot baseado em provas.",
       "swarm-coding": "Orquestra enxames hierárquicos multiagentes usando arquitetura dividir-para-conquistar em iniciativas complexas (backend, frontend, banco de dados e QA concorrentes). Gerencia agentes líderes e especialistas com alocação disjunta de arquivos.",
@@ -334,7 +330,7 @@
       "pagespeed-insights": "Execute, extraia e depure relatórios Mobile e Desktop do Google PageSpeed Insights via API v5 (curl + jq) ou Chrome DevTools MCP (window.__LIGHTHOUSE_MOBILE_JSON__ / __LIGHTHOUSE_DESKTOP_JSON__). Combina métricas de laboratório com dados de campo CrUX (28 dias p75) para diagnosticar Core Web Vitals (LCP, INP, CLS).",
       "search-analytics": "Colete e analise dados de busca orgânica do Google Search Console em um banco SQLite local. Armazena cliques, impressões, CTR, posição média e páginas de destino para identificar oportunidades de otimização de SEO com consultas SQL.",
       "skill-analytics": "Extraia e analise o uso de Agent Skills, ROI de tokens ajustado por cache no prompt de sistema, atribuição de gatilhos e telemetria do KungFu em um banco SQLite local. Audita transcrições e camadas instaladas para detectar skills sem uso e refinar descrições de ativação.",
-      "sprite-design": "Guia e motor .sprite para sprites 2D, tilesets e animações quadro a quadro no Ebitengine. Cobre o pipeline em duas etapas com nano-banana, normalização em contêineres .sprite, .aseprite, .png e .json, sprites procedurais com SDF, validação visual e controladores de animação sem alocações.",
+      "sprite-design": "Guia e motor .sprite para sprites 2D, tilesets e animações quadro a quadro no Ebitengine. Cobre o pipeline em duas etapas de folha de personagem para grade chroma-key, normalização em contêineres .sprite, .aseprite, .png e .json, sprites procedurais com SDF, validação visual e controladores de animação sem alocações.",
       "procedural-sfx": "Motor de síntese procedural e DSL .sfx para efeitos sonoros (SFX) em jogos com Ebitengine. Compila áudio PCM estéreo de 44,1 kHz e 16 bits alinhado em 4 bytes com PolyBLEP, ruído LFSR, filtros SVF, modulação FM, 18 predefinições e validação acústica.",
       "procedural-music": "Guia de composição musical original e DSL .music de duplo motor (sintetizador YM2612 FM + SN76489 PSG em Go puro ou instrumentos reais Apple CoreAudio no macOS) gerando trilhas PCM estéreo de 44,1 kHz alinhadas em 4 bytes para Ebitengine.",
       "cat-verse-design": "Linguagem visual das propriedades Cat-Verse de Daniela Petruzalek (publicadas em danicat.dev, github.com/danicat e redes sociais), incluindo plugins do Antigravity e MCP Apps. Cobre o sistema de ícones SVG em estilo adesivo pastel, o layout de 4 zonas em painéis laterais, tokens de tooltip opacos, envelope de texto puro do Agent Dock e regras de Configurações.",
@@ -462,13 +458,13 @@
       },
       "media": {
         "name": "生成AI",
-        "subtitle": "Gemini Omni 1.2 による動画生成、Lyria 3.5 による音楽合成、Nano Banana 2.1 による画像生成。",
-        "description": "Gemini Omni 1.2 Flash による対話型動画生成・編集、Lyria 3.5 によるステレオBGM制作、Nano Banana 2.1 による一貫性のあるビジュアル制作を網羅します。"
+        "subtitle": "Google Lyria 3.5・Lyria 3 によるステレオ音楽・サウンドトラック生成。",
+        "description": "Google Lyria モデルを用いて、44.1 kHz ステレオ BGM、歌詞付き楽曲、画像着想のサウンドトラックを制作します。"
       },
       "coding": {
         "name": "エンジニアリング",
-        "subtitle": "Go のコンパイル・ミューテーション品質ゲート、RFC・ADR 設計書、OSS ライセンス準拠。",
-        "description": "GoDoctor・Selene ミューテーションテスト・TestQuery 解析による Go 品質ゲート、RFC/ADR アーキテクチャ記録、Google オープンソース準拠を自動化します。"
+        "subtitle": "Go のコンパイル・ミューテーション品質ゲートおよび OSS ライセンス準拠。",
+        "description": "GoDoctor・Selene ミューテーションテスト・TestQuery 解析による Go 品質ゲートと、Google オープンソース準拠を自動化します。"
       },
       "workflows": {
         "name": "ワークフロー",
@@ -495,12 +491,9 @@
       "ebitengineer": "Ebitengine (v2) を用いた Go 言語 2D ゲーム開発のアーキテクチャとベストプラクティス。シーン状態機械、仮想解像度スケーリング、デルタタイム物理演算、ゼロアロケーション描画ループ、Kage シェーダー、WebAssembly 音声同期を網羅します。",
       "game-design": "2D ゲーム向けの対話型ゲームデザイン・ワークフローおよび GDD（ゲームデザインドキュメント）作成ガイド。対話的なヒアリング（/grill-me）を通じてコアゲームプレイ、勝敗条件、操作体系、ビジュアル・音響計画を整理し、GDD.md を構築します。",
       "vibe-game-developer": "Ebitengine を用いた Go 言語 2D ゲーム開発のマスターオーケストレーター。GDD 策定からエンジン設計、アセットパイプライン（プロシージャル生成 vs AI 生成メディア）、アニメーション制御、WebAssembly デプロイまで一貫して統括します。",
-      "gemini-omni": "Gemini Omni 1.2 Flash (gemini-omni-1.2-flash) を用いた同期音声付きの対話型動画生成・マルチモーダル動画編集スキル。先頭・末尾フレーム補間、クリップ延長、最大 4K のアップスケーリング、2D ゲームのカットシーン統合に対応します。",
       "lyria": "Google Lyria モデルを用いてテキストや参照画像から音楽・オーディオを生成するスキル。lyria-3.5 等を活用し、44.1 kHz ステレオ音楽クリップ、歌詞付き楽曲、インストゥルメンタル BGM の生成と MP3/WAV 出力を行います。",
-      "nano-banana": "Google Nano Banana モデルによる対話型画像生成およびマルチモーダル画像編集ツール。高解像度画像生成（512px〜4K）、スタイル変換、マスク編集、複数参照画像を用いたキャラクター・スタイルの一貫性維持に対応します。",
       "godoctor": "Go 言語向け開発ツールおよびアーキテクチャ安全規則。Go 標準ツール群と静的解析ツール（gofmt、goimports、go vet、modernize、golangci-lint、deadcode）を統合し、コンパイラロールバックによる回帰防止、Selene ミューテーションテストによるテスト死角の排除、TestQuery SQLite クエリによる高速なカバレッジ分析を実現します。",
       "less-is-more": "本当に重要なことを見極め、あれこれ詰め込んで中途半端にするのではなく、本質的な要素を完璧に仕上げるための人生・クラフト哲学。『MasterChef』の盛り付け哲学（主役の食材を引き立て、1〜3個の核心要素を完璧に仕上げる）に着想を得て、プロダクト判断、執筆、設計、フロントエンドUIの整理に意図的な引き算を適用します。",
-      "design-docs": "Request for Comments（RFC）設計提案とアーキテクチャ決定記録（ADR）を作成・管理するためのスキル。共同提案、トレードオフ分析、検証スパイクの記録、ライフサイクル管理、design/rfc/ と design/adr/ にわたる不変の意思決定ログをカバーします。",
       "google-oss": "Google オープンソースリポジトリおよび Googler の個人 OSS プロジェクト向けライセンス・コンプライアンスガイド。addlicense による Apache-2.0 ヘッダー付与、LICENSE ファイル検証、必須免責事項の挿入と公開前監査を行います。",
       "abstract": "具体的な事実・証拠・事例から普遍的な原則、因果法則、再利用可能な概念を抽出する哲学的・帰納的知識蒸留ワークフロー。アリストテレスの本質と偶有性の分離、ベーコンの帰納的上昇、パースの概念命名、ポパーの反証可能性テストを適用し、空疎な一般論ではない高価値な知見を導き出します。",
       "advocu": "Advocu 上の Google Developer Experts (GDE) 活動の一覧取得・下書き作成・更新を行うスキル。コンテンツ制作、登壇、ワークショップ、メンタリング、製品フィードバック、Googler との連携、インパクトストーリーを網羅します。",
@@ -509,7 +502,6 @@
       "double-diamond": "ダブルダイヤモンド・フレームワーク（発散と収束の4段階）に基づく汎用マルチエージェント協調ワークフロー。コンテキスト分離された並列サブエージェントを活用し、問題空間の調査と解決空間の実装を明確に分離します。",
       "intercom": "agentapi CLI と conversation_summaries.db を用いた Antigravity エージェント間のプロジェクト横断・セッション間連携スキル。別ワークスペースのアクティブセッション検索、対象 projectId の確認、返信先ヘッダー付きのプロジェクト間メッセージ送信、新規セッションの起動を行います。",
       "parallel": "汎用タスク並列化およびエージェント・スケーリングエンジン。調査・分析・執筆・実装・評価などあらゆるタスクを直交分割し、メインセッションをブロックせずに並列サブエージェント群やトーナメント比較を実行します。",
-      "show-me-the-money": "並列の flash / flash_lite サブエージェントと run_workflow スクリプトを用いてローカルの会話履歴・アーティファクト・全文トランスクリプトをマイニングし、話題の逸脱やセッション中断によって未実装のまま埋もれた高価値な機能を、上位モデルのクォータを消費せずに発掘・復元するスキル。",
       "skill-optimizer": "Agent Skills の開発・監査・パフォーマンス改善のための総合ガイド。フロントマターとメタデータの設計、命名規則、発火トリガーの最適化、評価テスト、本番品質チェック、OSS 公開手順を網羅します。",
       "spike": "実装や見積もりの前に技術的・設計的・機能的な不確実性を解消する実践的アジャイル／XP スパイク・ワークフロー。仕様・ソース監査、影響範囲トレース、状態遷移表の検証、/tmp での使い捨てプロトタイプから最小コストの検証手法を選択し、証拠に基づく Go/No-Go/Pivot 判定を迅速に導きます。",
       "swarm-coding": "複雑なマルチシステム開発（バックエンド、フロントエンド、DB、QA の並行開発など）を分割統治で進める階層型マルチエージェント・スウォーム統括スキル。リードエージェントと専門エージェントの役割分担とファイル競合防止を管理します。",
@@ -524,7 +516,7 @@
       "pagespeed-insights": "PageSpeed Insights v5 API (curl + jq) または Chrome DevTools MCP (window.__LIGHTHOUSE_MOBILE_JSON__ / __LIGHTHOUSE_DESKTOP_JSON__) を用いてモバイル・デスクトップの Lighthouse レポートと CrUX 28日間フィールド指標 (LCP、INP、CLS) を抽出・診断するスキル。",
       "search-analytics": "Google Search Console の自然検索データをローカル SQLite データベースに収集・分析するスキル。クリック数、表示回数、CTR、平均掲載順位、ランディングページを SQL で分析し、SEO 改善機会を発見します。",
       "skill-analytics": "ローカル SQLite データベースで Agent Skills の利用状況、キャッシュ考慮済みのプロンプトトークン ROI、発火トリガー属性、および KungFu CLI テレメトリを収集・分析するスキル。会話ログとインストール済み階層を監査し、未使用スキルの検出や説明文の改善に活用します。",
-      "sprite-design": "Ebitengine 向けの 2D スプライト、タイルセット、フレームアニメーション開発ガイドと .sprite エンジン。nano-banana を使った 2 段階生成と正規化（.sprite / .aseprite / .png / .json）、プロシージャル SDF スプライト、品質検証、ゼロアロケーションの AnimationController をカバーします。",
+      "sprite-design": "Ebitengine 向けの 2D スプライト、タイルセット、フレームアニメーション開発ガイドと .sprite エンジン。AI キャラクターシートからの 2 段階生成と正規化（.sprite / .aseprite / .png / .json）、プロシージャル SDF スプライト、品質検証、ゼロアロケーションの AnimationController をカバーします。",
       "procedural-sfx": "Ebitengine 向けの純粋 Go プロシージャル効果音（SFX）合成エンジンおよび .sfx DSL。PolyBLEP、LFSR ノイズ、SVF フィルター、2 オペレーター FM、18 種のプリセット、音響品質検証を用いて 4 バイト境界に揃えた 44.1 kHz ステレオ PCM バッファをメモリ上で生成します。",
       "procedural-music": "純粋 Go の YM2612 FM + SN76489 PSG 音源と macOS Apple CoreAudio（-apple）の 2 エンジンで 4 バイト境界の 44.1 kHz ステレオ PCM を生成する .music DSL 作曲・編曲ガイド。",
       "cat-verse-design": "Daniela Petruzalek の Cat-Verse プロパティ（danicat.dev、github.com/danicat、公式 SNS で公開されるプロジェクトや Antigravity プラグイン・MCP Apps）向けのビジュアルデザイン言語。パステルステッカー風 SVG アイコン体系、4 ゾーンのサイドペイン MCP App UI、不透明ツールチップトークン、Agent Dock のプレーンテキスト送信形式、設定画面のガードレールを定義します。",

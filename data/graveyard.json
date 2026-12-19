@@ -212,10 +212,10 @@
     "tier": "rip",
     "tierLabel": "R.I.P.",
     "tierEmoji": "🪦",
-    "epitaph": "Model deprecated in favour of gemini-omni.",
-    "successorId": "gemini-omni",
-    "successorUrl": "/media/gemini-omni/",
-    "migrationCommand": "kungfu forget veo && kungfu learn gemini-omni",
+    "epitaph": "Model deprecated; its former successor (gemini-omni) was also retired.",
+    "successorId": null,
+    "successorUrl": null,
+    "migrationCommand": "kungfu forget veo",
     "legacyAliases": [
       "/veo/",
       "/media/veo/"
@@ -299,14 +299,14 @@
     "lifespan": "Jul 2026 - Nov 2026",
     "lastCommitSha": "82e81eb",
     "installs": 17,
-    "causeOfDeath": "Merged into design-docs",
+    "causeOfDeath": "Merged into design-docs (later retired)",
     "tier": "rip",
     "tierLabel": "R.I.P.",
     "tierEmoji": "🪦",
-    "epitaph": "Merged with rfc-template into design-docs so collaborative RFC proposals and immutable ADR logs live in a single skill.",
-    "successorId": "design-docs",
-    "successorUrl": "/coding/design-docs/",
-    "migrationCommand": "kungfu forget adr-template && kungfu learn design-docs",
+    "epitaph": "Merged with rfc-template into design-docs, which was later retired as keeping ADRs/RFCs in repos did more harm than good for coding agents.",
+    "successorId": null,
+    "successorUrl": null,
+    "migrationCommand": "kungfu forget adr-template",
     "legacyAliases": [
       "/adr-template/",
       "/coding/adr-template/"
@@ -321,14 +321,14 @@
     "lifespan": "Jul 2026 - Nov 2026",
     "lastCommitSha": "82e81eb",
     "installs": 16,
-    "causeOfDeath": "Merged into design-docs",
+    "causeOfDeath": "Merged into design-docs (later retired)",
     "tier": "rip",
     "tierLabel": "R.I.P.",
     "tierEmoji": "🪦",
-    "epitaph": "Merged with adr-template into design-docs.",
-    "successorId": "design-docs",
-    "successorUrl": "/coding/design-docs/",
-    "migrationCommand": "kungfu forget rfc-template && kungfu learn design-docs",
+    "epitaph": "Merged with adr-template into design-docs, which was later retired.",
+    "successorId": null,
+    "successorUrl": null,
+    "migrationCommand": "kungfu forget rfc-template",
     "legacyAliases": [
       "/rfc-template/",
       "/coding/rfc-template/"
@@ -467,6 +467,94 @@
       "/writing/deslopify/",
       "/de-sloppify/",
       "/writing/de-sloppify/"
+    ]
+  },
+  {
+    "id": "nano-banana",
+    "name": "nano-banana",
+    "formerCategory": "media",
+    "categoryEmoji": "🎨",
+    "retiredAt": "2026-12-19",
+    "lifespan": "Aug 2026 - Dec 2026",
+    "lastCommitSha": "ca5dd62",
+    "installs": 7,
+    "causeOfDeath": "Replaced by Antigravity native image generation",
+    "tier": "rip",
+    "tierLabel": "R.I.P.",
+    "tierEmoji": "🪦",
+    "epitaph": "Obsolete now that Antigravity provides native image generation out of the box.",
+    "successorId": null,
+    "successorUrl": null,
+    "migrationCommand": "kungfu forget nano-banana",
+    "legacyAliases": [
+      "/nano-banana/",
+      "/media/nano-banana/"
+    ]
+  },
+  {
+    "id": "gemini-omni",
+    "name": "gemini-omni",
+    "formerCategory": "media",
+    "categoryEmoji": "🎨",
+    "retiredAt": "2026-12-19",
+    "lifespan": "Oct 2026 - Dec 2026",
+    "lastCommitSha": "ca5dd62",
+    "installs": 0,
+    "causeOfDeath": "Immature and untested",
+    "tier": "rip",
+    "tierLabel": "R.I.P.",
+    "tierEmoji": "🪦",
+    "epitaph": "Retired as immature and untested without replacement.",
+    "successorId": null,
+    "successorUrl": null,
+    "migrationCommand": "kungfu forget gemini-omni",
+    "legacyAliases": [
+      "/gemini-omni/",
+      "/media/gemini-omni/"
+    ]
+  },
+  {
+    "id": "design-docs",
+    "name": "design-docs",
+    "formerCategory": "coding",
+    "categoryEmoji": "💻",
+    "retiredAt": "2026-12-19",
+    "lifespan": "Nov 2026 - Dec 2026",
+    "lastCommitSha": "b3ab11c",
+    "installs": 0,
+    "causeOfDeath": "Did more harm than good for coding agents",
+    "tier": "rip",
+    "tierLabel": "R.I.P.",
+    "tierEmoji": "🪦",
+    "epitaph": "Keeping ADRs and RFCs in repositories for coding agents created stale context and did more harm than good.",
+    "successorId": null,
+    "successorUrl": null,
+    "migrationCommand": "kungfu forget design-docs",
+    "legacyAliases": [
+      "/design-docs/",
+      "/coding/design-docs/"
+    ]
+  },
+  {
+    "id": "show-me-the-money",
+    "name": "show-me-the-money",
+    "formerCategory": "workflows",
+    "categoryEmoji": "🔄",
+    "retiredAt": "2026-12-19",
+    "lifespan": "Oct 2026 - Dec 2026",
+    "lastCommitSha": "ca5dd62",
+    "installs": 0,
+    "causeOfDeath": "Replaced by the Dreams plugin",
+    "tier": "rip",
+    "tierLabel": "R.I.P.",
+    "tierEmoji": "🪦",
+    "epitaph": "Conversation history mining and session recovery are now handled natively by the Dreams plugin.",
+    "successorId": null,
+    "successorUrl": null,
+    "migrationCommand": "kungfu forget show-me-the-money",
+    "legacyAliases": [
+      "/show-me-the-money/",
+      "/workflows/show-me-the-money/"
     ]
   }
 ]

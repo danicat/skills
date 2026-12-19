@@ -3,9 +3,9 @@ name: sprite-design
 description: >
   Guide and .sprite engine for 2D game sprites, tilesets, and frame animations
   in Ebitengine. Covers the two-step AI character sheet to chroma-key grid
-  pipeline with nano-banana, normalization into .sprite, .aseprite, .png, and
-  .json containers, procedural sprites, visual QA checks, and zero-allocation
-  frame animation for Ebitengine.
+  pipeline, normalization into .sprite, .aseprite, .png, and .json containers,
+  procedural sprites, visual QA checks, and zero-allocation frame animation for
+  Ebitengine.
 license: Apache-2.0
 metadata:
   category: game-dev
@@ -31,7 +31,6 @@ metadata:
 | :--- | :--- |
 | **`vibe-game-developer`** | Orchestrates end-to-end game builds and delegates character and tileset production to `sprite-design`. |
 | **`game-design`** | Defines player mechanics, animation tag budgets, hitbox timing, and camera projection before sprite creation. |
-| **`nano-banana`** | Generates the Step 1 character reference sheet and raw Step 2 `4x4` chroma-key grids for `normalize`. |
 | **`ebitengineer`** | Integrates `GridSpriteSheet` and `AnimationController` into the fixed 60 TPS `Update()` loop and camera `GeoM` pipeline. |
 
 ---
@@ -84,14 +83,12 @@ Before creating an asset, confirm any detail missing from the request:
 3. **Target frame resolution**: `256x256` Native 2D HD (default), `128x128` compact HD, or `64x64` / `32x32` pixel art (`-fw 64 -fh 64` or `-fw 32 -fh 32`).
 4. **Production path**: Path A (AI character sheet plus `4x4` grid normalization) for expressive heroes and bosses; Path B (procedural `.sprite` DSL) for slimes, projectiles, pickups, and seamless tilesets.
 
-### Step 1: Generate the character reference sheet (`nano-banana`)
+### Step 1: Generate the character reference sheet
 
-Use `nano-banana` (`banana.py`) to build a character turnaround sheet before generating animation grids:
+Use your host's native image generation tool to build a character turnaround sheet (`character_sheet.png`, `1:1` aspect ratio, `2K` resolution) before generating animation grids:
 
-```bash
-uv run path/to/nano-banana/scripts/banana.py \
-  -p "2D game character reference sheet of a black anime cat hero, 1:2 head-to-body ratio, 2D side-profile gameplay angle, clear limb and tail separation, printed 4-step color swatch bar" \
-  -m "nano-banana-2.1" -r "2K" -a "1:1" -f "character_sheet.png"
+```text
+Prompt: 2D game character reference sheet of a black anime cat hero, 1:2 head-to-body ratio, 2D side-profile gameplay angle, clear limb and tail separation, printed 4-step color swatch bar
 ```
 
 Include four traits in every Step 1 prompt:
@@ -104,12 +101,11 @@ If image generation fails due to missing credentials or auth errors, stop and re
 
 ### Step 2: Generate the `4x4` chroma-key grid and normalize
 
-Pass `character_sheet.png` via `-i` to `nano-banana` to generate uniform `4x4` animation grids (`1024x1024`) on flat `#00FF00` bright green or `#FF00FF` magenta with no grid lines, borders, or text labels. For eight motions (`32` frames), generate two `4x4` grids (`4` motions each) and pass both paths to `normalize`.
+Pass `character_sheet.png` as a reference image to native image generation to produce uniform `4x4` animation grids (`1024x1024`, `1:1`) on flat `#00FF00` bright green or `#FF00FF` magenta with no grid lines, borders, or text labels. For eight motions (`32` frames), generate two `4x4` grids (`4` motions each: `raw_grid_part1.png`, `raw_grid_part2.png`) and pass both paths to `normalize`.
 
-```bash
-uv run path/to/nano-banana/scripts/banana.py \
-  -p "Uniform 4x4 2D sprite sheet grid on a flat #00FF00 chroma-key background, no grid lines or labels, at least 15% empty #00FF00 margin inside every cell. Row 1: 4-frame idle breathing. Row 2: 4-frame walk cycle. Row 3: 4-frame run cycle. Row 4: 4-frame jump arc (crouch anticipation, upward launch, rising ascent, horizontal mid-air apex suspension)." \
-  -i "character_sheet.png" -m "nano-banana-2.1" -r "1K" -a "1:1" -f "raw_grid_part1.png"
+```text
+Reference: character_sheet.png
+Prompt: Uniform 4x4 2D sprite sheet grid on a flat #00FF00 chroma-key background, no grid lines or labels, at least 15% empty #00FF00 margin inside every cell. Row 1: 4-frame idle breathing. Row 2: 4-frame walk cycle. Row 3: 4-frame run cycle. Row 4: 4-frame jump arc (crouch anticipation, upward launch, rising ascent, horizontal mid-air apex suspension).
 ```
 
 Enforce two rules in every Step 2 prompt:
