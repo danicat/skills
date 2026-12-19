@@ -72,13 +72,6 @@
       "digest": "sha256:93f38d150a61714b4c976703f95390d0e24431e997fab14bc0b282e60879d3f6"
     },
     {
-      "name": "show-me-the-money",
-      "type": "skill-md",
-      "description": "Mine past project sessions and git history to recover discussed features that never shipped, deduplicated into a prioritized backlog. Activate when looking for forgotten features, mining past sessions for unfinished work, or asking \"what did I forget to build?\".",
-      "url": "https://skills.danicat.dev/workflows/show-me-the-money/SKILL.md",
-      "digest": "sha256:cc35fd6a72d8ec8131d571def9754de6819acc76b7e505d17e845fdf06375396"
-    },
-    {
       "name": "skill-optimizer",
       "type": "archive",
       "description": "Comprehensive guide to develop and improve Agent Skill performance. Contains best practices for skill formatting (frontmatter and metadata), naming, descriptions, fine-tuning activation triggers, evaluations, production-readiness and open sourcing. Activate when developing new skills or refining existing ones.",
@@ -151,9 +144,9 @@
     {
       "name": "game-design",
       "type": "archive",
-      "description": "Interactive 2D game design workflow and Game Design Document (GDD) authoring guide. Structures co-creation through one-decision-at-a-time interviews covering genre, camera projection, core loops, win/loss rules, controls, 2D HD or pixel-art sprite pipelines, and procedural or AI audio and cutscenes into GDD.md. Activate when conceptualizing a 2D game, defining mechanics, or authoring a Game Design Document.",
+      "description": "Interactive 2D game design workflow and Game Design Document (GDD) authoring guide. Structures co-creation through one-decision-at-a-time interviews covering genre, camera projection, core loops, win/loss rules, controls, 2D HD or pixel-art sprite pipelines, and procedural or AI audio into GDD.md. Activate when conceptualizing a 2D game, defining mechanics, or authoring a Game Design Document.",
       "url": "https://skills.danicat.dev/.well-known/agent-skills/game-design.tar.gz",
-      "digest": "sha256:869edd9857ebb860c25aff572b7805a79589cec6908949213a1160ee19f5216e"
+      "digest": "sha256:6499418977b9dbbf5f0c88582936fe50e547645007d48be88b99875deedfcc11"
     },
     {
       "name": "mega-drive-dev",
@@ -179,23 +172,16 @@
     {
       "name": "sprite-design",
       "type": "archive",
-      "description": "Guide and .sprite engine for 2D game sprites, tilesets, and frame animations in Ebitengine. Covers the two-step AI character sheet to chroma-key grid pipeline with nano-banana, normalization into .sprite, .aseprite, .png, and .json containers, procedural sprites, visual QA checks, and zero-allocation frame animation for Ebitengine.",
+      "description": "Guide and .sprite engine for 2D game sprites, tilesets, and frame animations in Ebitengine. Covers the two-step AI character sheet to chroma-key grid pipeline, normalization into .sprite, .aseprite, .png, and .json containers, procedural sprites, visual QA checks, and zero-allocation frame animation for Ebitengine.",
       "url": "https://skills.danicat.dev/.well-known/agent-skills/sprite-design.tar.gz",
-      "digest": "sha256:c19a4acd2cdbb065774d8ecd7346e55513ec3b2f798de385d27e675161bd053b"
+      "digest": "sha256:73c4870545662d2e7dbad2ea93fbf4bfd9e13a1f753058dbbcabb19f5a321c4c"
     },
     {
       "name": "vibe-game-developer",
       "type": "skill-md",
-      "description": "Workflow router and orchestrator for building 2D games in Go with Ebitengine. Coordinates game design and GDD creation (game-design), engine architecture and WebAssembly builds (ebitengineer), 2D HD and pixel-art sprites (sprite-design and nano-banana), procedural and AI audio and video cutscenes (procedural-sfx, procedural-music, lyria, and gemini-omni), Go verification (godoctor), and multi-agent scaling (swarm-coding, parallel).",
+      "description": "Workflow router and orchestrator for building 2D games in Go with Ebitengine. Coordinates game design and GDD creation (game-design), engine architecture and WebAssembly builds (ebitengineer), 2D HD and pixel-art sprites (sprite-design), procedural and AI audio (procedural-sfx, procedural-music, and lyria), Go verification (godoctor), and multi-agent scaling (swarm-coding, parallel).",
       "url": "https://skills.danicat.dev/game-dev/vibe-game-developer/SKILL.md",
-      "digest": "sha256:5024a0f944f8b0689ce10d224e4a418e0d54b61eb611b62e9118f7112835493b"
-    },
-    {
-      "name": "gemini-omni",
-      "type": "archive",
-      "description": "Generate, animate, edit, extend, and upscale short videos (3s to 15s, up to 4K) with synchronized audio from text, images, or video clips using Gemini Omni. Activate when creating videos from text or images, editing or extending clips, or upscaling video.",
-      "url": "https://skills.danicat.dev/.well-known/agent-skills/gemini-omni.tar.gz",
-      "digest": "sha256:f8202071d08b5faa482f686d1cc7f721f2aa99262865b08206c675598e531eb9"
+      "digest": "sha256:ce45e7315ec4f470e5f405136baf7af588d7a164cc481029f335e9e9329e5248"
     },
     {
       "name": "lyria",
@@ -203,20 +189,6 @@
       "description": "Generate songs with lyrics, instrumental tracks, and image-inspired soundtracks using Google Lyria. Activate when composing music or audio tracks from text or images.",
       "url": "https://skills.danicat.dev/.well-known/agent-skills/lyria.tar.gz",
       "digest": "sha256:fd013f8e473d65198215c9883e2d4a3db4821f0cd599e4526829d94fb027a22f"
-    },
-    {
-      "name": "nano-banana",
-      "type": "archive",
-      "description": "Generate and edit images up to 4K, including panoramas, character sheets, and sprite grids with multi-image reference consistency and Search grounding. Activate when generating or editing images, sprites, or art, or when asked to \"banana\" an image.",
-      "url": "https://skills.danicat.dev/.well-known/agent-skills/nano-banana.tar.gz",
-      "digest": "sha256:c3d0667c419255838bb07bc32b3a0c9c9345d088e88808e81fd598402f064aa4"
-    },
-    {
-      "name": "design-docs",
-      "type": "skill-md",
-      "description": "Author and manage Request for Comments (RFC) proposals and Architecture Decision Records (ADRs). Covers collaborative design proposals, trade-off analysis, spike evidence, proposal lifecycle states, and immutable decision logs across design/rfc/ and design/adr/. Activate when proposing features, evaluating architectural options, or recording engineering decisions.",
-      "url": "https://skills.danicat.dev/coding/design-docs/SKILL.md",
-      "digest": "sha256:732b90421a8a9869f81eb1c7f141f74ace66c9e0f7342a3b048570205635a51c"
     },
     {
       "name": "godoctor",
@@ -279,7 +251,7 @@
       "type": "archive",
       "description": "Design, user-journey, workspace-isolation, and security rules for building Model Context Protocol (MCP) Apps served as interactive ui:// HTML documents. Covers surface selection and AI vs. non-AI user journeys (global, side panel, inline, file viewer), side-panel interaction forms, four-zone layout, opaque theming, stateless worktree handling, and auth boundaries. Activate when designing, scaffolding, implementing, or reviewing an MCP App or its server.",
       "url": "https://skills.danicat.dev/.well-known/agent-skills/mcp-app-design.tar.gz",
-      "digest": "sha256:5f094172274640123c9f8e1a1b0591d2733eebfd13364889529f3b923e85d326"
+      "digest": "sha256:5c74aa4303a4cb1e3c24467571980df08f55bb0dcb1675ab9bd632a294a77020"
     }
   ]
 }

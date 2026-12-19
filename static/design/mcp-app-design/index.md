@@ -12,7 +12,7 @@ metadata:
   category: design
   tags: "ui, architecture, workspaces, security, design-language"
   author: Daniela Petruzalek (daniela@danicat.dev)
-  version: "0.2.4"
+  version: "0.2.5"
   catalog: https://skills.danicat.dev
 ---
 
