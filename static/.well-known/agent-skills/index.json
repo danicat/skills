@@ -65,6 +65,13 @@
       "digest": "sha256:692700032177d6dbfc49e0f90c43233e012795da0fa243cf306f467511623358"
     },
     {
+      "name": "qa-session",
+      "type": "archive",
+      "description": "End-to-end workflow for running live human-driven QA sessions and automated Playwright regression suites with video recording across unbounded and workspace-bounded sandboxes. Refreshes uncommitted builds, launches standby QA sessions, records Light/Dark user journeys, and emits verifiable three-part bug reports. Activate when running interactive QA, verifying plugin or app builds, or building automated UI regression suites.",
+      "url": "https://skills.danicat.dev/.well-known/agent-skills/qa-session.tar.gz",
+      "digest": "sha256:24b229816736a3b31001d054d28addfe0cc747212670153ce6c908290dfb8ab3"
+    },
+    {
       "name": "retrospective",
       "type": "skill-md",
       "description": "Facilitate a structured 4-phase multi-agent retrospective (\"What went well\", \"What could have been better\", shared board + proposed Actions, and final consolidation) across same-workspace subagents or cross-workspace agent sessions (using the intercom skill). Enforces strict phase isolation, reactive waiting, silent scratch tracking, and read-only execution. Activate when running a fleet, team, or multi-agent retrospective.",
@@ -249,9 +256,9 @@
     {
       "name": "mcp-app-design",
       "type": "archive",
-      "description": "Design, user-journey, workspace-isolation, and security rules for building Model Context Protocol (MCP) Apps served as interactive ui:// HTML documents. Covers surface selection and AI vs. non-AI user journeys (global, side panel, inline, file viewer), side-panel interaction forms, four-zone layout, opaque theming, stateless worktree handling, and auth boundaries. Activate when designing, scaffolding, implementing, or reviewing an MCP App or its server.",
+      "description": "Language-agnostic design language, decision trees, user-journey contracts, workspace-isolation, accessible dark mode, and security rules for building Model Context Protocol (MCP) Apps served as interactive ui:// HTML documents. Covers desktop-first zero-wall launches, surface selection, bound vs. unbound $HOME file flows, App AI vs. Host AI routing, two-tier settings, draft recovery, and fail-closed QA. Activate when designing, scaffolding, implementing, or reviewing an MCP App or its server.",
       "url": "https://skills.danicat.dev/.well-known/agent-skills/mcp-app-design.tar.gz",
-      "digest": "sha256:691a244b6384e358cb5310b512823ee09fac3f8061a746758baec4c73908b1c5"
+      "digest": "sha256:efb69d90b6cfc9751d6c97f62fc9d7a25761b184606cdd5f6c6cd92b0f6070cf"
     }
   ]
 }
