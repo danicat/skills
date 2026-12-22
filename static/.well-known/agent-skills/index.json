@@ -23,6 +23,13 @@
       "digest": "sha256:931e6d7d5719da504b2e312ff3c4a668d10c2597ae5aa850ff3dcfa727128377"
     },
     {
+      "name": "app-showcase",
+      "type": "archive",
+      "description": "Standalone 5-stage workflow for recording human-watchable, annotated product demo videos of any interactive web or browser-rendered app with 4-layer production-endpoint sandboxing. Covers storyboarding, human-paced Chromium capture (>= 3.0s beats, SVG cursor glide, click ripples, target spotlight), optional provider-agnostic TTS narration and rich callout cards, visual verification, and live 206-Range loopback gallery playback. Activate when creating product demos, feature walkthrough videos, or visual release showcases.",
+      "url": "https://skills.danicat.dev/.well-known/agent-skills/app-showcase.tar.gz",
+      "digest": "sha256:5e2e5267b21780c672331f02fb1687ed5a35ede2a5d3234a4206703375dd10be"
+    },
+    {
       "name": "brainstorm",
       "type": "skill-md",
       "description": "Divergent ideation workflow that avoids textbook defaults to generate 3 distinct, testable options per run, or fans out across N parallel subagents and clusters consensus versus outlier ideas. Activate on brainstorm(N) or when exploring non-obvious solutions, architectures, or creative directions.",
@@ -67,9 +74,9 @@
     {
       "name": "qa-session",
       "type": "archive",
-      "description": "End-to-end workflow for running live human-driven QA sessions and automated Playwright regression suites with video recording across unbounded and workspace-bounded sandboxes. Refreshes uncommitted builds, launches standby QA sessions, records Light/Dark user journeys, and emits verifiable three-part bug reports. Activate when running interactive QA, verifying plugin or app builds, or building automated UI regression suites.",
+      "description": "End-to-end workflow for running live human-driven QA sessions (in isolated workspace-bounded or unbounded Antigravity sessions) and automated regression suites with video recording and 4-layer production-endpoint sandboxing. Works for web apps, CLIs, desktop apps, APIs, and plugins; dispatches verifiable three-part bug reports via intercom. Activate when running interactive QA, verifying uncommitted builds, or building fail-closed regression suites.",
       "url": "https://skills.danicat.dev/.well-known/agent-skills/qa-session.tar.gz",
-      "digest": "sha256:24b229816736a3b31001d054d28addfe0cc747212670153ce6c908290dfb8ab3"
+      "digest": "sha256:bb52c8d332f774bc04abe41fa3cb6dcb17c21a6e35241b8b093694125681a9e6"
     },
     {
       "name": "retrospective",
@@ -258,7 +265,7 @@
       "type": "archive",
       "description": "Language-agnostic design language, decision trees, user-journey contracts, workspace-isolation, accessible dark mode, and security rules for building Model Context Protocol (MCP) Apps served as interactive ui:// HTML documents. Covers desktop-first zero-wall launches, surface selection, bound vs. unbound $HOME file flows, App AI vs. Host AI routing, two-tier settings, draft recovery, and fail-closed QA. Activate when designing, scaffolding, implementing, or reviewing an MCP App or its server.",
       "url": "https://skills.danicat.dev/.well-known/agent-skills/mcp-app-design.tar.gz",
-      "digest": "sha256:efb69d90b6cfc9751d6c97f62fc9d7a25761b184606cdd5f6c6cd92b0f6070cf"
+      "digest": "sha256:f98e9593286dd35829e0b4225cd6c1794e363857faf4b2d384fbaa541b0796f6"
     }
   ]
 }
