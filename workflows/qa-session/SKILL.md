@@ -12,7 +12,7 @@ metadata:
   category: workflows
   tags: "qa, testing, playwright, regression, verification, bug-reports"
   author: Daniela Petruzalek (daniela@danicat.dev)
-  version: "0.2.0"
+  version: "0.2.1"
   catalog: https://skills.danicat.dev
 ---
 
@@ -58,6 +58,17 @@ Before testing, write down the **2 to 4 state dimensions** that actually govern 
   * **Unbounded session (no workspace attached):** Verifies standalone first-run defaults, unscoped file/config behaviour, and clean handling when no project context is present.
   * **Workspace-bounded session (disposable sandbox directory):** Verifies project-scoped reads, writes, settings overrides, builds, and Git/file operations safely without touching production repositories.
 
+### Model selection for spawned QA sessions (mandatory)
+
+**Never pass generic model tier tags (`pro`, `flash`, `flash_lite`)** to `agentapi new-conversation --model=...`. Antigravity tier tags lag behind current releases and resolve to outdated models. Always pass an explicit concrete `modelId`:
+
+| QA Track | Default Model | Exact `agentapi new-conversation` Flag |
+| :--- | :--- | :--- |
+| **Track A: Human-Guided Live QA** (fast iteration with humans) | Gemini Helium (Medium) | `--model=gemini-helium-medium` |
+| **Track B: Fully Automated QA** (unattended verification sessions) | Gemini Neon (High) | `--model=gemini-4-neon-high` |
+
+If models change in the future, verify the current concrete `modelId` slugs (for example via `agy models` or Antigravity's active model catalog) rather than falling back to tier tags.
+
 ---
 
 ## 3. Track A: Human-Guided Live QA (Antigravity + `intercom`)
@@ -65,7 +76,7 @@ Before testing, write down the **2 to 4 state dimensions** that actually govern 
 Follow this four-step checklist whenever facilitating an interactive QA pass with a human tester:
 
 - [ ] **Step 1: Verify sandboxing and build/install from the uncommitted tree first.** Confirm zero live publish remotes or prod credentials, then rebuild and refresh the local install from the active working tree so you never waste a human's time testing stale code. Fail fast if the build or smoke check fails.
-- [ ] **Step 2: Launch a dedicated standby Antigravity QA session.** Start a fresh session with `agentapi new-conversation` (unscoped for unbounded tests, or pointed at the disposable sandbox directory for workspace-bounded tests) and brief the QA agent on the build under test and the target state matrix.
+- [ ] **Step 2: Launch a dedicated standby Antigravity QA session.** Start a fresh session with `agentapi new-conversation --model=gemini-helium-medium` (Track A default; never pass generic tier tags like `pro`, `flash`, or `flash_lite`), unscoped for unbounded tests or pointed at the disposable sandbox directory for workspace-bounded tests, and brief the QA agent on the build under test and the target state matrix.
 - [ ] **Step 3: Inspect live outputs and visuals during the session.** As the human exercises journeys, the QA agent inspects live UI state, API payloads, CLI transcripts, saved files, and screenshots immediately, keeping silent scratch notes so nothing is lost across compaction.
 - [ ] **Step 4: Dispatch the consolidated verifiable report via `intercom`.** Package all findings into the verifiable report contract below and send it back to the owning engineering session using `intercom` with a **single-quoted heredoc (`<<'EOF'`)** so `$HOME`, `$PATH`, and other variables never expand in transit (or built-in `send_message` when inside the same workspace). Wait reactively after sending; never poll or sleep in loops.
 
@@ -95,6 +106,7 @@ Read [references/bug-report-template.md](references/bug-report-template.md) for 
 
 Pair live sessions with automated verification running under the same 4-layer production sandbox:
 
+* **Spawned automated QA session model:** When launching a dedicated automated QA Antigravity session via `agentapi new-conversation`, default to **Gemini Neon (High)** (`--model=gemini-4-neon-high`). Never use generic tier tags (`pro`, `flash`, `flash_lite`); verify current concrete `modelId` slugs if models change.
 * **Drivability prerequisite:** Automated QA requires the target app to expose **deterministic programmatic controls** for the flows under test (semantic DOM/UI selectors, CLI commands and exit codes, or programmatic tool/API actions mirroring user gestures). Route any flow lacking a deterministic programmatic surface to **Track A (Human-Guided Live QA)** instead of building brittle coordinate or timing hacks.
 * **Browser and webview UIs (Playwright + real Chromium):** Replay core user journeys across your state matrix, Light and Dark themes, and target viewports (Desktop, Compact, Mobile). Record native journey videos (`recordVideo` -> `.webm`, optional `.mp4` transcode) plus keyframe screenshots, assert WCAG 2.2 AA contrast (`>= 4.5:1` text, `>= 3:1` non-text), and fail on any uncaught console/page error or blocked outbound network request.
 * **CLIs, APIs, and headless services:** Run deterministic sandboxed integration suites capturing exit codes, structured responses, and stdout/stderr transcripts across your state matrix.
@@ -110,3 +122,4 @@ Read [references/automated-qa-guide.md](references/automated-qa-guide.md) for sa
 2. **Never poll in loops:** Dispatch standby sessions or `intercom` reports and end your turn to wait reactively.
 3. **Separate QA from implementation:** Do not patch source code inside a live QA session unless explicitly asked; return the verifiable report to engineering first.
 4. **Keep scratch notes private:** Use internal scratch notes during long sessions without handing the human unrequested prose files; deliver a concise verdict, visual evidence links, and decisions needed in chat.
+5. **Always pin concrete model IDs:** Never pass `pro`, `flash`, or `flash_lite` to `agentapi new-conversation --model=...`; use `--model=gemini-helium-medium` for Track A, `--model=gemini-4-neon-high` for Track B, and check current concrete `modelId` slugs as models evolve.
