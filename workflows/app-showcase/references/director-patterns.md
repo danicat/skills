@@ -31,14 +31,41 @@ Adapt this 6-beat arc to any interactive web or browser-rendered app (example: a
 * **Click ripples:** Render an expanding `450 ms` ring centered on the click coordinates so every click reads clearly at video playback speed.
 * **Target spotlight:** Highlight the active control, card, or banner with a subtle luminous bounding outline (`2px` accent border + soft glow) for the full beat dwell.
 
-### Commentary option A: Rich bottom-center visual callout cards
+### Commentary layer A: Rich bottom-center visual callout cards
 * Pin an opaque, high-contrast card at bottom-center (`bottom: 14px`, `pointer-events: none`, high `z-index`) legible over both Light and Dark themes.
 * State **what** is happening and **why** it matters in one plain sentence (never terse 3-word titles like `"Dark mode"` or `"Open settings"`).
 
-### Commentary option B: Provider-agnostic TTS narration (combinable)
-1. Generate one crisp voiceover clip per chapter using any TTS provider (for example Gemini TTS, ElevenLabs, or a local TTS model) **outside** the sandboxed app-under-test process so the app never sees API credentials.
-2. Measure each clip's duration with `ffprobe`, and lock that beat's Playwright dwell hold to `max(3.0 s, audio_duration + 0.6 s)` so visuals never outrun the narrator.
-3. Align chapter audio clips to recorded beat timestamps and mux into the final video with `ffmpeg` (or play synced audio inside the gallery).
+### Commentary layer B: Default TTS voiceover narration (required unless user explicitly opts out)
+Never silently drop voiceover or ship a mute demo. If TTS tooling or auth is unavailable, fail fast and tell the user what failed instead of recording a silent fallback.
+
+1. **Generate per-chapter WAV clips outside the app sandbox:**
+   Run TTS generation in a separate host step before launching the sandboxed app so API keys never enter the app-under-test environment. Example with Gemini TTS (default model `gemini-3.8-flash-tts`, 24 kHz mono WAV; swap in ElevenLabs, local TTS, or any provider that writes per-beat `.wav` files):
+   ```bash
+   mkdir -p "<scratch>/audio"
+   gemini-api tts "Opens directly into an interactive workspace with sample tasks so new users see value immediately." \
+     -v Kore --out "<scratch>/audio/beat-01.wav"
+   gemini-api tts "Creating and tagging a task updates the board instantly with keyboard-friendly inline editing." \
+     -v Kore --out "<scratch>/audio/beat-02.wav"
+   ```
+2. **Measure clip durations and lock Playwright beat holds + timestamps:**
+   Measure each WAV's duration (via `ffprobe` or the WAV header) before recording, hold each beat for `>= max(3.0 s, audio_duration + 0.6 s)` so visuals never outrun the narrator, and record each beat's exact start timestamp in milliseconds relative to recording start (`beatStartMs`):
+   ```bash
+   ffprobe -v error -show_entries format=duration \
+     -of default=noprint_wrappers=1:nokey=1 "<scratch>/audio/beat-01.wav"
+   ```
+   ```js
+   // Inside your scratch Playwright director script
+   const recordingStartMs = Date.now();
+   const beatTimestampsMs = [];
+   for (const beat of beats) {
+     beatTimestampsMs.push(Math.max(0, Date.now() - recordingStartMs));
+     await runBeatActions(page, beat);
+     const holdMs = Math.max(3000, Math.ceil((beat.audioDurationSec + 0.6) * 1000));
+     await page.waitForTimeout(holdMs);
+   }
+   ```
+3. **Align and mux chapter WAV clips onto the recorded video with `ffmpeg`:**
+   Use `adelay` per beat start timestamp (ms) plus `amix` (`normalize=0` preserves full voice loudness), encoding audio as `libopus` for `.webm` or `aac` for `.mp4` (see Section 4).
 
 ---
 
@@ -65,25 +92,45 @@ Enforce all four isolation barriers before launching any app or browser context 
 
 ---
 
-## 4. Encoding, visual verification, and `127.0.0.1` `206` Range gallery
+## 4. Audio muxing, fail-closed verification gate, and `127.0.0.1` `206` Range gallery
 
-1. **Duration check, optional `.mp4` transcode, and TTS audio mux:**
+1. **Align and mux per-chapter WAV clips onto the recorded video (`adelay` + `amix`):**
+   Pass the captured beat start timestamps (in milliseconds, e.g. `0`, `4200`, `8900`) to `adelay`, mix all beats with `amix=inputs=<N>:duration=longest:normalize=0`, and encode audio as `libopus` (for `.webm`) or `aac` (for `.mp4`):
    ```bash
-   # Verify non-empty duration
-   ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "<scratch>/videos/app.webm"
+   # Option A: Narrated .webm (copy video, encode audio with libopus)
+   ffmpeg -y \
+     -i "<scratch>/videos/raw.webm" \
+     -i "<scratch>/audio/beat-01.wav" \
+     -i "<scratch>/audio/beat-02.wav" \
+     -filter_complex "[1:a]adelay=0|0[a1];[2:a]adelay=4200|4200[a2];[a1][a2]amix=inputs=2:duration=longest:normalize=0[aout]" \
+     -map 0:v:0 -map "[aout]" \
+     -c:v copy -c:a libopus -b:a 96k -shortest \
+     "<scratch>/videos/app-narrated.webm"
 
-   # Optional H.264 .mp4 transcode (faststart for instant scrubbing)
-   ffmpeg -y -i "<scratch>/videos/app.webm" \
-     -c:v libx264 -pix_fmt yuv420p -movflags +faststart \
-     "<scratch>/videos/app.mp4"
-
-   # Optional mux with aligned TTS narration track
-   ffmpeg -y -i "<scratch>/videos/app.mp4" -i "<scratch>/audio/narration.m4a" \
-     -c:v copy -c:a aac -shortest -movflags +faststart \
+   # Option B: Narrated H.264 .mp4 (faststart for instant scrubbing, encode audio with aac)
+   ffmpeg -y \
+     -i "<scratch>/videos/raw.webm" \
+     -i "<scratch>/audio/beat-01.wav" \
+     -i "<scratch>/audio/beat-02.wav" \
+     -filter_complex "[1:a]adelay=0|0[a1];[2:a]adelay=4200|4200[a2];[a1][a2]amix=inputs=2:duration=longest:normalize=0[aout]" \
+     -map 0:v:0 -map "[aout]" \
+     -c:v libx264 -pix_fmt yuv420p -c:a aac -b:a 128k -shortest -movflags +faststart \
      "<scratch>/videos/app-narrated.mp4"
    ```
-2. **Visual poster inspection:** Save chapter poster PNGs (`page.screenshot(...)`) and visually inspect them to confirm crisp contrast, legible callouts, zero clipped chrome, and zero blank frames.
-3. **Live `127.0.0.1` HTTP gallery with `Accept-Ranges: bytes` (`206 Partial Content`):**
+2. **Fail-closed audio and duration gate (mandatory unless the user explicitly opted out of voiceover):**
+   Run both checks on the final narrated file and fail immediately if either check fails:
+   ```bash
+   # 1) Verify non-empty duration and that BOTH video and audio streams exist
+   ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "<scratch>/videos/app-narrated.mp4"
+   ffprobe -v error -show_entries stream=codec_type -of csv=p=0 "<scratch>/videos/app-narrated.mp4"
+   # Expected output contains both "video" and "audio"
+
+   # 2) Verify audio is non-silent (reject -inf dB or near-silent max_volume)
+   ffmpeg -v info -i "<scratch>/videos/app-narrated.mp4" -af volumedetect -f null - 2>&1 \
+     | grep -E "mean_volume|max_volume"
+   ```
+3. **Visual poster inspection:** Save chapter poster PNGs (`page.screenshot(...)`) and visually inspect them to confirm crisp contrast, legible callouts, zero clipped chrome, and zero blank frames.
+4. **Live `127.0.0.1` HTTP gallery with `Accept-Ranges: bytes` (`206 Partial Content`):**
    * Bare `file://...webm` links cannot play inline in chat, and sandboxed `srcdoc` HTML breaks relative `<video src>` paths.
    * Serve `<scratch>/showcase/` from `127.0.0.1` on an ephemeral port with full HTTP Byte-Range support (`Accept-Ranges: bytes`, `206 Partial Content`, `Content-Range`, `Content-Length`) so `<video controls>` scrubbing and chapter jump buttons (`video.currentTime = seconds`) work cleanly without restarting playback.
    * Open `http://127.0.0.1:<port>/` directly in the user's browser (or the Antigravity browser pane when available) so the human can watch, scrub, and switch across all showcased clips immediately.
