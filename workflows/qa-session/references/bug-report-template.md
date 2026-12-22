@@ -1,24 +1,26 @@
 # Verifiable QA Bug Report Template
 
-Copy and fill this exact structure when consolidating findings from a live QA session or automated Playwright regression run. Keep **Phase 1 (Bugs)** strictly separated from **Phase 2 (Feature Requests)** and **Cross-App Standards**.
+Copy and fill this structure when consolidating findings from a live QA session or automated regression run. Keep **Phase 1 (Bugs)** strictly separated from **Phase 2 (Feature Requests)** and optional **Systemic Patterns**.
 
 ---
 
 ```markdown
-# QA Report: <App or Plugin Name> (<Build / Branch / Commit>)
+# QA Report: <App / Service / CLI Name> (<Build / Branch / Commit>)
 
 - **Date:** YYYY-MM-DD
-- **QA Scope:** Unbounded | Workspace-Bounded (`<sandbox path>`) | Automated Playwright
+- **QA Scope:** Unbounded | Workspace-Bounded (`<sandbox path>`) | Automated Regression
 - **Verdict:** PASS | FAIL (<N> Phase 1 bugs blocking release)
 - **Video Recordings:** `<path/to/journey-1.webm>` (or `.mp4`)
-- **Screenshot Directory:** `<path/to/screenshots/>`
+- **Screenshot / Log Directory:** `<path/to/artifacts/>`
 
-## State Permutation Coverage
+## Target State Matrix Coverage
 
-| Mode | No App AI | App AI Configured | Notes |
+*(Customize rows and columns to match the target application's real dimensions.)*
+
+| Dimension A (e.g. Data State) | Dimension B: Unconfigured / Logged-Out | Dimension B: Configured / Signed-In | Notes |
 | :--- | :--- | :--- | :--- |
-| **Unbound** | Pass / Fail / N/A | Pass / Fail / N/A | Zero-wall launch, `$HOME` Open/Save, `bind_error` |
-| **Bound** | Pass / Fail / N/A | Pass / Fail / N/A | Workspace confinement, local overrides, drafts |
+| **Fresh / Empty** | Pass / Fail / N/A | Pass / Fail / N/A | First-run onboarding, empty states |
+| **Populated** | Pass / Fail / N/A | Pass / Fail / N/A | Editing, persistence, error recovery |
 
 ---
 
@@ -26,17 +28,17 @@ Copy and fill this exact structure when consolidating findings from a live QA se
 
 ### BUG-01: <Short, concrete defect title>
 - **Severity:** Blocker | High | Medium | Low
-- **State Permutation:** `Unbound` x `No App AI` *(choose exact cell)*
+- **State / Environment:** `Fresh / Empty` x `Signed-In` | Dark Mode | `390x844` mobile viewport
 - **Exact Repro Steps:**
-  1. Launch `<app>` with `{}` in an unscoped session (no workspace attached).
-  2. Click the Zone 1 **Bind** icon.
-  3. Observe header and stage controls.
-- **Observed:** Controls stay disabled (`inert`) with a spinner until the 60 s timeout expires even though the agent replied with `bind_error`.
-- **Expected:** Panel unlocks immediately on `bind_error`, exits `inert`, and displays an inline notice.
+  1. Launch `<app>` against a clean sandbox fixture with zero saved records.
+  2. Click **Import CSV** and upload an invalid UTF-8 file.
+  3. Press `Escape` to dismiss the validation modal.
+- **Observed:** Modal backdrop remains locked and keyboard focus cannot return to the main page until reload; error text contrast is `2.8:1` on the dark card.
+- **Expected:** Pressing `Escape` closes the modal cleanly, restores focus to the trigger button, and renders the inline error message at `>= 4.5:1` contrast.
 - **Evidence Paths:**
-  - Screenshot: `<path/to/bug-01-dark-380px.png>`
-  - Video: `<path/to/unbound-bind-error.webm>`
-- **Verification Criterion:** Automated Playwright test `unbound_bind_error_unlocks_immediately` asserts controls leave `inert` within `< 1 s` of `bind_error` and inline notice text is visible with `>= 4.5:1` contrast in Light and Dark modes.
+  - Screenshot: `<path/to/bug-01-dark-mobile.png>`
+  - Video: `<path/to/import-error-journey.webm>`
+- **Verification Criterion:** Automated Playwright test `import_error_modal_escape_and_contrast` asserts modal closes on `Escape`, focus returns to `[data-testid="import-btn"]`, and error banner contrast is `>= 4.5:1` in both Light and Dark themes.
 
 ---
 
@@ -44,12 +46,12 @@ Copy and fill this exact structure when consolidating findings from a live QA se
 
 ### FEAT-01: <Enhancement title>
 - **Context:** <Why this came up during QA and what user outcome it improves>
-- **Proposed Scope:** <1 to 2 sentences; do not implement until planned and approved>
-- **Evidence / Reference:** `<optional screenshot or journey timestamp>`
+- **Proposed Scope:** <1 to 2 sentences; plan and approve before implementing>
+- **Evidence / Reference:** `<optional screenshot, log, or video timestamp>`
 
 ---
 
-## Cross-App Standards
+## Systemic Patterns (Optional)
 
-- **STD-Candidate 1:** <Pattern or failure mode that applies across sibling apps or shared design guidelines, with the proposed rule>
+- **Pattern 1:** <Recurring defect or UX standard worth addressing across sibling components or team guidelines>
 ```

@@ -13,7 +13,7 @@ metadata:
   category: design
   tags: "ui, architecture, workspaces, security, design-language, accessibility"
   author: Daniela Petruzalek (daniela@danicat.dev)
-  version: "0.3.0"
+  version: "0.3.1"
   catalog: https://skills.danicat.dev
 ---
 
@@ -155,7 +155,8 @@ Read [references/auth-and-security.md](references/auth-and-security.md) for full
 2. **Gate sensitive app-only tools on UI capability:** Mark UI-only, App AI, and token tools `visibility: ["app"]` **and** verify `io.modelcontextprotocol/ui` on `initialize`.
 3. **Gesture-only chat bridge and escaped text:** Fire `ui/message` and `ui/update-model-context` strictly inside direct user click/keystroke handlers; render untrusted text safely (never raw HTML).
 4. **Strict path confinement, CSP, and loopback servers:** Keep `default-src 'none'` CSP, prefer OS/runtime kernel-enforced root confinement (blocking real OS credential stores like `.ssh`, `Library/Keychains`), and bind any loopback server strictly to `127.0.0.1` with strict `Host` validation, an automatic per-session token (iframe memory only), and `Access-Control-Allow-Origin: *`.
-5. **Fail-closed real-Chromium QA:** Run automated Playwright checks in real Chromium covering Light and Dark mode WCAG contrast (`>= 4.5:1` text, `>= 3:1` non-text), narrow panel widths, unbound `$HOME` open/save, `bind_error` rejection, draft recovery, and zero console/page errors. Fail closed on missing browsers or failing checks; never silently skip.
+5. **Programmatic tool parity for automated QA and co-editing:** Because embedded MCP App webviews live inside sandboxed IDE iframes, any MCP App intended for automated agent-driven QA or full **Host AI** co-editing MUST expose programmatic MCP tools mirroring core human actions against canonical server-owned state rather than trapping state exclusively in client-side click handlers. Apps exposing this parity support automated QA cleanly, while client-only visual gestures remain human-guided.
+6. **Fail-closed real-Chromium QA:** Run automated Playwright checks in real Chromium covering Light and Dark mode WCAG contrast (`>= 4.5:1` text, `>= 3:1` non-text), narrow panel widths, unbound `$HOME` open/save, `bind_error` rejection, draft recovery, and zero console/page errors. Fail closed on missing browsers or failing checks; never silently skip.
 
 ---
 
@@ -165,7 +166,7 @@ Read [references/auth-and-security.md](references/auth-and-security.md) for full
 - [ ] **Surface, unbound & Bind contracts:** Single primary surface locked, unbound uses `scratch-resource` (`$HOME` Open/Save via MCP server, zero `<a download>`) or `readonly-preview`, Zone 1 Bind locks with `inert` + Cancel and handles `bind_error` immediately, and `rules/AGENTS.md` enforces exact workspace binding/rejection.
 - [ ] **Two-tier Settings & draft recovery:** One `<dialog closedby="any">` Settings modal separates General (`${PLUGIN_DATA}/settings.json`) and Workspace (`<workspace>/.<app>/settings.json`) with zero secrets; draft recovery uses an inline banner (`Open draft` / `Dismiss`) scoped to `<workspace>/.<app>/drafts/` (bound) or `${PLUGIN_DATA}/drafts/` (unbound).
 - [ ] **Accessible Dark Mode & isolation:** `#181A20`-`#282C36` dark surfaces, `>= 4.5:1` text / `>= 3:1` non-text contrast verified in real Chromium, opaque tooltips and `--ui-surface-highest`, Shadow-DOM overlay isolation, `@container` layout, `24x24` SVG icons, zero OS emojis.
-- [ ] **Security, packaging & fail-closed QA:** `io.modelcontextprotocol/ui`-gated app-only tools, zero secrets in chat/iframe/settings, read-only `${PLUGIN_ROOT}` (no `PLUGIN_ROOT`/`PLUGIN_DATA` in `mcp_config.json` `env`, binaries in `${PLUGIN_DATA}/bin/`), loopback `127.0.0.1` + strict `Host` + per-session token + `ACAO: *`, and fail-closed real-Chromium Playwright QA passing.
+- [ ] **Security, packaging, tool parity & fail-closed QA:** `io.modelcontextprotocol/ui`-gated app-only tools, zero secrets in chat/iframe/settings, programmatic MCP tool parity for server-owned state (when supporting automated QA or full Host AI co-editing), read-only `${PLUGIN_ROOT}` (no `PLUGIN_ROOT`/`PLUGIN_DATA` in `mcp_config.json` `env`, binaries in `${PLUGIN_DATA}/bin/`), loopback `127.0.0.1` + strict `Host` + per-session token + `ACAO: *`, and fail-closed real-Chromium Playwright QA passing.
 
 ---
 

@@ -1,55 +1,81 @@
-# Automated Regression, User-Journey Replay, and Video Recording Guide
+# Automated Regression, Sandboxing, State Matrices, and Video Guide
 
-Use this reference when building or running automated **real-Chromium Playwright** QA suites for interactive webviews, MCP Apps, or browser-based tools.
-
----
-
-## 1. Mandatory state-permutation matrix
-
-Replay core user journeys across every applicable cell of this matrix so regressions in secondary modes never ship undetected:
-
-| Journey | Unbound + No App AI | Unbound + App AI | Bound + No App AI | Bound + App AI |
-| :--- | :--- | :--- | :--- | :--- |
-| **Cold start (`{}`)** | Zero-wall usable view | Zero-wall usable view | Bound workspace view | Bound workspace view |
-| **File Open / Save** | `$HOME` Open/Save via MCP server (shows real path; no `<a download>`) | Same | Workspace-confined Open/Save | Same |
-| **Bind handshake** | Zone 1 Bind -> `inert` + Cancel -> `bind_error` instant unlock | Same | Bound badge / worktree icon | Same |
-| **Draft recovery** | Inline banner (`Open draft`/`Dismiss`), `${PLUGIN_DATA}/drafts/` | Same | Inline banner, `<workspace>/.<app>/drafts/` | Same |
-| **Two-Tier Settings** | General settings (`${PLUGIN_DATA}/settings.json`) | General + App AI status card | General + Workspace overrides (`<workspace>/.<app>/settings.json`) | All + App AI status card |
-| **App AI action** | Lazy **Configure App AI** prompt on click (never blocks launch) | Runs App AI -> reversible preview (`Accept`/`Reject`) | Lazy **Configure App AI** prompt on click | Runs App AI -> reversible preview -> disk save |
+Use this reference when setting up 4-layer production sandboxing, defining a target state matrix, or running automated **real-Chromium Playwright** UI suites (or sandboxed CLI/API suites).
 
 ---
 
-## 2. Real-Chromium Playwright video & screenshot setup
+## 1. Mandatory 4-layer production-endpoint sandboxing
 
-Capture both **full-journey video** and **high-signal Light/Dark screenshots** on every run so humans can inspect visual craft and end-to-end transitions directly:
+Enforce all four isolation barriers on every automated QA run so tests physically cannot read real user configs or call live production endpoints:
+
+1. **Isolated temp directories (`mktemp -d`):**
+   ```bash
+   SANDBOX_ROOT=$(mktemp -d)
+   export HOME="$SANDBOX_ROOT/home"
+   export USERPROFILE="$SANDBOX_ROOT/home"
+   export XDG_CONFIG_HOME="$SANDBOX_ROOT/xdg"
+   export XDG_DATA_HOME="$SANDBOX_ROOT/data"
+   # Also override any app-specific config or data directory env vars here
+   mkdir -p "$HOME" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME"
+   ```
+   Real user home directories, `.env` files, cloud credentials, and personal app configs stay unreachable.
+2. **Strip credential and publishing environment variables:**
+   Unset every secret, cloud auth, Git token, API key, or outbound publishing variable your app or its dependencies might inspect (such as `GH_TOKEN`, `GITHUB_TOKEN`, `AWS_*`, `GOOGLE_*`, `OPENAI_*`, `STRIPE_*`, or custom webhook/publish tokens) before spawning the process under test.
+3. **Loopback-only browser network firewall (browser/webview UIs):**
+   Register `context.route('**/*', ...)` on every Playwright browser context before navigation and abort any request whose host is not `127.0.0.1`, `localhost`, `data:`, or `blob:`. Log and fail the test if an unexpected external network call is attempted.
+4. **Synthetic fixtures only + pre-flight dry-run check:**
+   Seed `$SANDBOX_ROOT/workspace` strictly with synthetic test data and zero live remotes or production credentials. Before human-driven Live QA starts, verify dry-run or sandbox status so zero live publish side effects can occur.
+
+---
+
+## 2. Define your target's state matrix
+
+Choose the concrete dimensions that change your target's behaviour instead of testing only one happy path:
+
+| Target type | Example state matrix dimensions | Core journeys to cover |
+| :--- | :--- | :--- |
+| **Web / SaaS app** | (`Logged-out` / `Signed-in`) x (`Empty` / `Populated`) x (`Light` / `Dark`) | First-run onboarding, CRUD workflow, form validation, persistence, responsive breakpoints |
+| **CLI or local tool** | (`Unconfigured` / `Configured`) x (`Valid input` / `Malformed input`) x (`Empty dir` / `Fixture repo`) | Help/flags, dry-run safety, error exit codes, atomic file writes, idempotent re-runs |
+| **Desktop / IDE plugin** | (`Unscoped` / `Project-scoped`) x (`Offline` / `Connected`) x (`Light` / `Dark`) | Cold start, local file open/save, settings overrides, error recovery, clean teardown |
+
+---
+
+## 3. Real-Chromium Playwright video & screenshot setup (browser UIs)
+
+Capture both **full-journey video** and **high-signal Light/Dark screenshots** on every browser QA run:
 
 * **Native video recording (`recordVideo`):**
-  * Configure the browser context with `recordVideo: { dir: "<artifacts>/videos", size: { width: 460, height: 860 } }` for side-panel apps (or `{ width: 1280, height: 800 }` for global apps).
+  * Match `viewport` and `recordVideo.size` to the target's layout presets:
+    * Desktop: `1280x800` (or `1440x900`)
+    * Compact / Side-pane: `720x840` (or `460x860`)
+    * Mobile: `390x844`
   * Close the browser context cleanly at the end of each journey so Playwright flushes the `.webm` file to disk.
-  * When sharing videos across environments that lack WebM playback, optionally transcode `.webm` to H.264 `.mp4` (`ffmpeg -y -i input.webm -c:v libx264 -pix_fmt yuv420p -movflags +faststart output.mp4`) and include the final path in the bug report.
-* **Theme and viewport screenshot matrix:**
+  * When sharing videos with players that need MP4, optionally transcode `.webm` to H.264 `.mp4`:
+    ```bash
+    ffmpeg -y -i input.webm -c:v libx264 -pix_fmt yuv420p -movflags +faststart output.mp4
+    ```
+* **Theme and responsive screenshot matrix:**
   * Run each visual journey in **Light Mode** (`colorScheme: "light"`) and **Dark Mode** (`colorScheme: "dark"`).
-  * For side panels, assert layout integrity at narrow widths (`380 px` minimum and `460 px` typical) with zero horizontal overflow or clipped toolbar controls.
-  * For global apps, verify both desktop (`1280 x 800`) and narrow split (`760 x 800`) viewports.
+  * Assert zero unintended horizontal overflow, clipped headers, or overlapping controls across narrow and wide viewports.
 
 ---
 
-## 3. Automated WCAG 2.2 AA dark-mode contrast checks
+## 4. Automated WCAG 2.2 AA contrast checks (browser UIs)
 
-Never eyeball dark mode contrast. Assert computed contrast directly in real Chromium across visible UI elements:
+Never eyeball theme contrast. Compute actual ratios directly in real Chromium from resolved `getComputedStyle` foreground and effective background colours:
 
-* **Surface luminance:** Verify dark chrome surfaces use elevated dark neutrals (`#181A20` to `#282C36`) rather than pure `#000000` with low-contrast icons.
-* **Text contrast (`>= 4.5:1`):** Compute WCAG relative-luminance contrast ratios from resolved `getComputedStyle` foreground and effective background colours for primary labels, secondary/metadata text, placeholders, inline banners, and tooltips.
-* **Non-text UI contrast (`>= 3:1`):** Verify SVG icon strokes, input borders, colour swatches, toggles, and focus rings meet at least `3:1` against their immediate surface.
-* **Opaque overlays and Shadow DOM:** Confirm floating tooltips, popovers, and drawers render with `opacity: 1` opaque backgrounds inside isolated Shadow DOM roots with zero style bleed.
+* **Text contrast (`>= 4.5:1`):** Assert primary text, secondary/metadata text, placeholders, banners, and tooltips meet `>= 4.5:1` (or `>= 3:1` for large bold headings per WCAG 2.2 AA).
+* **Non-text UI contrast (`>= 3:1`):** Verify icons, input borders, toggles, swatches, and focus rings meet at least `3:1` against their immediate surface.
+* **Opaque overlays:** Confirm tooltips, popovers, and modal dialogs remain readable with no background bleed-through.
 
 ---
 
-## 4. Fail-closed QA gate rules
+## 5. Fail-closed QA gate rules
 
 Treat automated QA as a hard release gate, never an advisory check:
 
-1. **Zero silent skips:** If Chromium is missing, a server fails to boot, or a fixture is unavailable, exit non-zero with an actionable installation/remediation message. Never mark missing checks as passed or skipped.
-2. **Zero uncaught errors:** Attach `page.on("console")` and `page.on("pageerror")` listeners on every test and fail on any uncaught exception or error-level console log (unless explicitly expected and asserted by an error-handling test).
-3. **Deterministic cleanup:** Store all temporary sandboxes, videos, and screenshots under an isolated scratch or artifact directory; never leave test mutations inside user workspaces or production repositories.
-4. **Evidence on failure and pass:** Always preserve failure screenshots and journey videos so engineering receives exact visual proof in the Phase 1 bug report.
+1. **Drivability prerequisite:** Automate only flows backed by deterministic programmatic controls (semantic DOM/UI selectors, CLI commands/exit codes, or programmatic tool/API actions mirroring user gestures). Keep flows that rely solely on brittle coordinate or timing hacks in Human-Guided Live QA.
+2. **Zero silent skips:** If Chromium, a test server, or a fixture is missing, exit non-zero with a clear remediation message. Never mark missing checks as passed or skipped.
+3. **Zero uncaught errors or blocked external calls:** Attach `page.on("console")`, `page.on("pageerror")`, and the loopback-only route firewall on every browser test; fail on any uncaught exception, error-level console log, or unexpected outbound request.
+4. **Deterministic cleanup:** Keep all temp sandboxes, recordings, and screenshots under an isolated scratch or artifact directory; never leave test mutations inside user workspaces or production repositories.
+5. **Preserve evidence:** Always retain failure screenshots, transcripts, and journey videos so engineering gets verifiable proof for every Phase 1 bug.
