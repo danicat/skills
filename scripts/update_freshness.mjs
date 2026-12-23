@@ -23,12 +23,13 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
 
-export const CATEGORIES = ['game-dev', 'media', 'coding', 'workflows', 'writing', 'analytics', 'design'];
+export const CATEGORIES = ['game-dev', 'media', 'coding', 'workflows', 'agentic-agile', 'writing', 'analytics', 'design'];
 export const HISTORICAL_CATEGORIES = [
   'game-dev',
   'media',
   'coding',
   'workflows',
+  'agentic-agile',
   'traits',
   'agents',
   'writing',

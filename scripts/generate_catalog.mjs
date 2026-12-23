@@ -30,6 +30,7 @@ const BASE_URL = 'https://skills.danicat.dev';
 
 const CATEGORY_ORDER = [
   { id: 'workflows', emoji: '🔄' },
+  { id: 'agentic-agile', emoji: '🏃' },
   { id: 'analytics', emoji: '📊' },
   { id: 'game-dev', emoji: '🕹️' },
   { id: 'media', emoji: '🎨' },
@@ -447,7 +448,7 @@ export function generateCatalog() {
         representativeQueries: [
           'discover all available AI agent skills in danicat/skills',
           'list agent skill manifests and sha256 digests',
-          'find coding, design, game-dev, media, workflow, and writing skills',
+          'find agentic-agile, analytics, coding, design, game-dev, media, workflow, and writing skills',
         ],
       },
       ...richSkills.map((s) => ({

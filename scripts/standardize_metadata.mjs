@@ -28,6 +28,7 @@ const VALID_CATEGORIES = [
   'media',
   'coding',
   'workflows',
+  'agentic-agile',
   'writing',
   'analytics',
   'design',

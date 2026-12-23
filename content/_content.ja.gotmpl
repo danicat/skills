@@ -15,6 +15,7 @@
   (dict "id" "media" "emoji" "🎨" "weight" 20)
   (dict "id" "coding" "emoji" "💻" "weight" 30)
   (dict "id" "workflows" "emoji" "🔄" "weight" 40)
+  (dict "id" "agentic-agile" "emoji" "🏃" "weight" 45)
   (dict "id" "writing" "emoji" "✍️" "weight" 50)
   (dict "id" "analytics" "emoji" "📊" "weight" 60)
   (dict "id" "design" "emoji" "🖌️" "weight" 70)
@@ -124,12 +125,16 @@
     {{- if eq $cat.id "workflows" -}}
       {{- if eq $folder "less-is-more" -}}
         {{- $skillAliases = slice "/ja/coding/less-is-more/" "/ja/agents/less-is-more/" "/ja/traits/less-is-more/" -}}
-      {{- else if eq $folder "showcase" -}}
-        {{- $skillAliases = slice "/ja/workflows/app-showcase/" "/ja/agents/showcase/" -}}
       {{- else if or (eq $folder "abstract") (eq $folder "brainstorm") (eq $folder "uno-reverse") -}}
         {{- $skillAliases = slice (printf "/ja/agents/%s/" $folder) (printf "/ja/traits/%s/" $folder) -}}
       {{- else -}}
         {{- $skillAliases = slice (printf "/ja/agents/%s/" $folder) -}}
+      {{- end -}}
+    {{- else if eq $cat.id "agentic-agile" -}}
+      {{- if eq $folder "showcase" -}}
+        {{- $skillAliases = slice "/ja/workflows/showcase/" "/ja/workflows/app-showcase/" "/ja/agents/showcase/" -}}
+      {{- else -}}
+        {{- $skillAliases = slice (printf "/ja/workflows/%s/" $folder) (printf "/ja/agents/%s/" $folder) -}}
       {{- end -}}
     {{- end -}}
 

@@ -15,6 +15,7 @@
   (dict "id" "media" "emoji" "🎨" "weight" 20)
   (dict "id" "coding" "emoji" "💻" "weight" 30)
   (dict "id" "workflows" "emoji" "🔄" "weight" 40)
+  (dict "id" "agentic-agile" "emoji" "🏃" "weight" 45)
   (dict "id" "writing" "emoji" "✍️" "weight" 50)
   (dict "id" "analytics" "emoji" "📊" "weight" 60)
   (dict "id" "design" "emoji" "🖌️" "weight" 70)
@@ -141,6 +142,12 @@
           {{- $refAliases := slice -}}
           {{- if eq $cat.id "workflows" -}}
             {{- $refAliases = slice (printf "/agents/%s/%s" $folder $refHtmlRel) -}}
+          {{- else if eq $cat.id "agentic-agile" -}}
+            {{- if eq $folder "showcase" -}}
+              {{- $refAliases = slice (printf "/workflows/showcase/%s" $refHtmlRel) (printf "/workflows/app-showcase/%s" $refHtmlRel) (printf "/agents/showcase/%s" $refHtmlRel) -}}
+            {{- else -}}
+              {{- $refAliases = slice (printf "/workflows/%s/%s" $folder $refHtmlRel) (printf "/agents/%s/%s" $folder $refHtmlRel) -}}
+            {{- end -}}
           {{- end -}}
 
           {{- $.AddPage (dict
@@ -181,12 +188,16 @@
     {{- if eq $cat.id "workflows" -}}
       {{- if eq $folder "less-is-more" -}}
         {{- $skillAliases = slice "/coding/less-is-more/" "/agents/less-is-more/" "/traits/less-is-more/" -}}
-      {{- else if eq $folder "showcase" -}}
-        {{- $skillAliases = slice "/workflows/app-showcase/" "/agents/showcase/" -}}
       {{- else if or (eq $folder "abstract") (eq $folder "brainstorm") (eq $folder "uno-reverse") -}}
         {{- $skillAliases = slice (printf "/agents/%s/" $folder) (printf "/traits/%s/" $folder) -}}
       {{- else -}}
         {{- $skillAliases = slice (printf "/agents/%s/" $folder) -}}
+      {{- end -}}
+    {{- else if eq $cat.id "agentic-agile" -}}
+      {{- if eq $folder "showcase" -}}
+        {{- $skillAliases = slice "/workflows/showcase/" "/workflows/app-showcase/" "/agents/showcase/" -}}
+      {{- else -}}
+        {{- $skillAliases = slice (printf "/workflows/%s/" $folder) (printf "/agents/%s/" $folder) -}}
       {{- end -}}
     {{- end -}}
 

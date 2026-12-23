@@ -42,6 +42,7 @@ const VALID_CATEGORIES = new Set([
   'media',
   'coding',
   'workflows',
+  'agentic-agile',
   'writing',
   'analytics',
   'design'

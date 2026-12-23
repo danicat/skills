@@ -133,6 +133,11 @@
         "subtitle": "Multi-agent orchestration, evidence-first discovery, ideation, simplification, and skill authoring.",
         "description": "Orchestrate multi-agent swarms, coordinate Double-Diamond and discovery workflows, break mode collapse with symmetry-breaking brainstorming, distill principles, simplify designs, and author verified Agent Skills."
       },
+      "agentic-agile": {
+        "name": "Agentic Agile",
+        "subtitle": "Tool-agnostic Agile ceremonies for AI agent teams: planning, QA verification, narrated showcases, and retrospectives.",
+        "description": "Run disciplined Agentic Agile ceremonies across any Kanban board or issue tracker: backlog refinement to Definition of Ready, fail-closed live and automated QA, stakeholder-grade narrated product showcases, and 4-phase fleet retrospectives."
+      },
       "writing": {
         "name": "Writing",
         "subtitle": "Technical blogging, documentation structure, SEO/GEO, and editorial polish.",
@@ -284,6 +289,11 @@
         "name": "Fluxos de Trabalho",
         "subtitle": "Orquestração multiagente, descoberta baseada em evidências, ideação, simplificação e criação de skills.",
         "description": "Orquestre enxames multiagentes, coordene fluxos Double-Diamond e descoberta, gere ideias com quebra de simetria, abstraia princípios, simplifique designs e desenvolva Agent Skills verificadas."
+      },
+      "agentic-agile": {
+        "name": "Agentic Agile",
+        "subtitle": "Cerimônias ágeis independentes de ferramenta para times de agentes: planejamento, QA, showcases narrados e retrospectivas.",
+        "description": "Execute cerimônias Agentic Agile em qualquer quadro Kanban ou rastreador de tarefas: refinamento de backlog com Definition of Ready, sessões de QA ao vivo e automatizadas, showcases narrados para stakeholders e retrospectivas em 4 fases."
       },
       "writing": {
         "name": "Escrita",
@@ -470,6 +480,11 @@
         "name": "ワークフロー",
         "subtitle": "マルチエージェント協調、エビデンス調査、発散的アイディア創出、シンプル化、スキル設計。",
         "description": "マルチエージェント・スウォームの統括、ダブルダイヤモンドやディスカバリー調査、対称性破壊ブレインストーミング、哲学的抽象化、シンプル化、高品質なAgent Skillsの作成。"
+      },
+      "agentic-agile": {
+        "name": "Agentic Agile",
+        "subtitle": "AI エージェントチーム向けのアジャイルセレモニー：プランニング、QA 検証、ナレーション付きショーケース、レトロスペクティブ。",
+        "description": "任意のカンバンボードや課題管理ツールで Agentic Agile セレモニーを運用します。Definition of Ready に基づくバックログ整理、ライブおよび自動 QA 検証、ステークホルダー向けのナレーション付きショーケース、4 フェーズの振り返りを網羅します。"
       },
       "writing": {
         "name": "ライティング",

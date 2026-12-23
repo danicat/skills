@@ -29,6 +29,10 @@
   target = "static/workflows"
 
 [[mounts]]
+  source = "agentic-agile"
+  target = "static/agentic-agile"
+
+[[mounts]]
   source = "analytics"
   target = "static/analytics"
 
@@ -55,6 +59,10 @@
 [[mounts]]
   source = "workflows"
   target = "assets/_skills/workflows"
+
+[[mounts]]
+  source = "agentic-agile"
+  target = "assets/_skills/agentic-agile"
 
 [[mounts]]
   source = "analytics"

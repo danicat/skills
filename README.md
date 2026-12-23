@@ -65,12 +65,20 @@ Multi-agent swarm orchestration, evidence-first discovery, divergent ideation, p
 * **[`intercom`](workflows/intercom/SKILL.md)**: Discover and message active Antigravity agent sessions across projects.
 * **[`less-is-more`](workflows/less-is-more/SKILL.md)**: Focus on the 1 to 3 essential elements that matter and execute them well across product choices, writing, architecture, and frontend interfaces.
 * **[`parallel`](workflows/parallel/SKILL.md)**: General-purpose task parallelization and agent scaling engine across concurrent subagents.
-* **[`planning`](workflows/planning/SKILL.md)**: Agentic Agile backlog triage, story refinement to a strict Definition of Ready (DoR), and paused sprint handoff with single-owner and zero-orchestration-creep guardrails.
-* **[`showcase`](workflows/showcase/SKILL.md)**: Agile Showcase workflow for recording stakeholder-grade, narrated product demo videos with 4-layer production sandboxing, shared-clock `1.0x` WebAudio capture, and `206` Range gallery playback.
 * **[`skill-optimizer`](workflows/skill-optimizer/SKILL.md)**: Meta-skill for authoring, auditing, and optimizing Agent Skills according to the official specification, trigger evaluation, and MCP setup (`https://agentskills.io/mcp`).
 * **[`spike`](workflows/spike/SKILL.md)**: Pragmatic Agile spike workflow for retiring technical, design, or functional risk before committing to implementation or estimates using spec/source audits, blast-radius traces, state-table walk-throughs, and throwaway probes.
 * **[`swarm-coding`](workflows/swarm-coding/SKILL.md)**: Parallelized multi-agent swarm task decomposition and coordination for complex full-stack features and refactorings.
 * **[`uno-reverse`](workflows/uno-reverse/SKILL.md)**: Radical simplification, red-teaming, and Occam's Razor devil's advocate for software architecture, PRDs, agent workflows, and technical designs.
+
+---
+
+### 🏃 Agentic Agile (`agentic-agile/`)
+Tool-agnostic Agile ceremonies for AI agent teams: backlog refinement, live and automated QA, narrated product showcases, and 4-phase fleet retrospectives.
+
+* **[`planning`](agentic-agile/planning/SKILL.md)**: Backlog triage, story refinement to a strict Definition of Ready (DoR), change-matched verification planning, and paused sprint handoff across any Kanban board or issue tracker.
+* **[`qa-session`](agentic-agile/qa-session/SKILL.md)**: Fail-closed live human-guided QA and sandboxed automated verification with change-matched review proof and verifiable bug reports.
+* **[`retrospective`](agentic-agile/retrospective/SKILL.md)**: 4-phase multi-agent retrospective facilitation with strict phase isolation, reactive waiting, and plain-English visual reports.
+* **[`showcase`](agentic-agile/showcase/SKILL.md)**: Agile Showcase workflow for recording stakeholder-grade, narrated product demo videos with 4-layer production sandboxing, shared-clock `1.0x` WebAudio capture, and `206` Range gallery playback.
 
 ---
 

@@ -65,34 +65,6 @@
       "digest": "sha256:692700032177d6dbfc49e0f90c43233e012795da0fa243cf306f467511623358"
     },
     {
-      "name": "planning",
-      "type": "skill-md",
-      "description": "Facilitate Agentic Agile backlog triage, story refinement to a strict Definition of Ready (DoR), and paused sprint handoff across any Kanban board or issue tracker. Enforces the planning firewall (never jumping ahead into execution), single owner per card, self-contained stories with zero orchestration creep, and plain-English acceptance criteria. Activate when grooming a backlog, refining stories, or planning a sprint.",
-      "url": "https://skills.danicat.dev/workflows/planning/SKILL.md",
-      "digest": "sha256:682342ae059b06bcf47a7c61672e8b3867eced792f858e5e6099b10dac709815"
-    },
-    {
-      "name": "qa-session",
-      "type": "archive",
-      "description": "End-to-end workflow for running live human-driven QA sessions (in isolated workspace-bounded or unbounded Antigravity sessions) and automated regression suites with video recording and 4-layer production-endpoint sandboxing. Works for web apps, CLIs, desktop apps, APIs, and plugins; dispatches verifiable three-part bug reports via intercom. Activate when running interactive QA, verifying uncommitted builds, or building fail-closed regression suites.",
-      "url": "https://skills.danicat.dev/.well-known/agent-skills/qa-session.tar.gz",
-      "digest": "sha256:807a41981570f62c341c54bc80f6e0cc44ecc5eeb31987078d157cdfa767175c"
-    },
-    {
-      "name": "retrospective",
-      "type": "skill-md",
-      "description": "Facilitate a structured 4-phase multi-agent retrospective (\"What went well\", \"What could have been better\", shared board + proposed Actions, and final consolidation) across same-workspace subagents or cross-workspace agent sessions (using the intercom skill). Enforces strict phase isolation, reactive waiting, silent scratch tracking, and read-only execution. Activate when running a fleet, team, or multi-agent retrospective.",
-      "url": "https://skills.danicat.dev/workflows/retrospective/SKILL.md",
-      "digest": "sha256:12e127bf70729baedb454187a7ec8dfd4eaf2443feb1b59bcfa63695de01de18"
-    },
-    {
-      "name": "showcase",
-      "type": "archive",
-      "description": "Standalone 5-stage Agile Showcase workflow for recording stakeholder-grade, narrated product demo videos of any interactive web or browser-rendered app with 4-layer production-endpoint sandboxing. Covers PO-led value-ordered storyboarding, default TTS voiceover (short 2-sentence clips), strict 1.0x shared-clock WebAudio + MediaRecorder capture, clean focus overlays, lossless ffmpeg muxing with multimodal review, and 206-Range loopback gallery playback. Activate when creating product demos, walkthrough videos, or release showcases.",
-      "url": "https://skills.danicat.dev/.well-known/agent-skills/showcase.tar.gz",
-      "digest": "sha256:8d30d0298979d27ba055f1fcd0bc2810ff2231b14194a2fe3af61540f625fb27"
-    },
-    {
       "name": "skill-optimizer",
       "type": "archive",
       "description": "Comprehensive guide to develop and improve Agent Skill performance. Contains best practices for skill formatting (frontmatter and metadata), naming, descriptions, fine-tuning activation triggers, evaluations, production-readiness and open sourcing. Activate when developing new skills or refining existing ones.",
@@ -119,6 +91,34 @@
       "description": "Contrarian simplification, red-teaming, and Occam's Razor review for software architecture, PRDs, agent workflows, and technical designs. Challenges feature creep, speculative abstractions, and bloated specs by proposing minimum viable primitives that deliver 90% of value with 10% of moving parts. Delegates reviews to an isolated subagent by default to avoid confirmation bias. Activate when pruning bloated designs, red-teaming specs, or finding the simplest path to production.",
       "url": "https://skills.danicat.dev/workflows/uno-reverse/SKILL.md",
       "digest": "sha256:a17f0a0ee712c3827d0941f64947c356faf1321841b9ace2753aa3b80466ffe8"
+    },
+    {
+      "name": "planning",
+      "type": "skill-md",
+      "description": "Guide backlog triage, story scoping to Definition of Ready (DoR), and paused sprint handoffs on any Kanban board or issue tracker. Keeps planning separate from coding, enforces one owner per card, keeps stories self-contained with board links, and writes plain-English checks. Use when grooming a backlog, scoping stories, or planning a sprint.",
+      "url": "https://skills.danicat.dev/agentic-agile/planning/SKILL.md",
+      "digest": "sha256:5ebdfcadae2a17da20ab385814bc624a9cf45fc2998e0c8d634b5c1832b453cb"
+    },
+    {
+      "name": "qa-session",
+      "type": "archive",
+      "description": "Run live human-guided QA sessions (in isolated Antigravity sessions) and automated test suites with video capture and 4-layer live-service sandboxing. Works for web apps, CLIs, desktop apps, APIs, and plugins; sends crisp three-part bug reports via intercom. Use when running live QA, checking uncommitted builds, or building fail-closed test gates.",
+      "url": "https://skills.danicat.dev/.well-known/agent-skills/qa-session.tar.gz",
+      "digest": "sha256:814a28839689270d8b4e6a0c49ab164b003ef581d84c3522bad9e741e3b9555e"
+    },
+    {
+      "name": "retrospective",
+      "type": "skill-md",
+      "description": "Run a four-phase multi-agent retrospective (\"What went well\", \"What could be better\", shared board + actions, and final wrap-up) across same-workspace subagents or cross-workspace sessions via intercom. Keeps phases separate, waits for replies without polling, tracks notes in private scratch, and stays read-only. Use when running a team or fleet retrospective.",
+      "url": "https://skills.danicat.dev/agentic-agile/retrospective/SKILL.md",
+      "digest": "sha256:001b03df9d9b91960014efb0bddb09997eff0b3045bb1ab6e015297c2a9c4b4d"
+    },
+    {
+      "name": "showcase",
+      "type": "archive",
+      "description": "Five-stage workflow for recording crisp, narrated product demo videos of web or browser-rendered apps inside a 4-layer live-service sandbox. Covers PO-led storyboards, TTS voiceover, 1.0x shared-clock WebAudio + MediaRecorder capture, clean focus overlays, lossless ffmpeg muxing with multimodal watch checks, and local 206 gallery playback. Use for product demos or release showcases.",
+      "url": "https://skills.danicat.dev/.well-known/agent-skills/showcase.tar.gz",
+      "digest": "sha256:ea67529b3e6e30226cf1c9bbb2fe0658582610413c675eaa190dde9c339badce"
     },
     {
       "name": "buffer-analytics",
@@ -263,9 +263,9 @@
     {
       "name": "cat-verse-design",
       "type": "skill-md",
-      "description": "Visual design language and product/UI design principles for Daniela Petruzalek's Cat-Verse plugins, MCP Apps, and properties. Covers core product and UI principles, the pastel sticker plugin icon system with the =^.^= Cream top-left family stamp, side-pane styling deltas, and the GeoCities-style README webring. Activate when designing Cat-Verse icons, plugin UIs, copy, or repository branding.",
+      "description": "Visual design language, brand identity rules, and product/UI principles for Daniela Petruzalek's Cat-Verse plugins, MCP Apps, and properties. Covers the icon, full logo, and mascot system under Palette B, minimum required assets by product type, side-pane styling conventions, and the README webring. Activate when designing Cat-Verse brand assets, icons, UIs, copy, or repository branding.",
       "url": "https://skills.danicat.dev/design/cat-verse-design/SKILL.md",
-      "digest": "sha256:f09bc965886c1833fdd1154c1b4191376bf0a6114ab22d0b6c33ff96a8aa2f55"
+      "digest": "sha256:8f0e3c532e854bbe6b762f726cc9409782a6a3db136238d7132c0be17a98e9e2"
     },
     {
       "name": "mcp-app-design",
