@@ -1,75 +1,126 @@
-# Showcase Director Patterns, Sandboxing, Commentary, and Playback Gallery
+# Showcase Director Patterns, Shared-Clock Capture, Sandboxing, and Gallery
 
-Use this reference when scripting a human-paced Playwright showcase, enforcing 4-layer production sandboxing, adding SVG focus cues and TTS/callout commentary, or serving a `206 Partial Content` playback gallery.
+Use this reference when storyboarding a stakeholder-grade demo, producing crisp `gemini-3.8-flash-tts` narration, wiring shared-clock WebAudio + `MediaRecorder` capture alongside Playwright `recordVideo`, enforcing 4-layer sandboxing, or serving a `206 Partial Content` playback gallery.
 
 ---
 
-## 1. Generic storyboard template (`>= max(3.0s, audio_duration + 0.6s)`)
+## 1. Value-ordered storyboard template (opening + self-contained scenes)
 
-Adapt this 6-beat arc to any interactive web or browser-rendered app (example: a collaborative task & notes web app):
+Have the owning Product Owner direct the script. Start with a brief **opening statement** over a realistically populated workspace, then order self-contained scenes from **highest to lowest business value** and **most generic (core happy path) to most specific** (setup, admin controls, edge flows, Dark Mode). Cut cleanly between scenes off-camera; never drag viewers through manual cleanup.
 
-| Beat | Dwell hold | Rich bottom-center callout (*what* + *why*) | Visual focus |
+| Scene | Role & business value | Narration beat (`2` sentences, `~20` to `30` words) | Visual focus & `1.0x` pacing |
 | :--- | :--- | :--- | :--- |
-| `1. First impression` | `3.5 s` (or TTS `+ 0.6 s`) | "Opens directly into an interactive workspace with sample tasks so new users see value immediately." | Spotlight main board |
-| `2. Core workflow` | `3.5 s` / step | "Creating and tagging a task updates the board instantly with keyboard-friendly inline editing." | SVG cursor glide + click ripple + card spotlight |
-| `3. Power feature` | `3.5 s` | "Live filtering narrows the board by priority and assignee without losing scroll position." | Spotlight filter bar & filtered list |
-| `4. Theme & layout` | `3.5 s` | "Switching to Dark Mode preserves crisp WCAG AA contrast across cards, icons, and metadata." | Spotlight theme toggle & surface |
-| `5. Save & export` | `3.0 s` | "Changes persist immediately and export a clean report ready to share with the team." | Spotlight export toast / output |
-| `6. Error & recovery` | `3.5 s` | "Invalid imports surface a clear inline reason and recover cleanly without losing unsaved edits." | Spotlight inline error & undo banner |
+| `0. Opening` | Product framing & preview | "Acme Board brings team tasks, reviews, and release tracking into one live workspace. In the next two minutes, we will walk through creating work, shipping approvals, and theme polish." | Populated main board; `>= 2.5 s` perusal hold |
+| `1. Core happy path` | Highest value, most generic | "Creating a new card opens inline editing right inside the active column. Typing the title and priority saves immediately so teammates see updates in real time." | Parent-frame SVG cursor (`350 ms`) + ripple + spotlight + human typing speed (`1.0x`) + `>= 2.0 s` hold |
+| `2. Secondary workflow` | High value, collaboration | "Live filters narrow the board by owner and tag without losing scroll position. Opening the review drawer shows full context and proof before a human signs off." | Spotlight filter bar, open drawer (`>= 2.5 s` reading hold), **clear spotlight before closing drawer** |
+| `3. Specific / admin / theme` | Lower breadth, polish & setup | "Switching to Dark Mode keeps every badge, border, and action button crisp and readable. Workspace settings stay isolated per project with zero manual syncing." | Spotlight toggle & settings; adaptive callout pill clears footer buttons |
+| `4. Edge & recovery` | Specific resilience | "When an invalid file is uploaded, an inline notice explains exactly what went wrong. Dismissing the dialog restores the previous state without losing unsaved edits." | Spotlight inline error & recovery (`>= 2.0 s` perusal hold) |
+
+* **Stakeholder lens:** Describe only the active product journey and user value. Never mention removed features, past bug fixes, or internal implementation plumbing unless explicitly requested. Keep human vs. AI roles truthful.
 
 ---
 
-## 2. Viewport presets, SVG visual focus cues, and commentary
+## 2. Voiceover production (`gemini-3.8-flash-tts`, voice `Kore`)
 
-### Standard viewport presets (match `viewport` and `recordVideo.size`)
-* **Desktop:** `1280x800` (or `1440x900`)
-* **Compact / Side-pane:** `720x840`
-* **Mobile:** `390x844`
+Voiceover narration + visual callouts are **required by default** unless the user explicitly opts out. Fail fast if TTS tooling or credentials are unavailable; never silently record a mute fallback.
 
-### Required visual focus cues (non-intrusive, `pointer-events: none`)
-* **Smooth SVG cursor glide:** Animate a crisp high-contrast SVG pointer (`350` to `500 ms` ease-out) from the previous target to the next element's center before clicking.
-* **Click ripples:** Render an expanding `450 ms` ring centered on the click coordinates so every click reads clearly at video playback speed.
-* **Target spotlight:** Highlight the active control, card, or banner with a subtle luminous bounding outline (`2px` accent border + soft glow) for the full beat dwell.
-
-### Commentary layer A: Rich bottom-center visual callout cards
-* Pin an opaque, high-contrast card at bottom-center (`bottom: 14px`, `pointer-events: none`, high `z-index`) legible over both Light and Dark themes.
-* State **what** is happening and **why** it matters in one plain sentence (never terse 3-word titles like `"Dark mode"` or `"Open settings"`).
-
-### Commentary layer B: Default TTS voiceover narration (required unless user explicitly opts out)
-Never silently drop voiceover or ship a mute demo. If TTS tooling or auth is unavailable, fail fast and tell the user what failed instead of recording a silent fallback.
-
-1. **Generate per-chapter WAV clips outside the app sandbox:**
-   Run TTS generation in a separate host step before launching the sandboxed app so API keys never enter the app-under-test environment. Example with Gemini TTS (default model `gemini-3.8-flash-tts`, 24 kHz mono WAV; swap in ElevenLabs, local TTS, or any provider that writes per-beat `.wav` files):
+1. **Short per-beat WAV clips outside the app sandbox (`2` sentences, `~20` to `30` words, empty `style`):**
+   Generate clips in a separate host step before spawning the sandboxed app so API keys never enter the app environment. Keep each clip to **2 crisp sentences** with plain `Kore` and empty `style` (default model `gemini-3.8-flash-tts`, 24 kHz mono WAV; swap in any other TTS provider that outputs `.wav`).
+   * **Avoid giant single-shot scripts:** Cramming a full demo into one TTS call causes end-of-phrase acceleration.
+   * **Avoid heavy style overrides:** Long "Audio Profile" / "Director's Notes" or sleepy prompts like `"calm, measured"` introduce cadence drift and sluggishness. Plain `Kore` stays bright and steady.
+   * **Verbatim spoken prose:** Zero stage directions in text; spell out phonetic hints for acronyms and versions (`"S V G"`, `"M C P"`, `"v2.4"`).
    ```bash
    mkdir -p "<scratch>/audio"
-   gemini-api tts "Opens directly into an interactive workspace with sample tasks so new users see value immediately." \
-     -v Kore --out "<scratch>/audio/beat-01.wav"
-   gemini-api tts "Creating and tagging a task updates the board instantly with keyboard-friendly inline editing." \
-     -v Kore --out "<scratch>/audio/beat-02.wav"
+   gemini-api tts "Acme Board brings team tasks, reviews, and release tracking into one live workspace. Next, we will walk through creating work, approvals, and theme polish." \
+     -v Kore --out "<scratch>/audio/beat-00-opening.wav"
+   gemini-api tts "Creating a new card opens inline editing right inside the active column. Typing the title and priority saves immediately so teammates see updates in real time." \
+     -v Kore --out "<scratch>/audio/beat-01-create.wav"
    ```
-2. **Measure clip durations and lock Playwright beat holds + timestamps:**
-   Measure each WAV's duration (via `ffprobe` or the WAV header) before recording, hold each beat for `>= max(3.0 s, audio_duration + 0.6 s)` so visuals never outrun the narrator, and record each beat's exact start timestamp in milliseconds relative to recording start (`beatStartMs`):
-   ```bash
-   ffprobe -v error -show_entries format=duration \
-     -of default=noprint_wrappers=1:nokey=1 "<scratch>/audio/beat-01.wav"
-   ```
-   ```js
-   // Inside your scratch Playwright director script
-   const recordingStartMs = Date.now();
-   const beatTimestampsMs = [];
-   for (const beat of beats) {
-     beatTimestampsMs.push(Math.max(0, Date.now() - recordingStartMs));
-     await runBeatActions(page, beat);
-     const holdMs = Math.max(3000, Math.ceil((beat.audioDurationSec + 0.6) * 1000));
-     await page.waitForTimeout(holdMs);
-   }
-   ```
-3. **Align and mux chapter WAV clips onto the recorded video with `ffmpeg`:**
-   Use `adelay` per beat start timestamp (ms) plus `amix` (`normalize=0` preserves full voice loudness), encoding audio as `libopus` for `.webm` or `aac` for `.mp4` (see Section 4).
+2. **Pre-capture audio check (mandatory):**
+   Listen to every generated WAV file directly via `read_file` before recording Chromium. Regenerate any clip that rushes at the end, mispronounces a term, or sounds unnatural.
 
 ---
 
-## 3. Mandatory 4-layer production-endpoint sandboxing
+## 3. Shared browser-clock capture (`WebAudio` + `MediaRecorder`) & `1.0x` pacing
+
+Never use fragile global `adelay` offsets, `setpts` video speed-ups, or `atempo` audio hacks. Record video and audio against the **exact same live browser clock** at strict `1.0x` real time:
+
+1. **Parent-host shared-clock architecture:**
+   * Serve your app (or an iframe host wrapper) and the pre-generated `<scratch>/audio/beat-*.wav` files from a local `127.0.0.1` HTTP server.
+   * Inside the parent host page, initialize a single `AudioContext({ sampleRate: 48000 })`, connect a `MediaStreamAudioDestinationNode`, and attach a `MediaRecorder` (`audio/webm;codecs=opus`) to record **one continuous audio track** for the entire Playwright session.
+   * **Anti-DTX keepalive oscillator (critical for Opus sync):** Connect a continuous `30 Hz` sine oscillator at gain `0.00001` (`-100 dB`, completely inaudible) into the `MediaStreamAudioDestinationNode` so Opus discontinuous transmission (DTX) never drops silence packets between beats and shifts audio timing.
+   * Start `MediaRecorder` as soon as the page is ready (right when Playwright `recordVideo` is active), then play each pre-decoded WAV beat **live** through the `AudioContext` while driving UI actions at natural `1.0x` human speed.
+   ```js
+   // Parent-host shared-clock audio harness (injected or served on 127.0.0.1)
+   window.__showcaseAudio = (() => {
+     const ctx = new AudioContext({ sampleRate: 48000 });
+     const dest = ctx.createMediaStreamDestination();
+
+     // Inaudible -100 dB 30 Hz oscillator prevents Opus DTX from dropping silence frames
+     const osc = ctx.createOscillator();
+     const gain = ctx.createGain();
+     osc.frequency.value = 30;
+     gain.gain.value = 0.00001;
+     osc.connect(gain).connect(dest);
+     osc.start();
+
+     const chunks = [];
+     const recorder = new MediaRecorder(dest.stream, {
+       mimeType: "audio/webm;codecs=opus",
+       audioBitsPerSecond: 128000,
+     });
+     recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+
+     const decoded = new Map();
+     return {
+       async preload(entries) {
+         await ctx.resume();
+         for (const { id, url } of entries) {
+           const buf = await (await fetch(url)).arrayBuffer();
+           decoded.set(id, await ctx.decodeAudioData(buf));
+         }
+       },
+       startRecording() { recorder.start(250); },
+       playBeat(id) {
+         const audioBuf = decoded.get(id);
+         if (!audioBuf) throw new Error(`Missing preloaded beat: ${id}`);
+         const src = ctx.createBufferSource();
+         src.buffer = audioBuf;
+         src.connect(dest);
+         src.start();
+         return audioBuf.duration; // Exact seconds for synced perusal hold
+       },
+       stopAndExportBase64() {
+         return new Promise((resolve) => {
+           recorder.onstop = async () => {
+             osc.stop();
+             const blob = new Blob(chunks, { type: "audio/webm" });
+             const arr = new Uint8Array(await blob.arrayBuffer());
+             let bin = "";
+             for (let i = 0; i < arr.length; i++) bin += String.fromCharCode(arr[i]);
+             resolve(btoa(bin));
+           };
+           recorder.stop();
+         });
+       },
+     };
+   })();
+   ```
+2. **Strict `1.0x` pacing rules (zero speed-ups, zero shortcuts):**
+   * Never instant-fill a multi-field form (`locator.fill(...)`) and immediately dismiss it before a viewer can read what changed; type smoothly or pause visibly after each meaningful input.
+   * Hold every modal, drawer, lightbox, or state transition at natural reading speed with explicit perusal pauses (`>= 2.0` to `2.5 s`) while the live beat finishes playing (`waitForTimeout(Math.max(2500, remainingAudioMs + 450))`).
+   * Cut cleanly between self-contained scenes (reset sandbox state off-camera or fade/switch cleanly rather than making viewers watch manual teardown).
+
+### Standard viewport presets & clean focus overlays (`pointer-events: none`)
+* **Viewport presets (match `viewport` and `recordVideo.size`):** Desktop `1280x800` (or `1440x900`), Compact / Side-pane `720x840`, Mobile `390x844`.
+* **Smooth parent-frame SVG cursor:** Animate a crisp high-contrast SVG pointer (`350 ms` ease-out) to each target element's center before clicking.
+* **Click ripples:** Render an expanding `450 ms` ring centered on every click coordinate.
+* **Morphing spotlight:** Highlight the active control, card, or banner (`2px` accent border + soft glow), and **always clear the spotlight before closing any modal, drawer, or dialog** so no orphan highlight box flashes over the background.
+* **Adaptive bottom-center callout pill:** Render an opaque, high-contrast card (`pointer-events: none`, high `z-index`) legible in both Light and Dark themes stating **what** is happening and **why** it matters in one plain sentence. Reposition or slide the pill cleanly (for example to top-center or upper-right) whenever a beat targets bottom action buttons such as `Download`, `Save`, or modal footers so it **never covers interactive controls**.
+
+---
+
+## 4. Mandatory 4-layer production-endpoint sandboxing
 
 Enforce all four isolation barriers before launching any app or browser context during Showcase capture:
 
@@ -87,50 +138,41 @@ Enforce all four isolation barriers before launching any app or browser context 
    Unset every API key, cloud auth variable, Git token, or outbound publishing token relevant to the app under test before spawning it.
 3. **Loopback-only Playwright network firewall:**
    Register `context.route('**/*', ...)` before navigation and abort any request whose host is not `127.0.0.1`, `localhost`, `data:`, or `blob:`. Fail the recording if an unexpected external call is attempted.
-4. **Synthetic fixtures only + pre-flight dry-run check:**
-   Seed `$SANDBOX_ROOT/workspace` with synthetic fixture data and zero live remotes or production credentials; confirm zero live publish side effects upfront.
+4. **Realistic synthetic fixtures + pre-flight dry-run check:**
+   Seed `$SANDBOX_ROOT/workspace` with realistic synthetic data (populated boards, sample docs, plausible names) and zero live remotes or production credentials; confirm zero live publish side effects upfront.
 
 ---
 
-## 4. Audio muxing, fail-closed verification gate, and `127.0.0.1` `206` Range gallery
+## 5. Lossless muxing, native multimodal QA gate, and `206` gallery
 
-1. **Align and mux per-chapter WAV clips onto the recorded video (`adelay` + `amix`):**
-   Pass the captured beat start timestamps (in milliseconds, e.g. `0`, `4200`, `8900`) to `adelay`, mix all beats with `amix=inputs=<N>:duration=longest:normalize=0`, and encode audio as `libopus` (for `.webm`) or `aac` (for `.mp4`):
+1. **Lossless shared-clock mux (`-c copy`) and optional social-ready `.mp4` transcode:**
+   Because Playwright's `video.webm` and `MediaRecorder`'s continuous `audio.webm` share the same live browser clock (with anti-DTX keepalive), mux them directly without re-encoding or timestamp surgery:
    ```bash
-   # Option A: Narrated .webm (copy video, encode audio with libopus)
-   ffmpeg -y \
-     -i "<scratch>/videos/raw.webm" \
-     -i "<scratch>/audio/beat-01.wav" \
-     -i "<scratch>/audio/beat-02.wav" \
-     -filter_complex "[1:a]adelay=0|0[a1];[2:a]adelay=4200|4200[a2];[a1][a2]amix=inputs=2:duration=longest:normalize=0[aout]" \
-     -map 0:v:0 -map "[aout]" \
-     -c:v copy -c:a libopus -b:a 96k -shortest \
+   # Lossless WebM mux (zero drift, zero re-encode)
+   ffmpeg -y -i "<scratch>/videos/video.webm" -i "<scratch>/audio/audio.webm" \
+     -map 0:v:0 -map 1:a:0 -c copy -shortest \
      "<scratch>/videos/app-narrated.webm"
 
-   # Option B: Narrated H.264 .mp4 (faststart for instant scrubbing, encode audio with aac)
-   ffmpeg -y \
-     -i "<scratch>/videos/raw.webm" \
-     -i "<scratch>/audio/beat-01.wav" \
-     -i "<scratch>/audio/beat-02.wav" \
-     -filter_complex "[1:a]adelay=0|0[a1];[2:a]adelay=4200|4200[a2];[a1][a2]amix=inputs=2:duration=longest:normalize=0[aout]" \
-     -map 0:v:0 -map "[aout]" \
-     -c:v libx264 -pix_fmt yuv420p -c:a aac -b:a 128k -shortest -movflags +faststart \
+   # Optional H.264 + AAC .mp4 for external sharing (e.g. X/Twitter, LinkedIn, browsers)
+   ffmpeg -y -i "<scratch>/videos/app-narrated.webm" \
+     -c:v libx264 -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart \
      "<scratch>/videos/app-narrated.mp4"
    ```
-2. **Fail-closed audio and duration gate (mandatory unless the user explicitly opted out of voiceover):**
-   Run both checks on the final narrated file and fail immediately if either check fails:
+2. **Fail-closed `ffprobe` stream check + native multimodal watch/listen gate (mandatory):**
+   Confirm both streams exist and are non-empty (unless the user explicitly opted out of voiceover):
    ```bash
-   # 1) Verify non-empty duration and that BOTH video and audio streams exist
-   ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "<scratch>/videos/app-narrated.mp4"
-   ffprobe -v error -show_entries stream=codec_type -of csv=p=0 "<scratch>/videos/app-narrated.mp4"
+   ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "<scratch>/videos/app-narrated.webm"
+   ffprobe -v error -show_entries stream=codec_type -of csv=p=0 "<scratch>/videos/app-narrated.webm"
    # Expected output contains both "video" and "audio"
-
-   # 2) Verify audio is non-silent (reject -inf dB or near-silent max_volume)
-   ffmpeg -v info -i "<scratch>/videos/app-narrated.mp4" -af volumedetect -f null - 2>&1 \
-     | grep -E "mean_volume|max_volume"
    ```
-3. **Visual poster inspection:** Save chapter poster PNGs (`page.screenshot(...)`) and visually inspect them to confirm crisp contrast, legible callouts, zero clipped chrome, and zero blank frames.
-4. **Live `127.0.0.1` HTTP gallery with `Accept-Ranges: bytes` (`206 Partial Content`):**
+   Then **watch and listen to the entire final video directly via `read_file`** (native multimodal video + audio reasoning) as the final fail-closed QA gate before presenting it to the user:
+   * **A/V sync & pacing:** Spoken narration matches the exact UI action on screen at `1.0x` reading speed; zero fast-flashing modals or instant-dismissed forms.
+   * **Voice quality:** Smooth, upbeat cadence with zero rushed phrase endings, awkward silences, or mispronounced acronyms.
+   * **Overlay cleanliness:** Spotlight clears before every modal/drawer closes; callout pill never obscures action buttons or footers.
+   * **Stakeholder lens:** Zero internal jargon, removed-feature commentary, or role inaccuracies.
+
+   Fail closed and re-record if defects appear; if any tiny non-blocking blemish remains, disclose it honestly alongside the gallery link. Save chapter poster PNGs (`page.screenshot(...)`) for gallery cards.
+3. **Live `127.0.0.1` HTTP gallery with `Accept-Ranges: bytes` (`206 Partial Content`):**
    * Bare `file://...webm` links cannot play inline in chat, and sandboxed `srcdoc` HTML breaks relative `<video src>` paths.
    * Serve `<scratch>/showcase/` from `127.0.0.1` on an ephemeral port with full HTTP Byte-Range support (`Accept-Ranges: bytes`, `206 Partial Content`, `Content-Range`, `Content-Length`) so `<video controls>` scrubbing and chapter jump buttons (`video.currentTime = seconds`) work cleanly without restarting playback.
-   * Open `http://127.0.0.1:<port>/` directly in the user's browser (or the Antigravity browser pane when available) so the human can watch, scrub, and switch across all showcased clips immediately.
+   * Open `http://127.0.0.1:<port>/` directly in the user's browser (or the Antigravity browser pane when available) for immediate human review.
