@@ -12,7 +12,7 @@ metadata:
   category: workflows
   tags: "retrospective, multi-agent, facilitation, fleet, coordination, agile, intercom"
   author: Daniela Petruzalek (daniela@danicat.dev)
-  version: "0.1.0"
+  version: "0.1.1"
   catalog: https://skills.danicat.dev
 ---
 
@@ -72,7 +72,7 @@ Collect replies from every participant (or explicitly note unresponsive particip
 - Wait reactively until all replies arrive and record them in your private scratch ledger.
 
 ### Phase 3: Share the full board and collect proposed Actions
-- Synthesize all Phase 1 and Phase 2 inputs into one grouped fleet board showing **consensus frequency** (for example, `9/9 unanimous` vs. `3/9 recurring` vs. `1/9 isolated`) without pre-deciding solutions.
+- Synthesize all Phase 1 and Phase 2 inputs into one grouped **internal** fleet board showing consensus frequency (for example, `9/9 unanimous` vs. `3/9 recurring` vs. `1/9 isolated`) without pre-deciding solutions. Keep these raw vote tallies strictly internal to Phase 3 grouping; never copy vote fractions into the Phase 4 human-facing report.
 - Broadcast the **full synthesized board** back to every participant so each agent sees the whole fleet's perspective before proposing fixes.
 - Ask each participant for **2 to 4 concrete, outcome-oriented proposed Actions** informed by the full board.
 - Wait reactively until all replies arrive.
@@ -84,7 +84,19 @@ Collect replies from every participant (or explicitly note unresponsive particip
   3. **Cross-org requests** (dependencies owned by peer teams)
   4. **Repo-specific carryovers** (localized fixes per project)
 - **Close the alignment loop:** Broadcast the final consolidated action list back to all participating agents so every session leaves with the same shared picture.
-- **Report to the human:** Present a compact visual retro board (such as an inline widget, clean diagram, or concise table), an executive summary of top consensus themes, and clear decisions/next steps awaiting approval (aligned with `agent-comms-guidelines`).
+- **Report to the human (and publish any requested `retro.md` / board artifact):** Follow the Phase 4 report quality contract below (aligned with `plain-english` and `agent-comms-guidelines`).
+
+#### Plain-English and visual report quality (Phase 4 contract)
+
+Apply these four rules to **both** the human chat summary and any published `retro.md` or board artifact:
+
+1. **Apply `plain-english` rigorously:** Lead with a verdict-first **Executive Summary** (2 to 4 tight sentences), use concrete active verbs, explain any unfamiliar term briefly on first mention (zero assumed context), and cut AI filler or throat-clearing openers.
+2. **Zero implementation leaks:** Never dump commit SHAs, CLI flags, package paths, internal function or variable names, file modes, or raw code ticks into human-facing retrospective prose unless a specific human decision directly hinges on them.
+3. **Zero vanity metrics or leaked vote fractions:** Strip standalone timings, activity/motion counts (such as `"10+ refinements"`, `"38 skills"`, or `"23s CI"`), and raw vote tallies (`4/5`, `2/5`) from the published report. Consensus counts belong strictly to Phase 3's internal synthesis board for grouping, never sprinkled across Phase 4 output.
+4. **Scannable visual tables with non-anonymous attribution:** Prefer compact Markdown tables with short cell values and plain actor names (no `@` prefix) over dense bullet paragraphs:
+   - **What Went Well:** `Highlight | Why It Mattered | Raised By`
+   - **What Didn't Go So Well:** `Friction | Impact | Raised By`
+   - **Proposed Actions:** `Priority | Action | Owner` (using plain `High`, `Medium`, or `Low` priority labels)
 
 ---
 
