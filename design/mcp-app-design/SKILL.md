@@ -1,177 +1,210 @@
 ---
 name: mcp-app-design
 description: >
-  Language-agnostic design language, decision trees, user-journey contracts,
-  workspace-isolation, accessible dark mode, and security rules for building
-  Model Context Protocol (MCP) Apps served as interactive ui:// HTML documents.
-  Covers desktop-first zero-wall launches, surface selection, bound vs. unbound
-  $HOME file flows, App AI vs. Host AI routing, two-tier settings, draft
-  recovery, and fail-closed QA. Activate when designing, scaffolding,
-  implementing, or reviewing an MCP App or its server.
+  Language- and brand-agnostic standard for Model Context Protocol (MCP) Apps
+  served as ui:// HTML documents. Covers zero-wall launches, surface choices,
+  100% UI-to-AI tool parity, live state sync, bound vs. unbound $HOME files,
+  App AI vs. Host AI handoffs, Light/Dark overrides, settings, error copy,
+  security, and fail-closed QA. Use when designing, building, or auditing an
+  MCP App.
 license: Apache-2.0
 metadata:
   category: design
-  tags: "ui, architecture, workspaces, security, design-language, accessibility"
+  tags: "ui, architecture, workspaces, security, design-language, accessibility, tool-parity"
   author: Daniela Petruzalek (daniela@danicat.dev)
-  version: "0.3.2"
+  version: "0.4.0"
   catalog: https://skills.danicat.dev
 ---
 
 # MCP App design
 
-An **MCP App** is a Model Context Protocol (MCP) tool that serves an interactive HTML document (`ui://` resource, media type `text/html;profile=mcp-app`) inside a sandboxed host iframe.
+An **MCP App** is a Model Context Protocol (MCP) tool that serves an interactive HTML document (`ui://`, media type `text/html;profile=mcp-app`) inside a sandboxed host iframe.
 
-This skill defines the **language-agnostic design language, user experience, and opinionated behavioural contracts** for MCP Apps. Keep every rule independent of programming language, framework, or product brand.
+This standard defines **language- and brand-agnostic UX, tool parity, and security rules** for MCP Apps.
 
-* **Non-UI and CLI-only plugins:** Plugins without an MCP App UI inherit only the packaging, read-only `${PLUGIN_ROOT}` / `${PLUGIN_DATA}`, and local path-safety rules; skip UI layout zones, `ui://` rules, and App AI screens.
+* **Non-UI and CLI-only plugins:** Follow only packaging, read-only `${PLUGIN_ROOT}` / `${PLUGIN_DATA}`, and local path-safety rules. Skip UI zones, `ui://` rules, and App AI screens.
 
 ---
 
-## 0. Confirm identity, subtract first, and open zero-wall
+## 0. Core launch rules
 
-Before designing or aligning a plugin, lock three choices and obey the **Desktop-First Zero-Wall Default**:
+Lock four choices before coding:
 
-1. **Single primary surface:** Commit to one primary surface (Global, Side panel, Inline widget, or separate File viewer).
-2. **AI model (canonical terminology):** Choose **Host AI** (IDE conversation agent via Zone 4 Send/Attach), **App AI** (independent plugin AI configured lazily in Settings `⌘,`), both, or pure non-AI. **Never** use `"Local AI"`, `"Local Gemini"`, or `"Local Fix"` in UI copy or docs, as those mislead users into expecting local/open-weights models.
-3. **Subtract first:** List any legacy surfaces, modal walls, redundant panels, or extra setup skills to remove before adding features.
-4. **Desktop-first zero-wall default:** Never block launch behind a Connect Workspace wall or a Configure App AI gate. Calling the entrypoint with `{}` must open an immediately usable interface right away.
+1. **One primary surface:** Pick Global, Side panel, Inline widget, or a separate File viewer.
+2. **Exact AI labels:** Call the IDE chat agent **Host AI** and plugin-owned backend AI **App AI** (configured lazily in Settings `⌘,`). Never write `"Local AI"`, `"Local Fix"`, `"coding agent"`, or `"Configure AI support"`.
+3. **Subtract first:** Cut extra surfaces, launch walls, redundant panels, and per-plugin setup skills before adding features.
+4. **Open zero-wall on `{}`:** Never block launch behind a Connect Workspace screen or an App AI auth gate. Calling the entrypoint with `{}` opens a working view right away (honoring optional size or tab params). If opened outside an MCP host, show a plain standalone notice instead of blank loaders.
 
 ---
 
 ## 1. Architecture decision trees
 
-Use these four decision trees to lock surface, scope, unbound behaviour, and AI routing before writing code.
-
-### Surface selection (Global vs. Side panel vs. Inline vs. File viewer)
+### Surface choice
 
 ```mermaid
 flowchart TD
     Start["Task Scope"] --> SingleTurn{"One-turn card in chat?"}
     SingleTurn -->|Yes| Inline["Inline widget (no entrypoint, <= 450 px)"]
-    SingleTurn -->|No| ByExt{"Triggered by file extension?"}
+    SingleTurn -->|No| ByExt{"Opened by file extension?"}
     ByExt -->|Yes| FileView["Separate file viewer (file entrypoint)"]
     ByExt -->|No| CrossProj{"Cross-project or detached from chat?"}
     CrossProj -->|Yes| Global["Global app (global entrypoint, no chat dock)"]
     CrossProj -->|No| SidePanel["Side panel app (aux_pane, 380-500 px, 4 zones)"]
 ```
 
-### Bound vs. Unbound scope (single-file vs. workspace model)
+### Bound vs. unbound scope
 
 ```mermaid
 flowchart TD
     Launch["Launch entrypoint"] --> HasWS{"Explicit workspace passed?"}
-    HasWS -->|Yes| Bound["Bound mode: strictly confined to workspace/worktree"]
-    HasWS -->|No| Unbound["Unbound mode: open immediately (zero wall)"]
-    Unbound --> AppKind{"Single-file/creative vs. repo-runner?"}
-    AppKind -->|"Creative / document app"| Scratch["scratch-resource + $HOME Open/Save via MCP server"]
-    AppKind -->|"Repo-runner / build tool"| Preview["readonly-preview + safety envelope (no repo writes)"]
-    Unbound -.->|"User clicks Zone 1 Bind icon"| Handshake["Lock UI (inert + Cancel) -> bind_token or bind_error"]
+    HasWS -->|Yes| Bound["Bound mode: confined to workspace/worktree"]
+    HasWS -->|No| Unbound["Unbound mode: open right away (zero wall)"]
+    Unbound --> AppKind{"App kind?"}
+    AppKind -->|"Creative / doc app"| Scratch["scratch-resource + $HOME Open/Save via MCP"]
+    AppKind -->|"Repo-runner / build tool"| Preview["readonly-preview (no repo writes)"]
+    AppKind -->|"Multi-mode panel"| Hybrid["Pair both modes under one Zone 1 Bind icon"]
+    Unbound -.->|"User clicks Zone 1 Bind"| Handshake["Lock UI (inert + Cancel) -> bind_token or bind_error"]
 ```
 
 ### App AI vs. Host AI routing
 
 ```mermaid
 flowchart TD
-    Action["User triggers AI action"] --> Who{"Needs repo/multi-file chat reasoning?"}
+    Action["User triggers AI action"] --> Who{"Needs repo or multi-file reasoning?"}
     Who -->|Yes| HostAI["Host AI: Zone 4 Attach / Send (IDE agent)"]
     Who -->|No| AppAI["App AI: Zone 2 or Global trigger (plugin backend)"]
-    AppAI --> HasCreds{"App AI credentials configured?"}
-    HasCreds -->|Yes| RunAppAI["Run App AI -> stage reversible preview (Accept/Reject)"]
-    HasCreds -->|No| LazyPrompt["Open Configure App AI lazily (Enterprise/ADC or API Key)"]
+    AppAI --> HasCreds{"App AI credentials ready?"}
+    HasCreds -->|Yes| RunAppAI["Run App AI -> preview or background job"]
+    HasCreds -->|No| LazyPrompt["Open Configure App AI lazily (ADC or API Key)"]
 ```
 
-* **Handle empty `{}` launches:** Make every entrypoint argument optional so `{}` opens a working view immediately.
-* **Keep inline widgets compact and native:** Ship a native `ui://` inline tool (never ad-hoc HTML embeds), set `prefersBorder: false`, keep at most one compact control row with no nested scroll boxes, and emit `ui/notifications/size-changed` promptly.
-* **Isolate `file` viewers on a separate tool:** Never combine `file` and `aux_pane` on one tool. Save edits eagerly because file viewer tabs destroy immediately on close (see [references/antigravity-host.md](references/antigravity-host.md)).
+* **Inline widgets:** Ship a native `ui://` inline tool (never raw HTML embeds), set `prefersBorder: false`, keep at most one control row with no inner scroll boxes, and emit `ui/notifications/size-changed` within `100 ms`.
+* **File viewers:** Put `file` on its own tool (never mixed with `aux_pane`). Save edits eagerly because file viewer tabs destroy right when closed (see [references/antigravity-host.md](references/antigravity-host.md)).
 
 ---
 
-## 2. Side panel architecture
+## 2. Side panel layout and Host AI handoffs
 
 ### Four interaction forms
 
-1. **Form 1 (Host AI operates the app):** The host agent calls a tool to update the open pane in place.
-2. **Form 2 (User collaborates with Host AI):** Gate Zone 4 on advertised host chat capabilities. Keep **Send** (`⌘↵`, immediate `ui/message`, checking response error flags) and **Attach** (`⇧⌘↵`, `ui/update-model-context` with an **Attached** banner and **Clear** button) distinct; never pass identical text to both.
-3. **Form 3 (Direct local edit):** Local edits, previews, and deterministic checks with zero AI calls.
-4. **Form 4 (Optional App AI):** Fast, focused AI edits run by the plugin backend using its own credentials (prompted lazily on first click). Stage output as a reversible preview (`Accept` / `Reject` or one atomic undo step) and save accepted edits to disk immediately.
+1. **Form 1 (Host AI drives the app):** Host AI calls model-visible tools to update server state and refresh the open pane in place.
+2. **Form 2 (User collaborates with Host AI):** Gate Zone 4 on host chat capabilities. Keep **Send** (`⌘↵`, `ui/message`) and **Attach** (`⇧⌘↵`, `ui/update-model-context` with chip `label` metadata and an **Attached / Clear** banner) distinct. Never pass identical text to both.
+3. **Form 3 (Direct local edits):** Local edits and checks with zero AI calls.
+4. **Form 4 (Optional App AI):** Plugin-backend AI configured lazily on first click.
+   * **Reversible edits:** Stage edits to user-authored content (docs, canvases, assets) as `Accept` / `Reject` previews or one atomic undo step, saving accepted edits right away. Background metadata jobs (summaries, tags) may write derived fields directly.
+   * **Cancellable runs:** Any App AI call over `5 s` (Global or Side panel) needs a working `Cancel` button, using a polled background job when runs can near the `60 s` tool ceiling.
 
 ### Four-zone layout (`380` to `500 px` wide)
 
-* **Zone 1 (Top header):** App icon, bare target name (`proposal.md`, `hero.psd`, or `Untitled`), primary mode buttons, compact **Bind** icon (when unbound or showing linked-worktree branch icon), and **Settings (`⌘,`)**. Keep raw metrics and shorthand tags (`wt`) out of the header.
-* **Zone 2 (Contextual strip):** Active tool options (Form 3) and **every Form 4 App AI helper**. Collapse in read-only modes.
-* **Zone 3 (Primary stage):** Main canvas, editor, or viewport. Open pickers and inspectors as inline drawers, not popups.
-* **Zone 4 (Agent Dock):** Reserved strictly for Form 2 (**Attach** and **Send** to **Host AI**); keep **App AI** out. Set `"hideFloatingComposer": true` on `aux_pane`.
+* **Zone 1 (Header):** `App icon` · `bare target name` (`proposal.md`, `hero.psd`, or `Untitled`) · `optional compact file actions` (`New`/`Open`/`Save`) · `mode buttons` · `Bind icon` (unbound) or `branch icon` (with opaque `repo · branch` tooltip on linked worktrees) · `Settings (⌘,)`. Keep raw metrics, `wt` tags, and duplicate workspace pills out. Use CSS `@container` queries, never `@media` viewport breakpoints.
+* **Zone 2 (Contextual strip):** Active local options (Form 3) and **all Form 4 App AI buttons**. Collapse in read-only views.
+* **Zone 3 (Stage):** Main canvas, editor, or viewport. Open pickers as inline drawers, not popups. Provide a local create fallback if `+ New` normally sends `ui/message` and chat is unavailable.
+* **Zone 4 (Agent Dock):** Strictly Form 2 (**Attach** and **Send** to **Host AI**). Keep App AI out and set `"hideFloatingComposer": true` on `aux_pane`.
 
-### Plain-text message envelope (`ui/message`)
+### Distinct `Attach` vs. `Send` payloads (plain text, zero Markdown)
 
-Omit raw Markdown (`###`, `**`, triple backticks) and format programmatic turns cleanly:
+Format plain-text lines cleanly (`File:`, `Worktree:` only for linked worktrees, `Resource:`, `Target:`, `Context:`):
 
-```text
-[<App Name> · <Context Type>]
-<Optional user note>
-File: <relative or canonical path>
-Worktree: <branch name> (linked)   # Include ONLY for linked worktrees
-Resource: <optional mcp resource uri>
-Target: <optional selection, layer, or line range>
-Context: <concise structured summary>
-```
+| Control | Wire method | Example payload |
+| :--- | :--- | :--- |
+| **Attach (`⇧⌘↵`)** | `ui/update-model-context` (+ chip `label`) | `[App · Context]`<br>`File: docs/guide.md`<br>`Target: Section 2 (lines 40-62)`<br>`Context: Active draft attached for reference.` |
+| **Send (`⌘↵`)** | `ui/message` (check error flag) | `[App · Request]`<br>`Tighten the opening paragraph for clarity.`<br>`File: docs/guide.md`<br>`Target: Section 2 (lines 40-62)` |
 
 ---
 
-## 3. Bound vs. Unbound files, Bind rejection, and Draft recovery
+## 3. 100% UI-to-AI tool parity and live state sync
 
-Read [references/user-journeys.md](references/user-journeys.md) for complete step-by-step flows across all four surfaces.
+Read [references/tool-parity.md](references/tool-parity.md) for full patterns and the copy-ready 1:1 parity table.
 
-* **Unbound `$HOME` Open/Save (no `<a download>`):** In unbound mode, creative/document apps browse, open, and save files under `$HOME` through the local MCP server (with symlink and OS credential-dir containment) and display the **real saved filesystem path**. **Never** rely on `<a download>` inside sandboxed webviews. In bound mode, keep file access strictly inside the active workspace or linked Git worktree.
-* **Unbound degraded modes:** Creative/document apps use `scratch-resource` mode (writable blank draft + scratch MCP resource handoff to **Host AI**). Repo-runner/build apps use `readonly-preview` mode with a clear safety envelope (inspect safely, no repo mutations until bound).
-* **Explicit Bind rejection (`bind_error`):** Clicking the compact Zone 1 Bind icon locks interactive controls (`inert`) with a visible **Cancel** action while requesting a single-use `bind_token`. If the conversation has no active workspace, the host agent immediately replies with `bind_token` + `bind_error` so the UI unlocks right away with an inline notice instead of spinning.
-* **Draft recovery (STD-1 & STD-2):** Never block launch with a recovery modal. Show a non-intrusive inline toolbar banner (`Open draft` / `Dismiss`) scoped to `<workspace>/.<app>/drafts/` when bound (**STD-1**) and `${PLUGIN_DATA}/drafts/` when unbound (**STD-2**).
-* **Stateless per-request server:** Hold zero process-global active-workspace state, skip deprecated `roots/list`, keep `tools/list` and `resources/list` worktree-agnostic, and accept explicit optional `workspace` and `target` on every call. Global apps stay read-only on linked worktrees by default.
+### Tool visibility matrix
 
----
+Share one backend handler between the UI and model-visible tools so behavior never drifts:
 
-## 4. Visual accessibility, Two-Tier Settings, and runtime rules
+| Action bucket | Visibility | Rule |
+| :--- | :--- | :--- |
+| **Core data & workflow actions** (list, search, read, create, edit, delete, schedule, analytics, drafts, export, jobs) | **Model + App** | Always expose to Host AI. Require a preview step + explicit `confirmed: true` on destructive actions (permanent delete, worktree removal, bulk purge). |
+| **Non-secret settings & AI readiness** (`get`, `set`, `reset`, `list_models`, `test_model`) | **Model + App** | Expose non-secret config plus secret-free `auth: { configured, backend }` so Host AI can check readiness before calling App AI tools. |
+| **Specialized App AI pipelines** (media, research, batch runs) | **Model + App** (when headless/automation needs them) or **App-only** | Keep secrets out of model tools. Fail fast pointing to Settings -> **Configure App AI** when unconfigured. |
+| **Credentials, bind tokens, & client gestures** (auth writes, upload tokens, `bind_token` wait, pan/zoom/fit, live mic, clipboard, file picker, image proxy) | **App-only (`app_*`)** | Mark `visibility: ["app"]` **and** gate on `io.modelcontextprotocol/ui`. |
 
-1. **Accessible Dark Mode (WCAG 2.2 AA + Material Design 3) & opaque surfaces:**
-   * **Separate System mode from explicit Light/Dark overrides:** Apply host CSS theme tokens on connect and `host-context-changed` (with fallbacks) **only when the app is following the host theme (System mode)**. When the user selects an explicit Light or Dark override inside the app, ignore incoming host theme tokens and clear any mismatched host inline CSS variables on `:root` so a Light host never overwrites dark surfaces or breaks text contrast (and vice versa).
-   * Use elevated dark neutral surfaces (`#181A20` to `#282C36`, never pure `#000` chrome with dim icons) and desaturated accents in Dark Mode.
-   * Enforce **`>= 4.5:1`** text contrast (including secondary/metadata text and banners) and **`>= 3:1`** non-text UI contrast (icons, input borders, swatches, focus rings).
-   * Back floating tooltips with 100% opaque inverse colours (`#f8fafc` on `#18181b` in Light; reversed in Dark), and derive elevated drawer surfaces (`--ui-surface-highest`) from opaque `--ui-surface`, never translucent tokens.
-   * Isolate floating overlays, tooltips, and menus inside Shadow DOM roots (or scoped overlay roots) so document or canvas styles never bleed into app chrome.
-2. **Icons, clean UI copy, and container layout:** Draw inline `24x24` (`1.75px` stroke) monochrome SVG icons with zero OS emojis. Enforce three copy rules: zero design-spec meta-commentary (`Layer 1`, `Read-Only`, `mode 0600`), zero volunteered plumbing/internals, and zero vanity metrics. Use CSS `@container` queries (not viewport breakpoints), unique inline SVG `<filter>`/`<linearGradient>` IDs, and `overflow: visible`.
-3. **One Settings dialog with Two-Tier Settings + lazy App AI auth:** Reserve native `<dialog closedby="any">` strictly for Settings (with a backdrop-click fallback where unsupported). Keep folder pickers and document actions out of Settings, never bucket two distinct options into one control, and expose:
-   * **General settings (`${PLUGIN_DATA}/settings.json`):** User-level defaults across sessions (never secrets).
-   * **Workspace overrides (`<workspace>/.<app>/settings.json`):** Per-workspace settings visible alongside General with per-key override indicators and reset controls (never secrets; linked worktrees inherit repository identity).
-   * **App AI credentials (`${PLUGIN_DATA}/.env`, `0600`):** Isolated, concurrency-safe in-process hot reload without mutating process-global env, plus `<plugin> setup auth` CLI and a 1-line `rules/AGENTS.md` rule (no `skills/setup-ai/SKILL.md` or setup chips). Show an **App AI Authentication** card in Settings opening the 2-tab **Configure App AI** screen (also opened lazily on first App AI click; never auto-closes before **Continue**). See [references/auth-and-security.md](references/auth-and-security.md).
-4. **Save eagerly, single-file bundle, and read-only `${PLUGIN_ROOT}`:** Persist edits eagerly (hosts unload iframes without teardown warnings), guard concurrent agent/human edits, inline all CSS/JS into one HTML file without unapproved CDNs, return plain-text `content` for CLI parity, and treat `${PLUGIN_ROOT}` as **strictly read-only** (all runtime writes and binary caches go under `${PLUGIN_DATA}`; see [references/antigravity-host.md](references/antigravity-host.md)).
+* **Compact tool surface:** Prefer **4 to 8 action-multiplexed tools** (`<app>_<domain>(action: ...)`) plus `open_<app>`, or small verb-noun CRUD tools (`add|update|delete_<entity>`). Prefix UI-only tools with `app_*`.
+* **Reverse parity:** When an AI tool gains richer options before the UI does, either add matching UI controls or note the gap explicitly.
+* **MCP over CLI:** In hybrid CLI+MCP plugins, agents call model-visible MCP tools by default so open views and running jobs stay in sync. Reserve CLI commands for scripts or cron.
 
----
+### State registry and live UI-to-server sync
 
-## 5. Security non-negotiables and fail-closed QA
-
-Read [references/auth-and-security.md](references/auth-and-security.md) for full confinement, CSP, and loopback hardening rules.
-
-1. **Zero secrets in model output, chat, iframes, or settings JSON:** Never place keys/tokens in `CallToolResult.content`, chat transcripts, iframes, or `settings.json`.
-2. **Gate sensitive app-only tools on UI capability:** Mark UI-only, App AI, and token tools `visibility: ["app"]` **and** verify `io.modelcontextprotocol/ui` on `initialize`.
-3. **Gesture-only chat bridge and escaped text:** Fire `ui/message` and `ui/update-model-context` strictly inside direct user click/keystroke handlers; render untrusted text safely (never raw HTML).
-4. **Strict path confinement, CSP, and loopback servers:** Keep `default-src 'none'` CSP, prefer OS/runtime kernel-enforced root confinement (blocking real OS credential stores like `.ssh`, `Library/Keychains`), and bind any loopback server strictly to `127.0.0.1` with strict `Host` validation, an automatic per-session token (iframe memory only), and `Access-Control-Allow-Origin: *`.
-5. **Programmatic tool parity for automated QA and co-editing:** Because embedded MCP App webviews live inside sandboxed IDE iframes, any MCP App intended for automated agent-driven QA or full **Host AI** co-editing MUST expose programmatic MCP tools mirroring core human actions against canonical server-owned state rather than trapping state exclusively in client-side click handlers. Apps exposing this parity support automated QA cleanly, while client-only visual gestures remain human-guided.
-6. **Fail-closed real-Chromium QA:** Run automated Playwright checks in real Chromium covering Light and Dark mode WCAG contrast (`>= 4.5:1` text, `>= 3:1` non-text), including explicit Dark Mode while the host runs in Light Mode, narrow panel widths, unbound `$HOME` open/save, `bind_error` rejection, draft recovery, and zero console/page errors. Fail closed on missing browsers or failing checks; never silently skip.
+1. **Per-workspace state registry:** Never hold one process-global singleton canvas or workspace. Key canonical in-memory state by explicit `workspace` (or document ID) in a bounded registry and pass that key on every call.
+2. **Concurrent edit merge:** Track a monotonic integer `revision` (plus `updatedAt`) under a server lock. UI saves pass `baseRevision` and deletion tombstones so concurrent AI additions merge without wiping human edits or reviving deletions.
+3. **Dual-path live refresh (data AND settings):**
+   * Calling `open_<app>(...)` refreshes an open pane **in place** without flashing a full-screen loader.
+   * Run a lightweight visibility-gated revision sync (`app_sync_*`) carrying **both data and settings revisions** so headless edits and `update_settings` apply live in manually opened tabs. Pause while the user types or saves, and show a calm reconnect notice on failure (never empty `.catch(() => {})`).
 
 ---
 
-## 6. Pre-ship checklist
+## 4. Bound vs. unbound files, Bind rejection, and draft recovery
 
-- [ ] **Zero-wall desktop default:** `{}` opens immediately usable with no Connect Workspace or Configure App AI launch wall; App AI prompts lazily on first click and uses strictly **App AI** / **Host AI** labels (never `"Local AI"` / `"Local Fix"`).
-- [ ] **Surface, unbound & Bind contracts:** Single primary surface locked, unbound uses `scratch-resource` (`$HOME` Open/Save via MCP server, zero `<a download>`) or `readonly-preview`, Zone 1 Bind locks with `inert` + Cancel and handles `bind_error` immediately, and `rules/AGENTS.md` enforces exact workspace binding/rejection.
-- [ ] **Two-tier Settings & draft recovery:** One `<dialog closedby="any">` Settings modal separates General (`${PLUGIN_DATA}/settings.json`) and Workspace (`<workspace>/.<app>/settings.json`) with zero secrets; draft recovery uses an inline banner (`Open draft` / `Dismiss`) scoped to `<workspace>/.<app>/drafts/` (bound) or `${PLUGIN_DATA}/drafts/` (unbound).
-- [ ] **Accessible Dark Mode & isolation:** Host theme tokens applied only in System mode (mismatched host inline CSS variables cleared or ignored under explicit Light/Dark overrides), `#181A20`-`#282C36` dark surfaces, `>= 4.5:1` text / `>= 3:1` non-text contrast verified in real Chromium (including Dark Mode while the host is running in Light Mode), opaque tooltips and `--ui-surface-highest`, Shadow-DOM overlay isolation, `@container` layout, `24x24` SVG icons, zero OS emojis.
-- [ ] **Security, packaging, tool parity & fail-closed QA:** `io.modelcontextprotocol/ui`-gated app-only tools, zero secrets in chat/iframe/settings, programmatic MCP tool parity for server-owned state (when supporting automated QA or full Host AI co-editing), read-only `${PLUGIN_ROOT}` (no `PLUGIN_ROOT`/`PLUGIN_DATA` in `mcp_config.json` `env`, binaries in `${PLUGIN_DATA}/bin/`), loopback `127.0.0.1` + strict `Host` + per-session token + `ACAO: *`, and fail-closed real-Chromium Playwright QA passing.
+Read [references/user-journeys.md](references/user-journeys.md) for complete surface flows.
+
+* **Unbound `$HOME` Open/Save:** Creative apps browse, open, and save under `$HOME` via the local MCP server (never `<a download>`) and show the **real saved path**. Bound mode confines file access strictly to the active workspace or linked Git worktree.
+* **Unbound modes:** Creative apps use `scratch-resource` (blank draft + scratch MCP resource URI); repo-runners use `readonly-preview`; multi-mode panels may pair both under one Zone 1 Bind icon.
+* **Fast Bind rejection (`bind_error`):** Clicking **Bind** locks controls (`inert`) with **Cancel** and sends a single-use `bind_token`. With no active workspace, the host agent replies right away with `bind_token` + `bind_error` so the UI unlocks with an inline notice instead of timing out.
+* **Draft recovery (`STD-1` / `STD-2`):** Show an inline toolbar banner (`Open draft` / `Dismiss`) scoped to `<workspace>/.<app>/drafts/` (bound) or `${PLUGIN_DATA}/drafts/` (unbound). Never pop a blocking modal on launch.
+* **Stateless routing:** Skip `roots/list`; keep `tools/list` and `resources/list` worktree-agnostic. Global apps stay read-only on linked worktrees by default.
+
+---
+
+## 5. Light/Dark overrides, Settings, and error copy
+
+### Accessible Light and Dark Mode (WCAG 2.2 AA)
+
+* **`System | Light | Dark` in every app:** Every MCP App (AI or non-AI, Global or Side panel) exposes a Theme picker labeled **`System`**, **`Light`**, and **`Dark`** (never `"Host"` or `"Follow Host"`).
+* **Isolate explicit overrides:** Apply host `ctx.styles.variables` and `ctx.styles.css` **only in `System` mode**. Under explicit **Light** or **Dark** (including after async preference load), ignore host theme updates and strip prior host inline `--color-*` variables from `:root.style`.
+* **Elevated surfaces and contrast:** Use `#181A20` to `#282C36` neutral dark surfaces. Hold **`>= 4.5:1`** text contrast (pair accent fills with `--ui-on-accent`) and **`>= 3:1`** non-text contrast (never dim active icons to `opacity: 0.45`).
+* **Opaque Shadow-DOM overlays:** Mount floating tooltips (`#f8fafc` on `#18181b` in Light; reversed in Dark), HUDs, and `--ui-surface-highest` drawers as opaque surfaces inside Shadow DOM. Replace native `title="..."` attributes with opaque tooltips.
+* **Icons and layout:** Inline `24x24` (`1.75px` stroke) monochrome SVGs, unique `<filter>`/`<linearGradient>` IDs, `overflow: visible`, zero OS emojis, and CSS `@container` queries.
+
+### Settings contract (Global Single-Tier vs. Side Panel Two-Tier)
+
+Use one `<dialog closedby="any">` Settings modal (one concept per card; never `&` headings like `"Models & Paths"`):
+
+1. **Match tiers to surface:** Side panels show **General** (`${PLUGIN_DATA}/settings.json`) and **This Workspace** (`<workspace>/.<app>/settings.json`) with override badges and resets. Global apps show **General** only and omit the workspace bar.
+2. **One canonical file and save model:** Store all non-secret settings in `${PLUGIN_DATA}/settings.json` (never split into `preferences.json` or drift UI vs. tool keys; zero secrets). Pick either **all eager-save** (show `"Saved"` only after an edit) or **one bottom Save bar**; never stack multiple Save buttons or hide side effects behind toggles.
+3. **Lazy App AI auth (`${PLUGIN_DATA}/.env`, `0600`):** Hot-reload credentials into an isolated in-process store. Ship `<plugin> setup auth` CLI plus a 1-line `rules/AGENTS.md` rule (no `skills/setup-ai/SKILL.md`). Show an **App AI Authentication** card opening the 2-tab **Configure App AI** screen (also opened lazily on first App AI click; never auto-closes before **Continue**). See [references/auth-and-security.md](references/auth-and-security.md).
+
+### Actionable plain-English errors and toasts
+
+* **Explicit tones:** Pass `info`, `success`, `warning`, or `danger` explicitly. Never guess toast tone with regex on message text.
+* **Cause + next step:** State what failed, why, and the recovery step (no dead-end `"Copy failed"` or `"Unexpected error"`).
+* **Zero plumbing leaks:** Keep raw OS errors, RPC names (`ui/message`), internal block IDs, API enums, HTTP headers, wrong-OS names (`"Finder"` on Linux/Windows), `launchd`, `mode 0600`, `"Layer 1"`, `"scratch sessions"`, and raw stack traces out of visible chrome.
+
+---
+
+## 6. Security rules and two-tier fail-closed QA
+
+Read [references/auth-and-security.md](references/auth-and-security.md) for full hardening details.
+
+1. **Zero secrets in model output, chat, iframes, or settings JSON.**
+2. **Gate sensitive `app_*` tools on `io.modelcontextprotocol/ui`** in addition to `visibility: ["app"]`.
+3. **Gesture-only chat bridge and escaped text:** Fire `ui/message` and `ui/update-model-context` only inside direct user click/key handlers; never render untrusted HTML.
+4. **Confinement, CSP, read-only `${PLUGIN_ROOT}`, and loopback HTTP:** Keep `default-src 'none'` CSP, prefer kernel-enforced roots (blocking `.ssh`, `Library/Keychains`), treat `${PLUGIN_ROOT}` as **strictly read-only** (runtime writes and binary caches go under `${PLUGIN_DATA}`), and bind any loopback server to `127.0.0.1` with strict `Host` checks, a per-session token (iframe memory only), and `Access-Control-Allow-Origin: *`.
+5. **Two-tier fail-closed QA:**
+   * **Tier 1 (CI, browser-free):** Bundle checks, manifest validation, unit tests, server confinement/parity tests, and zero-secret checks on every push.
+   * **Tier 2 (Pre-ship, real Chromium Playwright, fail-closed):** Assert WCAG `>= 4.5:1` / `>= 3:1` contrast across System Light, System Dark, and **explicit Light/Dark overrides under opposite-theme host CSS injection**, plus narrow `@container` layouts, `$HOME` Open/Save, `bind_error`, draft recovery, and zero console/page errors. Never silently skip Tier 2.
+
+---
+
+## 7. Pre-ship checklist
+
+- [ ] **Zero-wall launch & canonical copy:** `{}` opens usable right away; uses **App AI**, **Host AI**, **Configure App AI**, and **System**; explicit toast tones and plain recovery copy.
+- [ ] **100% UI-to-AI tool parity & live sync:** Completed 1:1 parity matrix (see [references/tool-parity.md](references/tool-parity.md)), per-workspace state registry, and dual-path live refresh for data and settings.
+- [ ] **Files, Bind, Settings, & drafts:** `$HOME` Open/Save via MCP (no `<a download>`), Zone 1 Bind (`inert` + Cancel + `bind_error`), Single-Tier (Global) or Two-Tier (Side panel) `settings.json` with one save model, secret-free `auth` readiness in `get_settings`, and inline draft banners (`STD-1`/`STD-2`).
+- [ ] **Theme isolation & security:** Explicit Light/Dark strips host inline CSS vars and `ctx.styles.css`, `#181A20`-`#282C36` dark surfaces, opaque Shadow-DOM tooltips/HUDs, `io.modelcontextprotocol/ui`-gated `app_*` tools, read-only `${PLUGIN_ROOT}` (`${PLUGIN_DATA}/bin/` cache), and Tier 1 + Tier 2 QA passing.
 
 ---
 
 ## Detailed references
 
-* **Surface user journeys:** [references/user-journeys.md](references/user-journeys.md) (desktop-first unbound/bound flows, `bind_error` handshake, draft recovery, and AI vs. non-AI journeys across all 4 surfaces).
-* **Auth and security playbook:** [references/auth-and-security.md](references/auth-and-security.md) (`${PLUGIN_DATA}/.env`, lazy **Configure App AI**, isolated hot reload, `<plugin> setup auth`, path confinement, CSP, loopback HTTP, and Shadow-DOM isolation).
-* **Antigravity host contract:** [references/antigravity-host.md](references/antigravity-host.md) (extensions, host limits, `antigravity-file://` `10 MiB` contract, `v2.41.0+` inline policy, read-only `${PLUGIN_ROOT}` vs. `${PLUGIN_DATA}`, compiled-binary distribution, and fail-closed Chromium QA).
+* **Tool parity & live sync:** [references/tool-parity.md](references/tool-parity.md)
+* **Surface user journeys:** [references/user-journeys.md](references/user-journeys.md)
+* **Auth, Settings, & security:** [references/auth-and-security.md](references/auth-and-security.md)
+* **Antigravity host contract:** [references/antigravity-host.md](references/antigravity-host.md)

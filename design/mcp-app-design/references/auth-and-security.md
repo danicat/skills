@@ -1,118 +1,109 @@
-# Authentication, Two-Tier Settings, and security playbook
+# Authentication, Settings, Error Copy, and Security Playbook
 
-Use this guide when a plugin provides **App AI** (independent plugin AI credentials separate from **Host AI**) or when auditing settings, filesystem confinement, UI isolation, and loopback server boundaries.
+Use this guide when adding **App AI** credentials, building Settings and error banners, or auditing filesystem confinement, UI isolation, and loopback server boundaries.
 
-Standardize strictly on **App AI** (plugin backend credentials configured lazily in Settings `⌘,`) vs. **Host AI** (IDE conversation agent via Zone 4). Never use `"Local AI"`, `"Local Gemini"`, or `"Local Fix"`.
+Use exact labels everywhere: **App AI** (plugin backend credentials configured lazily in Settings `⌘,`) vs. **Host AI** (IDE chat agent via Zone 4). Never use `"Local AI"`, `"Local Fix"`, `"coding agent"`, or `"Configure AI support"`.
 
 ---
 
-## 1. App AI credentials (`${PLUGIN_DATA}/.env`) and Two-Tier Settings
+## 1. Settings and App AI credentials (`${PLUGIN_DATA}/.env`)
 
-### Two-Tier Settings (zero secrets)
+### Settings contract (zero secrets)
 
-Inside the single `<dialog closedby="any">` Settings modal, keep non-secret configuration cleanly separated from credentials across two visible tiers:
+Place all settings inside one native `<dialog closedby="any">` modal (with backdrop-click fallback). Put one concept per card (never glue unrelated sections with `&` such as `"Models & Paths"`), and include a **`System | Light | Dark`** Theme picker in every app (never `"Host"` or `"Follow Host"`):
 
-* **General (`${PLUGIN_DATA}/settings.json`):** User-level defaults shared across sessions and unbound launches.
-* **This Workspace (`<workspace>/.<app>/settings.json`):** Workspace-scoped overrides keyed to the active repository/workspace (linked Git worktrees inherit repository identity). Display per-key override indicators and one-click reset-to-General controls.
-* **Never store secrets** (API keys, bearer tokens, credentials) in either `settings.json` file.
+* **Side panel apps (Two-Tier Settings):**
+  * **General (`${PLUGIN_DATA}/settings.json`):** User defaults across sessions and unbound launches.
+  * **This Workspace (`<workspace>/.<app>/settings.json`):** Project overrides (linked Git worktrees inherit repo identity) with per-key override badges and one-click reset controls.
+* **Global apps (Single-Tier Settings):**
+  * Show **General (`${PLUGIN_DATA}/settings.json`)** only and omit the workspace scope bar cleanly.
+* **One canonical file and key schema:** Store all non-secret settings in `${PLUGIN_DATA}/settings.json`. Never duplicate into `preferences.json` or drift key names between UI controls and model-visible settings tools. Never store secrets in `settings.json`.
+* **One consistent save model:** Use either **all eager-save** (showing `"Saved"` only after an edit, never immediately on dialog open) or **one single bottom Save bar**. Never stack multiple independent `Save` buttons across cards inside one Settings modal, and never run hidden side effects (like saving the open file or starting a background sweep) from a preference toggle without stating it clearly.
 
 ### Single source of truth for App AI (`${PLUGIN_DATA}/.env`)
 
-* **Storage path:** Store **App AI** credentials strictly in `${PLUGIN_DATA}/.env` with owner-only permissions (`mode 0600`). On Antigravity, `${PLUGIN_DATA}` resolves to `~/.gemini/antigravity/plugin_data/<plugin-name>`.
-* **Why `${PLUGIN_DATA}/.env`:** Sandboxed harnesses and GUI-launched host processes do not reliably forward interactive shell environment variables, and `${PLUGIN_ROOT}` is strictly read-only and replaced on plugin updates.
-* **Standard variable names:** For Google GenAI / ADK plugins, use the official SDK variables:
-  * **Enterprise / ADC:** `GOOGLE_GENAI_USE_ENTERPRISE=true`, `GOOGLE_CLOUD_PROJECT`, and `GOOGLE_CLOUD_LOCATION=global`.
-  * **API Key:** `GOOGLE_GENAI_USE_ENTERPRISE=false` and `GEMINI_API_KEY` (or `GOOGLE_API_KEY`).
-  * Apply the same `.env` pattern for any non-Google cloud or third-party API.
-* **Isolated in-process hot reload:** Reload managed credential keys from `${PLUGIN_DATA}/.env` into an isolated, concurrency-safe credential store without mutating process-global environment variables or importing unmanaged keys. Backend switches and key removals take effect immediately without restarting the MCP server. Use zero legacy config-file fallbacks and zero ambient-environment magic (never auto-detect or silently inherit hidden files from other plugins or accounts).
+* **Storage path:** Store **App AI** credentials only in `${PLUGIN_DATA}/.env` (`mode 0600`). Sandboxed hosts do not reliably forward shell env vars, and `${PLUGIN_ROOT}` is strictly read-only.
+* **Standard variable names (Google GenAI / ADK example):**
+  * **Enterprise / ADC:** `GOOGLE_GENAI_USE_ENTERPRISE=true`, `GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION=global`.
+  * **API Key:** `GOOGLE_GENAI_USE_ENTERPRISE=false`, `GEMINI_API_KEY` (or `GOOGLE_API_KEY`).
+  * Use the same `.env` pattern for any other cloud or third-party API.
+* **Isolated in-process hot reload:** Reload managed keys from `${PLUGIN_DATA}/.env` into an isolated, thread-safe store without mutating process-global env vars or reading unmanaged keys. Switches and removals take effect at once with zero restart, zero fallback files, and zero ambient-env magic.
+* **Startup check parity:** Use the exact same credential lookup for startup checks and live calls so Settings never shows a false green badge. Run background pre-warming at startup **only** when lookup does slow network or cloud-metadata I/O; skip pre-warming for instant local `.env` reads.
 
-### Plugin setup scaffolding (cross-platform CLI + thin rule)
+### Lightweight setup scaffolding
 
-Every plugin with **App AI** ships two lightweight pieces alongside the lazy in-app **Configure App AI** screen:
+Every plugin with **App AI** ships two small pieces alongside the lazy in-app **Configure App AI** screen:
 
-1. **Native `<plugin> setup auth` CLI subcommand:** Cross-platform terminal interface supporting `--path` (prints the resolved `${PLUGIN_DATA}/.env` path), `--check` (secret-free status check), `--init` (creates `${PLUGIN_DATA}/.env` `0600`), and `--enterprise <project> --location <loc>`. API key users edit `${PLUGIN_DATA}/.env` directly in their editor using the path and 2-line snippet shown in Tab 2 of **Configure App AI**.
-2. **One-line rule in `rules/AGENTS.md`:** Never ask the user to paste raw API keys into chat; direct **App AI** setup or credential changes to **Configure App AI** (opened lazily when triggering an App AI action and always reachable via **Settings (`⌘,`)**).
+1. **Native `<plugin> setup auth` CLI:** Supports `--path` (prints resolved `.env` path), `--check` (secret-free status), `--init` (creates `.env` with `0600`), and `--enterprise <project> --location <loc>`.
+2. **One-line `rules/AGENTS.md` rule:** Never ask users to paste raw API keys into chat; direct App AI setup to **Configure App AI** (opened lazily on first App AI click and reachable via Settings `⌘,`).
 
-Do **not** ship a per-plugin `skills/setup-ai/SKILL.md` or a `suggestedPrompts` setup chip. Shipping a separate setup skill in every plugin wastes `<skills>` context tokens on every turn.
+Do **not** ship a per-plugin `skills/setup-ai/SKILL.md` or setup prompt chips. Extra setup skills waste context tokens on every turn.
 
-### App-only MCP tool contracts (`_meta.ui.visibility: ["app"]`)
+### App-only auth tool contracts (`visibility: ["app"]`)
 
-Expose these three app-only tools (gated on `io.modelcontextprotocol/ui`) so every plugin follows one predictable wire contract:
+Gate these three UI-only auth tools on `io.modelcontextprotocol/ui`:
 
-* **`app_get_settings`:** Returns General and Workspace settings (with override status), the resolved `.env` path, whether `.env` exists, and structured App AI auth status (`configured`, `backend` as `"gemini_enterprise" | "gemini_api" | "none"`, `source`, `project`, `location`, and a plain-language `detail` string).
-* **`app_configure_enterprise_auth({ project, location })`:** Validates a non-empty `project` (defaulting `location` to `"global"`), writes `${PLUGIN_DATA}/.env` (`0600`), reloads the isolated credential store, rebuilds the live AI client, and returns the refreshed settings payload. Save only: never runs a live network probe or auto-closes the screen.
-* **`app_refresh_auth({ expected_backend })`:** Fails fast if `.env` is missing; reloads the isolated credential store and rebuilds the live AI client; fails fast with a mismatch error if `expected_backend` is provided and differs from the loaded backend; fails fast if credentials are incomplete; and runs a bounded `15 s` live provider verification probe (kept injectable so offline tests stay deterministic).
+* **`app_get_settings`:** Returns General (and Workspace, for Side panels) settings with override flags, resolved `.env` path, whether `.env` exists, and structured secret-free auth status (`configured`, `backend` as `"gemini_enterprise" | "gemini_api" | "none"`, `source`, `project`, `location`, plain `detail`).
+* **`app_configure_enterprise_auth({ project, location })`:** Validates non-empty `project` (default `location: "global"`), writes `${PLUGIN_DATA}/.env` (`0600`), reloads the isolated store, rebuilds the AI client, and returns refreshed settings. Save only: never runs a live network probe or auto-closes.
+* **`app_refresh_auth({ expected_backend })`:** Fails fast if `.env` is missing, incomplete, or mismatches `expected_backend`; reloads the isolated store; rebuilds the AI client; and runs a bounded `15 s` live provider probe (kept injectable for offline tests).
 
-### Lazy `Configure App AI` screen and Settings card (Zero-Wall Default)
+Also expose secret-free `auth: { configured, backend }` in your **model-visible** `get_settings` / `<app>_config` tool so Host AI can check App AI readiness before invoking App AI tools (see [tool-parity.md](tool-parity.md)).
 
-* **Desktop-first lazy prompt (never block launch):** Never gate initial plugin startup behind **Configure App AI**. Open immediately usable; prompt **Configure App AI** lazily only when the user explicitly clicks an **App AI** action while credentials are missing.
-* **Settings status card (`Settings (⌘,) -> App AI Authentication -> Configure App AI`):** Inside `<dialog closedby="any">`, always render one compact **App AI Authentication** card showing the active backend pill and plain status detail (zero design-spec meta-commentary such as `Layer 1`, `Read-Only`, or `mode 0600`) plus a **Configure App AI** button so users can configure, replace, or fix credentials anytime. Pure non-AI plugins omit this card entirely.
-* **Two-tab setup screen with orthogonal single-purpose buttons (No Surprises):**
-  * **Guard against silent auto-close:** Keep the setup screen explicitly open across `Save`, `Test`, and `Refresh` actions so an unconfigured app transitioning to green never silently closes before the user clicks **Continue**.
-  * **Tab 1 (Enterprise / ADC):** Inputs for Project ID and Location (default `global`), paired with three distinct buttons:
-    * **Save:** Calls `app_configure_enterprise_auth` (`Save` only, no probe or auto-close).
-    * **Test:** Calls `app_refresh_auth` with `expected_backend: "gemini_enterprise"` and reports pass/fail status in place without auto-closing.
-    * **Continue:** Disabled until the test passes green.
-  * **Tab 2 (API Key; never accepts raw keys in the iframe):** Displays the exact `${PLUGIN_DATA}/.env` path, a **Copy path** button, and a 2-line `.env` snippet, paired with two distinct buttons:
-    * **Refresh:** Calls `app_refresh_auth` with `expected_backend: "gemini_api"` and reports pass/fail status in place without auto-closing.
-    * **Continue:** Disabled until the check passes green.
+### Lazy `Configure App AI` screen (Zero-Wall Default)
 
-### Removed patterns and host limits
-
-* **No launch-blocking auth wall:** First launch opens immediately usable; **Configure App AI** opens lazily on first App AI click or from Settings.
-* **No per-plugin `skills/setup-ai/SKILL.md` or `suggestedPrompts` setup chip:** Extra setup skills bloat `<skills>` context on every turn.
-* **No `Open .env` button:** `com.google.antigravity/toggle-aux-pane` is a no-op in detached Global views.
-* **No `Launch setup chat` button:** Spawning host conversations from stdio MCP subprocesses fails because the host local-server address is unset.
-* **No `mcpServers.<server>.variables` for dual-auth:** Antigravity's plugin UI rejects empty variable fields.
-* **No `sampling/createMessage`:** Returns `-32601 Method not found` on Antigravity.
-
-**Startup check and live resolver parity:** Use the **exact same credential lookup** for startup checks and live API calls so Settings never reports a false green check. Run a background pre-warm at startup **only** when credential resolution performs blocking network or cloud-metadata I/O; omit background pre-warming when resolution is an instant local `.env` read.
+* Never block plugin launch behind **Configure App AI**. Open it lazily when the user clicks an **App AI** action while unconfigured, or anytime via **Settings (`⌘,`) -> App AI Authentication -> Configure App AI** (pure non-AI apps omit this card).
+* Keep the screen open across `Save`, `Test`, and `Refresh` so it never auto-closes before the user clicks **Continue**:
+  * **Tab 1 (Enterprise / ADC):** Project ID and Location (`global`) inputs with **Save** (save only), **Test** (`app_refresh_auth`, `expected_backend: "gemini_enterprise"`), and **Continue** (disabled until green).
+  * **Tab 2 (API Key; never accepts raw keys in the iframe):** Shows exact `${PLUGIN_DATA}/.env` path, **Copy path** button, and 2-line `.env` snippet, with **Refresh** (`app_refresh_auth`, `expected_backend: "gemini_api"`) and **Continue** (disabled until green).
+* Never ship an `Open .env` button (no-op in detached Global views), a `Launch setup chat` button (stdio MCP lacks the host address), dual-auth `mcpServers.<server>.variables` fields (plugin UI rejects empty fields), or `sampling/createMessage` (returns `-32601`).
 
 ---
 
-## 2. LLM history and tool-visibility boundaries
+## 2. Theme isolation and error copy contract
 
-1. **Keep secrets out of conversation history:** Never place API keys, bearer tokens, upload tokens, or raw credentials in `CallToolResult.content` or any model-visible tool output.
-2. **Never accept secrets from chat or iframes:** Never ask users to paste raw API keys into chat (where they persist in session transcripts), and never accept or store credentials sent from the iframe UI.
-3. **Treat `visibility: ["app"]` as UI filtering, not a security boundary:** Mark destructive UI actions, App AI helpers, and token-fetching tools with `_meta.ui.visibility: ["app"]` so UI hosts hide them from the model. Because CLI clients can ignore `visibility` and expose every listed tool to the model, **also gate sensitive or token-fetching tools on the client advertising `io.modelcontextprotocol/ui`** during `initialize`.
-4. **Per-request auth on remote servers:** Remote Streamable HTTP servers must validate OAuth 2.1 / Bearer tokens and verify workspace authorisation on **every** request rather than caching auth per transport session.
+### Theme token isolation
 
----
+* Apply host `ctx.styles.variables` AND `ctx.styles.css` **only in `System` mode**.
+* Whenever explicit **`Light`** or **`Dark`** mode is active (including after async preference load), ignore incoming `hostcontextchanged` theme updates and remove any host inline `--color-*` custom properties from `:root.style`.
+* Keep manual-override styles aligned with elevated neutral dark surfaces (`#181A20` to `#282C36`), `--ui-on-accent` button text, `>= 4.5:1` text contrast, and `>= 3:1` border/icon contrast.
 
-## 3. Prompt-injection, CSP, and Shadow-DOM UI isolation
+### Plain-English error and toast contract
 
-1. **Gesture-only chat bridge:** Prevent untrusted file contents or tool results from steering the host conversation (prompt-injection confused deputy). Call `ui/message` and `ui/update-model-context` strictly inside direct user click or keystroke handlers, never automatically on page load or inside tool-result handlers.
-2. **Escape all untrusted strings:** Escape file names, branch names, file contents, and `tool-result` fields before rendering into HTML or SVG. Render untrusted strings as plain text rather than raw HTML.
-3. **Strict Content Security Policy (CSP):** Keep the default `default-src 'none'` policy on `ui://` HTML resources. Route backend calls through `tools/call` instead of relaxing `connectDomains`. Do not load external CDN scripts unless explicitly allowlisted in `_meta.ui.csp`.
-4. **Shadow-DOM overlay isolation:** Mount floating tooltips, context menus, drawers, modals, and inspection overlays inside isolated Shadow DOM roots so user document CSS, artwork styles, or canvas rules never leak into application chrome (and app styles never corrupt rendered content).
+1. **Always pass explicit tones:** Pass `info`, `success`, `warning`, or `danger` explicitly to every toast or banner. Never infer severity by regex-matching words like `"error"` or `"failed"` in the message string.
+2. **State what failed, why, and how to recover:** Never show dead-end messages (`"Copy failed"`, `"Unexpected error"`, `"Layer is locked"`). Tell the user the next step (`"Copy failed. Switch to Raw view to copy manually."`, `"Layer is locked. Unlock it in the Layers panel to edit."`).
+3. **Zero plumbing leaks in UI copy:** Never expose raw OS errors (`open ...: no such file`), JSON-RPC method names (`ui/message`, `ui/download-file`), internal block IDs (`b-4`), API enums (`finishReason`), HTTP headers (`X-Directory`), platform-wrong labels (`"Finder"` on Linux/Windows), `launchd`, `mode 0600`, `"Layer 1"`, `"scratch sessions"`, or raw stack traces (hide optional technical details behind a collapsed toggle).
 
 ---
 
-## 4. Local file path containment (Bound workspace vs. Unbound `$HOME`)
+## 3. Secrets, visibility, prompt injection, and CSP
 
-Whenever a server reads or writes local filesystem paths (note: skip local path allowlists for opaque `antigravity-file://` URIs, which carry no disk path):
-
-1. **Mode-scoped allowed root:**
-   * **Bound mode:** Confine all reads and writes strictly inside the active workspace or linked Git worktree root. Explicitly allow `~/.gemini/antigravity/worktrees` on Antigravity so naive `$HOME` allowlists do not break linked worktree sessions.
-   * **Unbound mode (creative/document apps):** Allow browsing, opening, and saving files strictly under `$HOME` via the local MCP server, always returning and displaying the **real saved filesystem path** (never rely on `<a download>` inside sandboxed webviews). Never default root confinement to unset or wide-open filesystem access.
-2. **Reject dangerous path patterns:** Block null bytes, `..` traversal, OS system folders, and real OS credential stores (`.ssh`, `.gnupg`, `.aws`, `.kube`, `.docker`, `.azure`, `.gcp`, `.config/gcloud`, `.git-credentials`, `.netrc`, `.npmrc`, and OS keychain paths such as `Library/Keychains`, rather than bare folder names like `keychains` that legitimate codebases use).
-3. **Prefer kernel-enforced root confinement:** Prefer OS- or runtime-native root-confined filesystem handles over hand-rolled userland symlink walkers, which invite time-of-check-to-time-of-use (TOCTOU) races. For developer tools that legitimately inspect repositories outside `$HOME` where a single fixed root does not fit, combine the credential denylist above with symlink-resolved containment (resolving the deepest existing ancestor for not-yet-created output files).
+1. **Zero secrets in model output, chat, iframes, or settings JSON:** Keep keys and tokens out of `CallToolResult.content`, chat transcripts, iframes, and `settings.json`.
+2. **Never treat `visibility: ["app"]` alone as security:** CLI clients can ignore `visibility` and show every tool to the model. Always gate sensitive `app_*` tools on `io.modelcontextprotocol/ui` from `initialize`.
+3. **Per-request auth on remote servers:** Remote Streamable HTTP servers must validate OAuth 2.1 / Bearer tokens and workspace permissions on every request.
+4. **Gesture-only chat bridge:** Call `ui/message` and `ui/update-model-context` only inside direct user click or keystroke handlers, never on page load or inside `tool-result` handlers.
+5. **Escape untrusted text and keep strict CSP:** Render filenames, branch names, file contents, and tool outputs as escaped plain text, never raw HTML. Keep `default-src 'none'` CSP, route backend calls through `tools/call`, and avoid external CDNs unless allowlisted in `_meta.ui.csp`.
+6. **Shadow-DOM overlay isolation:** Mount floating tooltips, menus, HUDs, drawers, and modals inside Shadow DOM roots so document or canvas styles never bleed into app chrome.
 
 ---
 
-## 5. Local loopback HTTP servers
+## 4. Local file path containment
 
-Prefer MCP `tools/call` over running a local HTTP server. When a plugin genuinely needs a loopback server (such as a WebAssembly runner, local media previewer, or large binary transfer handler):
+Skip local path checks for opaque `antigravity-file://` URIs (they carry no disk path). For all local filesystem reads and writes:
+
+1. **Mode-scoped roots:**
+   * **Bound mode:** Confine all reads and writes to the active workspace or linked Git worktree root. Allow `~/.gemini/antigravity/worktrees` on Antigravity so `$HOME` checks do not block linked worktrees.
+   * **Unbound mode (creative/doc apps):** Confine `$HOME` Open/Save to `$HOME` via the local MCP server and display the real saved path (never `<a download>`). Never default root confinement to wide-open access.
+2. **Block dangerous paths:** Reject null bytes, `..` traversal, OS system folders, and real OS credential stores (`.ssh`, `.gnupg`, `.aws`, `.kube`, `.docker`, `.azure`, `.gcp`, `.config/gcloud`, `.git-credentials`, `.netrc`, `.npmrc`, `Library/Keychains`).
+3. **Prefer kernel-enforced roots:** Use OS/runtime root-confined handles over userland symlink walks to avoid TOCTOU races. When inspecting repos outside `$HOME`, combine the credential denylist with symlink-resolved ancestor containment.
+
+---
+
+## 5. Local loopback HTTP servers and worktree safety
+
+Prefer MCP `tools/call` over a local HTTP server. When a loopback server is genuinely required (for example WebAssembly runners or large binary transfers):
 
 * Bind strictly to `127.0.0.1` (never `0.0.0.0`).
-* Enforce a **strict `Host` header check** (`127.0.0.1:<port>` or `localhost:<port>`) on every request to block DNS-rebinding attacks.
-* Require an **automatic per-session random bearer or upload token**, fetched only through an `io.modelcontextprotocol/ui`-gated `visibility: ["app"]` tool and held strictly in iframe memory (never `localStorage`).
-* Return `Access-Control-Allow-Origin: *` (sandboxed `ui://` iframes send an opaque `Origin: null`, so pairing `Access-Control-Allow-Origin: *` with the mandatory per-session token and strict `Host` check works reliably across webviews without weakening authentication).
-
----
-
-## 6. Safe worktree lifecycle
-
-* Never allow an MCP App to delete a primary repository worktree.
-* Keep global apps read-only on linked worktrees by default so detached edits never conflict with an active conversation agent.
-* If a global app offers deleting a linked worktree that has uncommitted changes, require an explicit inline confirmation step inside the view before removing it.
+* Enforce a strict `Host` check (`127.0.0.1:<port>` or `localhost:<port>`) to block DNS rebinding.
+* Require an automatic per-session random token fetched only via an `io.modelcontextprotocol/ui`-gated `app_*` tool and kept strictly in iframe memory (never `localStorage`).
+* Return `Access-Control-Allow-Origin: *` (sandboxed iframes send `Origin: null`; paired with the per-session token and strict `Host` check, this stays secure across webviews).
+* **Worktree safety:** Never delete a primary repo worktree. Keep Global apps read-only on linked worktrees by default, and require explicit inline confirmation before removing a dirty linked worktree.
