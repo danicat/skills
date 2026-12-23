@@ -65,6 +65,7 @@ Multi-agent swarm orchestration, evidence-first discovery, divergent ideation, p
 * **[`intercom`](workflows/intercom/SKILL.md)**: Discover and message active Antigravity agent sessions across projects.
 * **[`less-is-more`](workflows/less-is-more/SKILL.md)**: Focus on the 1 to 3 essential elements that matter and execute them well across product choices, writing, architecture, and frontend interfaces.
 * **[`parallel`](workflows/parallel/SKILL.md)**: General-purpose task parallelization and agent scaling engine across concurrent subagents.
+* **[`planning`](workflows/planning/SKILL.md)**: Agentic Agile backlog triage, story refinement to a strict Definition of Ready (DoR), and paused sprint handoff with single-owner and zero-orchestration-creep guardrails.
 * **[`showcase`](workflows/showcase/SKILL.md)**: Agile Showcase workflow for recording stakeholder-grade, narrated product demo videos with 4-layer production sandboxing, shared-clock `1.0x` WebAudio capture, and `206` Range gallery playback.
 * **[`skill-optimizer`](workflows/skill-optimizer/SKILL.md)**: Meta-skill for authoring, auditing, and optimizing Agent Skills according to the official specification, trigger evaluation, and MCP setup (`https://agentskills.io/mcp`).
 * **[`spike`](workflows/spike/SKILL.md)**: Pragmatic Agile spike workflow for retiring technical, design, or functional risk before committing to implementation or estimates using spec/source audits, blast-radius traces, state-table walk-throughs, and throwaway probes.

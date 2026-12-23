@@ -65,6 +65,13 @@
       "digest": "sha256:692700032177d6dbfc49e0f90c43233e012795da0fa243cf306f467511623358"
     },
     {
+      "name": "planning",
+      "type": "skill-md",
+      "description": "Facilitate Agentic Agile backlog triage, story refinement to a strict Definition of Ready (DoR), and paused sprint handoff across any Kanban board or issue tracker. Enforces the planning firewall (never jumping ahead into execution), single owner per card, self-contained stories with zero orchestration creep, and plain-English acceptance criteria. Activate when grooming a backlog, refining stories, or planning a sprint.",
+      "url": "https://skills.danicat.dev/workflows/planning/SKILL.md",
+      "digest": "sha256:682342ae059b06bcf47a7c61672e8b3867eced792f858e5e6099b10dac709815"
+    },
+    {
       "name": "qa-session",
       "type": "archive",
       "description": "End-to-end workflow for running live human-driven QA sessions (in isolated workspace-bounded or unbounded Antigravity sessions) and automated regression suites with video recording and 4-layer production-endpoint sandboxing. Works for web apps, CLIs, desktop apps, APIs, and plugins; dispatches verifiable three-part bug reports via intercom. Activate when running interactive QA, verifying uncommitted builds, or building fail-closed regression suites.",
@@ -265,7 +272,7 @@
       "type": "archive",
       "description": "Language-agnostic design language, decision trees, user-journey contracts, workspace-isolation, accessible dark mode, and security rules for building Model Context Protocol (MCP) Apps served as interactive ui:// HTML documents. Covers desktop-first zero-wall launches, surface selection, bound vs. unbound $HOME file flows, App AI vs. Host AI routing, two-tier settings, draft recovery, and fail-closed QA. Activate when designing, scaffolding, implementing, or reviewing an MCP App or its server.",
       "url": "https://skills.danicat.dev/.well-known/agent-skills/mcp-app-design.tar.gz",
-      "digest": "sha256:f98e9593286dd35829e0b4225cd6c1794e363857faf4b2d384fbaa541b0796f6"
+      "digest": "sha256:b4759ab0798719d83f5d762e3d71ff4e87efe7cfa7651863eac5176dd8d685c2"
     }
   ]
 }
