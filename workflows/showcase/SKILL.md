@@ -1,25 +1,25 @@
 ---
-name: app-showcase
+name: showcase
 description: >
-  Standalone 5-stage workflow for recording stakeholder-grade, narrated product
-  demo videos of any interactive web or browser-rendered app with 4-layer
-  production-endpoint sandboxing. Covers PO-led value-ordered storyboarding,
-  default TTS voiceover (short 2-sentence clips), strict 1.0x shared-clock
-  WebAudio + MediaRecorder capture, clean focus overlays, lossless ffmpeg muxing
-  with native multimodal review, and 206-Range loopback gallery playback.
+  Standalone 5-stage Agile Showcase workflow for recording stakeholder-grade,
+  narrated product demo videos of any interactive web or browser-rendered app
+  with 4-layer production-endpoint sandboxing. Covers PO-led value-ordered
+  storyboarding, default TTS voiceover (short 2-sentence clips), strict 1.0x
+  shared-clock WebAudio + MediaRecorder capture, clean focus overlays, lossless
+  ffmpeg muxing with multimodal review, and 206-Range loopback gallery playback.
   Activate when creating product demos, walkthrough videos, or release showcases.
 license: Apache-2.0
 metadata:
   category: workflows
-  tags: "demo, video, playwright, walkthrough, review, presentation, tts, voiceover"
+  tags: "showcase, agile, demo, video, playwright, walkthrough, review, tts, voiceover"
   author: Daniela Petruzalek (daniela@danicat.dev)
-  version: "0.1.2"
+  version: "0.2.0"
   catalog: https://skills.danicat.dev
 ---
 
-# App Showcase: Stakeholder-Grade Narrated Product Demo Workflow
+# Showcase: Stakeholder-Grade Narrated Product Demo Workflow
 
-Produce crisp, narrated, stakeholder-ready demo videos for **any web, browser-rendered, or webview app** (for terminal CLIs, apply the same storytelling, pacing, and narration rules using a terminal recorder such as `vhs` or `asciinema`). Unlike automated smoke tests that race through clicks in milliseconds, a showcase optimizes for human comprehension, faithful storytelling, `1.0x` reading speed, and safe production-isolated playback.
+Inspired by the Agile Showcase ceremony, produce crisp, narrated, stakeholder-ready demo videos for **any web, browser-rendered, or webview app** (for terminal CLIs, apply the same storytelling, pacing, and narration rules using a terminal recorder such as `vhs` or `asciinema`). Unlike automated smoke tests that race through clicks in milliseconds, a showcase optimizes for human comprehension, faithful storytelling, `1.0x` reading speed, and safe production-isolated playback.
 
 ```mermaid
 flowchart LR
@@ -58,10 +58,10 @@ Voiceover narration paired with visual callouts is **required by default** unles
 
 ## 3. Shared-clock capture, strict `1.0x` human pacing, and clean overlays
 
-Drive real Chromium (`playwright-core` `recordVideo`) from an isolated scratch script with zero repository pollution:
+Drive real Chromium (`playwright-core >= 1.66` with `VP9` / `ffmpeg-1013`, avoiding older VP8 builds that bloat `.webm` timestamps) from an isolated scratch script with zero repository pollution:
 
 * **Standard viewport presets (match `viewport` and `recordVideo.size`):** Desktop `1280x800` (or `1440x900`), Compact / Side-pane `720x840`, Mobile `390x844`.
-* **Shared browser clock (zero drift, zero speed-ups):** Serve pre-decoded WAV clips from the local `127.0.0.1` parent host page, play each beat **live** via `AudioContext(48000)` while capturing **one continuous Opus WebM** with `MediaRecorder` (paired with an inaudible `-100 dB` `30 Hz` anti-DTX oscillator so Opus never drops silence packets) alongside Playwright `recordVideo`. Mux video and audio losslessly with `ffmpeg -c copy` (no `adelay` offset drift, no `setpts` or `atempo` distortion).
+* **Shared browser clock (zero drift, zero speed-ups):** Serve pre-decoded WAV clips from the local `127.0.0.1` parent host page, play each beat **live** via `AudioContext(48000)` while capturing **one continuous Opus WebM** with `MediaRecorder` (paired with an inaudible `-100 dB` `30 Hz` anti-DTX oscillator so Opus never drops silence packets) alongside Playwright `recordVideo`. Never call `page.screenshot(...)` mid-recording (it stalls frame capture and drifts sync), call `server.closeAllConnections()` when shutting down the loopback capture server, and mux video + audio losslessly with `ffmpeg -c copy` (no `adelay` offset drift, no `setpts` or `atempo` distortion).
 * **Strict `1.0x` human pacing (zero speed-ups, zero shortcuts, zero exceptions):** Never accelerate video, audio, or live inputs/forms. Never instant-fill a form and click it away before a human can read it. Every visible modal, drawer, lightbox, or state transition must run at human reading speed with explicit perusal pauses (`>= 2.0` to `2.5 s`) synced to the live narration.
 * **Clean visual focus overlays (`pointer-events: none`):**
   * **Smooth parent-frame SVG cursor:** Glide smoothly (`350 ms` ease) to each target before clicking.
@@ -87,7 +87,7 @@ Read [references/director-patterns.md](references/director-patterns.md) for the 
 
 ## 5. Lossless mux, native multimodal QA gate, and `206` gallery review
 
-1. **Lossless mux and `ffprobe` stream check:** Close the browser context cleanly to flush `video.webm`, save the continuous `audio.webm` from `MediaRecorder`, and mux with `ffmpeg -c copy` (optionally transcode to H.264 + AAC `.mp4` with `-movflags +faststart` for external sharing). Verify with `ffprobe` that both `video` and `audio` streams exist and are non-empty (unless the user explicitly requested a mute video).
-2. **Fail-closed native multimodal video review (mandatory):** **Watch and listen to the entire final video directly via `read_file`** (native multimodal video + audio inspection) before delivering to the user. Fail closed on fast-flashing modals, rushed phrases, overlay collisions, A/V drift, or jargon leaks; fix and re-record if defects remain, and report any minor blemishes honestly.
+1. **Lossless mux, `< 1.0 s` A/V delta check, and post-mux posters:** Close the browser context cleanly to flush `video.webm`, save the continuous `audio.webm` from `MediaRecorder`, assert `< 1.0 s` duration delta (`|videoDur - audioDur| < 1.0 s`) via `ffprobe`, and mux with `ffmpeg -c copy` (optionally transcode to H.264 + AAC `.mp4` with `-movflags +faststart` for external sharing). Verify both `video` and `audio` streams exist (unless the user explicitly opted out of voiceover), and extract chapter poster PNGs **post-mux** with `ffmpeg` rather than calling `page.screenshot()` during recording.
+2. **Fail-closed native multimodal video review (default in multimodal harnesses):** **Watch and listen to the entire final video directly via `read_file`** (in multimodal harnesses such as Antigravity) before delivering to the user. Fail closed on fast-flashing modals, rushed phrases, overlay collisions, A/V drift, or jargon leaks; fix and re-record if defects remain, and report any minor blemishes honestly. In non-multimodal harnesses, fall back to human playback in the `206` gallery.
 3. **Serve via a local `127.0.0.1` HTTP `206 Partial Content` gallery:** Bare `file://` links cannot play inline in chat and sandboxed `srcdoc` breaks relative paths. Serve an interactive `<video controls>` gallery from `127.0.0.1` supporting `Accept-Ranges: bytes` (`206 Partial Content`) with chapter jump buttons and open `http://127.0.0.1:<port>/` directly for human sign-off.
 4. **Close the review loop:** Mark flows **Approved**, or log defects with **State/Viewport**, **Video Timestamp & Poster Path**, **Exact Repro**, **Observed vs. Expected**, and **Fix Criterion**, fix verified issues, and re-record affected clips.

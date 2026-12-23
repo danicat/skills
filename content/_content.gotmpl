@@ -181,6 +181,8 @@
     {{- if eq $cat.id "workflows" -}}
       {{- if eq $folder "less-is-more" -}}
         {{- $skillAliases = slice "/coding/less-is-more/" "/agents/less-is-more/" "/traits/less-is-more/" -}}
+      {{- else if eq $folder "showcase" -}}
+        {{- $skillAliases = slice "/workflows/app-showcase/" "/agents/showcase/" -}}
       {{- else if or (eq $folder "abstract") (eq $folder "brainstorm") (eq $folder "uno-reverse") -}}
         {{- $skillAliases = slice (printf "/agents/%s/" $folder) (printf "/traits/%s/" $folder) -}}
       {{- else -}}

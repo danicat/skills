@@ -45,6 +45,10 @@ Voiceover narration + visual callouts are **required by default** unless the use
 
 Never use fragile global `adelay` offsets, `setpts` video speed-ups, or `atempo` audio hacks. Record video and audio against the **exact same live browser clock** at strict `1.0x` real time:
 
+* **Pin `playwright-core >= 1.66` (`VP9` / `ffmpeg-1013`):** Older Playwright builds (such as `1.53.1` with `ffmpeg-mac` VP8) bloat `.webm` timestamps by `+6 s` and break `-c copy` sync. Always verify `playwright-core >= 1.66` before recording.
+* **No mid-recording `page.screenshot(...)` calls:** Taking Playwright screenshots while `recordVideo` is active stalls video frame capture and introduces audio drift. Capture chapter posters **post-mux** with `ffmpeg` instead (see Section 5).
+* **Clean loopback server teardown:** Call `server.closeAllConnections()` before `server.close()` on the local `127.0.0.1` capture server so HTTP keep-alive sockets from Chromium never hang Node process exit.
+
 1. **Parent-host shared-clock architecture:**
    * Serve your app (or an iframe host wrapper) and the pre-generated `<scratch>/audio/beat-*.wav` files from a local `127.0.0.1` HTTP server.
    * Inside the parent host page, initialize a single `AudioContext({ sampleRate: 48000 })`, connect a `MediaStreamAudioDestinationNode`, and attach a `MediaRecorder` (`audio/webm;codecs=opus`) to record **one continuous audio track** for the entire Playwright session.
@@ -145,9 +149,18 @@ Enforce all four isolation barriers before launching any app or browser context 
 
 ## 5. Lossless muxing, native multimodal QA gate, and `206` gallery
 
-1. **Lossless shared-clock mux (`-c copy`) and optional social-ready `.mp4` transcode:**
-   Because Playwright's `video.webm` and `MediaRecorder`'s continuous `audio.webm` share the same live browser clock (with anti-DTX keepalive), mux them directly without re-encoding or timestamp surgery:
+1. **Fail-closed `< 1.0 s` A/V duration delta check + lossless shared-clock mux (`-c copy`):**
+   Because Playwright's `video.webm` (`playwright-core >= 1.66`, `VP9`/`ffmpeg-1013`) and `MediaRecorder`'s continuous `audio.webm` share the same live browser clock (with anti-DTX keepalive), verify their durations match within `< 1.0 s` and mux directly without re-encoding or timestamp surgery:
    ```bash
+   # Assert < 1.0s A/V delta before muxing (catches codec/timer drift immediately)
+   VID_DUR=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "<scratch>/videos/video.webm")
+   AUD_DUR=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "<scratch>/audio/audio.webm")
+   python3 -c "
+   delta = abs(float('$VID_DUR') - float('$AUD_DUR'))
+   assert delta < 1.0, f'A/V duration delta {delta:.3f}s >= 1.0s (check playwright-core >= 1.66 and anti-DTX oscillator)'
+   print(f'PASS: A/V duration delta = {delta:.3f}s')
+   "
+
    # Lossless WebM mux (zero drift, zero re-encode)
    ffmpeg -y -i "<scratch>/videos/video.webm" -i "<scratch>/audio/audio.webm" \
      -map 0:v:0 -map 1:a:0 -c copy -shortest \
@@ -157,21 +170,25 @@ Enforce all four isolation barriers before launching any app or browser context 
    ffmpeg -y -i "<scratch>/videos/app-narrated.webm" \
      -c:v libx264 -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart \
      "<scratch>/videos/app-narrated.mp4"
+
+   # Post-mux chapter poster extraction (never call page.screenshot() mid-recording)
+   ffmpeg -y -ss 2.0 -i "<scratch>/videos/app-narrated.webm" -frames:v 1 "<scratch>/posters/scene-00.png"
+   ffmpeg -y -ss 14.0 -i "<scratch>/videos/app-narrated.webm" -frames:v 1 "<scratch>/posters/scene-01.png"
    ```
-2. **Fail-closed `ffprobe` stream check + native multimodal watch/listen gate (mandatory):**
+2. **Fail-closed `ffprobe` stream check + native multimodal watch/listen gate:**
    Confirm both streams exist and are non-empty (unless the user explicitly opted out of voiceover):
    ```bash
    ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "<scratch>/videos/app-narrated.webm"
    ffprobe -v error -show_entries stream=codec_type -of csv=p=0 "<scratch>/videos/app-narrated.webm"
    # Expected output contains both "video" and "audio"
    ```
-   Then **watch and listen to the entire final video directly via `read_file`** (native multimodal video + audio reasoning) as the final fail-closed QA gate before presenting it to the user:
+   Then **watch and listen to the entire final video directly via `read_file`** (default fail-closed QA gate in multimodal harnesses such as Antigravity) before presenting it to the user:
    * **A/V sync & pacing:** Spoken narration matches the exact UI action on screen at `1.0x` reading speed; zero fast-flashing modals or instant-dismissed forms.
    * **Voice quality:** Smooth, upbeat cadence with zero rushed phrase endings, awkward silences, or mispronounced acronyms.
    * **Overlay cleanliness:** Spotlight clears before every modal/drawer closes; callout pill never obscures action buttons or footers.
    * **Stakeholder lens:** Zero internal jargon, removed-feature commentary, or role inaccuracies.
 
-   Fail closed and re-record if defects appear; if any tiny non-blocking blemish remains, disclose it honestly alongside the gallery link. Save chapter poster PNGs (`page.screenshot(...)`) for gallery cards.
+   Fail closed and re-record if defects appear; if any tiny non-blocking blemish remains, disclose it honestly alongside the gallery link. In non-multimodal harnesses, fall back to human playback in the `206` gallery.
 3. **Live `127.0.0.1` HTTP gallery with `Accept-Ranges: bytes` (`206 Partial Content`):**
    * Bare `file://...webm` links cannot play inline in chat, and sandboxed `srcdoc` HTML breaks relative `<video src>` paths.
    * Serve `<scratch>/showcase/` from `127.0.0.1` on an ephemeral port with full HTTP Byte-Range support (`Accept-Ranges: bytes`, `206 Partial Content`, `Content-Range`, `Content-Length`) so `<video controls>` scrubbing and chapter jump buttons (`video.currentTime = seconds`) work cleanly without restarting playback.

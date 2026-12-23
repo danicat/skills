@@ -23,13 +23,6 @@
       "digest": "sha256:931e6d7d5719da504b2e312ff3c4a668d10c2597ae5aa850ff3dcfa727128377"
     },
     {
-      "name": "app-showcase",
-      "type": "archive",
-      "description": "Standalone 5-stage workflow for recording human-watchable, annotated product demo videos of any interactive web or browser-rendered app with 4-layer production-endpoint sandboxing. Covers storyboarding, human-paced Chromium capture (>= 3.0s beats, SVG cursor glide, click ripples, target spotlight), optional provider-agnostic TTS narration and rich callout cards, visual verification, and live 206-Range loopback gallery playback. Activate when creating product demos, feature walkthrough videos, or visual release showcases.",
-      "url": "https://skills.danicat.dev/.well-known/agent-skills/app-showcase.tar.gz",
-      "digest": "sha256:5e2e5267b21780c672331f02fb1687ed5a35ede2a5d3234a4206703375dd10be"
-    },
-    {
       "name": "brainstorm",
       "type": "skill-md",
       "description": "Divergent ideation workflow that avoids textbook defaults to generate 3 distinct, testable options per run, or fans out across N parallel subagents and clusters consensus versus outlier ideas. Activate on brainstorm(N) or when exploring non-obvious solutions, architectures, or creative directions.",
@@ -55,7 +48,7 @@
       "type": "archive",
       "description": "Exchange messages with active peer sessions or start new sessions in another project. Activate when collaborating between agents in different projects, handing off tasks across workspaces, or messaging another session.",
       "url": "https://skills.danicat.dev/.well-known/agent-skills/intercom.tar.gz",
-      "digest": "sha256:3d46354ad03b277e4ce46d3992a20228f3e72f8232a0b8b117e491dd1cc78303"
+      "digest": "sha256:8a7a1f92ead8bfd5fa9170367949d02ba6bab47f87bb5f27bf1732fb579e8e08"
     },
     {
       "name": "less-is-more",
@@ -76,14 +69,21 @@
       "type": "archive",
       "description": "End-to-end workflow for running live human-driven QA sessions (in isolated workspace-bounded or unbounded Antigravity sessions) and automated regression suites with video recording and 4-layer production-endpoint sandboxing. Works for web apps, CLIs, desktop apps, APIs, and plugins; dispatches verifiable three-part bug reports via intercom. Activate when running interactive QA, verifying uncommitted builds, or building fail-closed regression suites.",
       "url": "https://skills.danicat.dev/.well-known/agent-skills/qa-session.tar.gz",
-      "digest": "sha256:bb52c8d332f774bc04abe41fa3cb6dcb17c21a6e35241b8b093694125681a9e6"
+      "digest": "sha256:807a41981570f62c341c54bc80f6e0cc44ecc5eeb31987078d157cdfa767175c"
     },
     {
       "name": "retrospective",
       "type": "skill-md",
       "description": "Facilitate a structured 4-phase multi-agent retrospective (\"What went well\", \"What could have been better\", shared board + proposed Actions, and final consolidation) across same-workspace subagents or cross-workspace agent sessions (using the intercom skill). Enforces strict phase isolation, reactive waiting, silent scratch tracking, and read-only execution. Activate when running a fleet, team, or multi-agent retrospective.",
       "url": "https://skills.danicat.dev/workflows/retrospective/SKILL.md",
-      "digest": "sha256:93f38d150a61714b4c976703f95390d0e24431e997fab14bc0b282e60879d3f6"
+      "digest": "sha256:12e127bf70729baedb454187a7ec8dfd4eaf2443feb1b59bcfa63695de01de18"
+    },
+    {
+      "name": "showcase",
+      "type": "archive",
+      "description": "Standalone 5-stage Agile Showcase workflow for recording stakeholder-grade, narrated product demo videos of any interactive web or browser-rendered app with 4-layer production-endpoint sandboxing. Covers PO-led value-ordered storyboarding, default TTS voiceover (short 2-sentence clips), strict 1.0x shared-clock WebAudio + MediaRecorder capture, clean focus overlays, lossless ffmpeg muxing with multimodal review, and 206-Range loopback gallery playback. Activate when creating product demos, walkthrough videos, or release showcases.",
+      "url": "https://skills.danicat.dev/.well-known/agent-skills/showcase.tar.gz",
+      "digest": "sha256:8d30d0298979d27ba055f1fcd0bc2810ff2231b14194a2fe3af61540f625fb27"
     },
     {
       "name": "skill-optimizer",
