@@ -235,16 +235,16 @@
     {
       "name": "my-voice",
       "type": "skill-md",
-      "description": "Daniela Petruzalek's writer voice: pragmatic, candid, peer-to-peer engineering prose defined by stance, register, diction, syntax, cadence, and figurative posture. Activate when writing, rewriting, or reviewing text to match her voice.",
+      "description": "Daniela Petruzalek's writer voice: pragmatic, candid, peer-to-peer engineering prose defined by stance, tone, word choice, sentence shape, rhythm, and examples. Activate when writing, rewriting, or reviewing text to match her voice.",
       "url": "https://skills.danicat.dev/writing/my-voice/SKILL.md",
-      "digest": "sha256:bdd4664248d0445585e77f23c43206fe14a0e466fb27e0d4237f722c4c7dceb4"
+      "digest": "sha256:9cbdcd9130fd845daffd6287b5643866c43250ae70a784d36c6ad2fef631e4db"
     },
     {
       "name": "plain-english",
       "type": "archive",
       "description": "Universal plain-English principles for clear, high-signal communication across agent replies, prompts, skills, reports, documentation, tables, charts, diagrams, slides, imagery, and UI copy. Applies progressive disclosure, verdict-first ordering, zero meta-commentary, zero implementation leaks, decision-focused metrics, and AI-slop removal. Activate when drafting, editing, or reviewing any text, prompt, UI copy, or visual presentation.",
       "url": "https://skills.danicat.dev/.well-known/agent-skills/plain-english.tar.gz",
-      "digest": "sha256:644a806b307f1339f0f1ebe0d8a0e2d9b601fc84ab7a40789cd4258ec3d5fc40"
+      "digest": "sha256:c8b9b178f688f6d720fa4d4437426fcff8895ed7ea1a901019fe26d415300a87"
     },
     {
       "name": "seo-optimizer",

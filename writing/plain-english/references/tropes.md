@@ -61,7 +61,7 @@ Negating two or three candidates before naming the real subject builds artificia
 
 **Avoid patterns like:**
 - "Not a bug. Not a feature. A design flaw."
-- "Not ten. Not fifty. Five hundred lint violations across `67` files."
+- "Not ten. Not fifty. Five hundred lint violations across 67 files."
 - "Not recklessly, not completely, just enough to break consensus."
 
 ### Self-answering questions ("The X? A Y.")
@@ -100,7 +100,7 @@ Empty sentence starters introduce a claim without connecting it logically to the
 
 ### Superficial participle tails
 
-Appending a trailing `-ing` clause (*highlighting its importance*, *underscoring our commitment*, *reflecting broader trends*) tacks hollow commentary onto concrete facts.
+Appending a trailing "-ing" clause (*highlighting its importance*, *underscoring our commitment*, *reflecting broader trends*) tacks hollow commentary onto concrete facts.
 
 **Avoid patterns like:**
 - "We migrated to gRPC, underscoring our commitment to low-latency services."
@@ -108,7 +108,7 @@ Appending a trailing `-ing` clause (*highlighting its importance*, *underscoring
 
 ### False ranges ("From X to Y")
 
-Using *from X to Y* when X and Y do not sit on an ordered scale (*"from developer productivity to cultural transformation"*). Reserve *from X to Y* for real ranges (`from 10ms to 250ms`, `from parser to linker`); otherwise list items plainly.
+Using *from X to Y* when X and Y do not sit on an ordered scale (*"from developer productivity to cultural transformation"*). Reserve *from X to Y* for real ranges (from 10ms to 250ms, from parser to linker); otherwise list items plainly.
 
 **Avoid patterns like:**
 - "From rapid prototyping to enterprise governance and cultural transformation."
@@ -116,7 +116,7 @@ Using *from X to Y* when X and Y do not sit on an ordered scale (*"from develope
 
 ### Gerund fragment litanies
 
-Following a complete sentence with a string of subjectless `-ing` fragments adds word count without new information.
+Following a complete sentence with a string of subjectless "-ing" fragments adds word count without new information.
 
 **Avoid patterns like:**
 - "Fixing small bugs. Writing straightforward handlers. Closing well-scoped tickets."
@@ -226,13 +226,22 @@ Citing unnamed authorities (*"experts argue"*, *"industry reports suggest"*, *"m
 - "Industry observers have noted growing fatigue with microservice sprawl."
 - "Experts agree that memory safety is a top priority."
 
-### Invented concept labels
+### Invented concept labels and cliché warnings
 
-Coining grandiose compound labels by pairing a domain word with an abstract crisis noun (*the supervision paradox*, *the velocity trap*, *context creep*, *the abstraction tax*) and treating the coined phrase as established theory.
+Coining grandiose compound labels by pairing a domain word with an abstract crisis noun (*the supervision paradox*, *the velocity trap*, *context creep*, *the abstraction tax*), reaching for cliché warning labels (*"the setup trap"*, *"one hidden gotcha"*), or writing vague headings (*"Testing signal-to-noise"*). Name the concrete failure mode or test target plainly instead.
 
 **Avoid patterns like:**
 - "Teams fall victim to the orchestration paradox."
-- "This creates an observability vacuum across services."
+- "There is one setup trap worth knowing early."
+- "Testing signal-to-noise on the service"
+
+### Preemptive defensive sales copy
+
+Volunteering unasked compliance, privacy, or trust reassurances (*"customer code is never used to train model weights..."*) sounds like a vendor brochure and makes readers suspicious of the author's intent. Address privacy or security only where the reader's decision genuinely depends on it, never as unprompted defensive filler.
+
+**Avoid patterns like:**
+- "According to the product overview, your code is never used to train model weights and is deleted after every session."
+- "Rest assured, the platform puts enterprise-grade security first at every layer."
 
 ### Colon-pivot headline formulas
 
@@ -246,9 +255,17 @@ Generating synthetic two-part titles shaped like *"Beyond X: How Y Redefines Z"*
 
 ## 5. Formatting
 
+### Inline code-tag obstacle courses
+
+Scattering backticked version strings, CLI prefixes, raw API endpoints, internal method names, and unexplained subcommands inside narrative prose breaks reading flow and turns sentences into an obstacle course. Reserve Markdown code formatting for exact commands or flags the reader actually runs, and explain what each command does and why the reader needs it.
+
+**Avoid patterns like:**
+- "The local `cli` daemon (`cli v0.28.0`) calls `DeleteSession` on `https://api.example.com` across its `scan`, `verify`, and `patch` loop."
+- Passing a default flag explicitly (`--deep`) and calling it the default in the very next sentence.
+
 ### Em dashes and spaced double hyphens
 
-LLMs lean heavily on em dashes (`U+2014`), en dashes (`U+2013`), and spaced double hyphens as all-purpose clause connectors, dramatic pauses, and parenthetical pivots. Ban mid-sentence em dashes, en dashes, and spaced double hyphens completely. Split thoughts into crisp sentences with periods, or connect them cleanly with commas, colons, or parentheses.
+LLMs lean heavily on em dashes (U+2014), en dashes (U+2013), and spaced double hyphens as all-purpose clause connectors, dramatic pauses, and parenthetical pivots. Ban mid-sentence em dashes, en dashes, and spaced double hyphens completely. Split thoughts into crisp sentences with periods, or connect them cleanly with commas, colons, or parentheses.
 
 **Rewrite interrupted clauses cleanly:**
 - Instead of joining a dramatic aside with mid-sentence dashes, write: *"The failure was systemic, even though nobody discussed it in post-mortems."*
@@ -290,7 +307,7 @@ Stacking rapid-fire tech-history parallels (*"Apple didn't build Uber. Facebook 
 
 ### One-point dilution
 
-Stretching an `800`-word engineering insight into `3,500` words by restating the same thesis through five metaphors and redundant examples. Cut every paragraph that does not add a new mechanism, measurement, or trade-off.
+Stretching an 800-word engineering insight into 3,500 words by restating the same thesis through five metaphors and redundant examples. Cut every paragraph that does not add a new mechanism, measurement, or trade-off.
 
 ### Content duplication
 
