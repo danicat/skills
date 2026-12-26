@@ -95,9 +95,9 @@
     {
       "name": "planning",
       "type": "skill-md",
-      "description": "Guide backlog triage, story scoping to Definition of Ready (DoR), and paused sprint handoffs on any Kanban board or issue tracker. Keeps planning separate from coding, enforces one owner per card, keeps stories self-contained with board links, and writes plain-English checks. Use when grooming a backlog, scoping stories, or planning a sprint.",
+      "description": "Guide backlog triage, manager pushback, story refinement to Definition of Ready (DoR), and paused sprint handoffs on any Kanban board or issue tracker. Enforces pre-flight Ready pauses, the Backlog firewall, one owner per card, one board at a time, and clear cadence and deploy boundaries. Use when grooming a backlog, refining stories, or planning a sprint.",
       "url": "https://skills.danicat.dev/agentic-agile/planning/SKILL.md",
-      "digest": "sha256:5ebdfcadae2a17da20ab385814bc624a9cf45fc2998e0c8d634b5c1832b453cb"
+      "digest": "sha256:be6af504a0378d292fc793fcf2c18a56b1a2442f2593248283f1c545e27d7116"
     },
     {
       "name": "qa-session",
