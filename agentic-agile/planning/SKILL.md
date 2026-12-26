@@ -11,7 +11,7 @@ metadata:
   category: agentic-agile
   tags: "planning, agentic-agile, agile, backlog, refinement, definition-of-ready, kanban, ceremonies"
   author: Daniela Petruzalek (daniela@danicat.dev)
-  version: "0.3.0"
+  version: "0.3.1"
   catalog: https://skills.danicat.dev
 ---
 
@@ -36,7 +36,7 @@ flowchart LR
 
 Hold these four lines in every backlog or sprint planning pass:
 
-1. **Keep planning separate from coding:** Confirm the Ready column is paused before touching Backlog. Never move cards out of Backlog without explicit human approval. Keep worker assignments, code edits, and builds out of planning, and stop once picked cards pass Definition of Ready (DoR) and sit paused for launch sign-off.
+1. **Keep planning separate from coding:** Confirm the Ready column is paused before touching Backlog. Never move cards out of Backlog without explicit human approval. Keep worker assignments, code edits, builds, and software installs out of planning, and stop once picked cards pass Definition of Ready (DoR) and sit paused for launch sign-off.
 2. **One owner per card:** Each ready story has one clear owner from start to review. If work spans two roles, teams, or repos, split it into separate cards.
 3. **Self-contained cards:** An owner must be able to build and verify a card on its own. Express task order through board links (`depends_on` or blocked-by edges) so card bodies stay free of multi-step scripts. When a card cannot stand alone, fix the root cause first:
    * **Wrong order:** Pull early steps into their own cards and link them on the board.
@@ -136,3 +136,4 @@ Keep board rhythms, ship rules, and ceremony handoffs clear:
 2. **Never shift scope in silence:** Propose cuts, splits, or deferrals clearly. Let the human lead decide what enters Ready.
 3. **Wait for launch sign-off:** Treat **Paused Ready** and **Active Sprint** as a hard boundary. Unpausing Ready or starting coding requires explicit human approval.
 4. **Respect the Backlog firewall:** Never move cards from Backlog to Ready without explicit human approval on the specific cards.
+5. **Never install during planning or stall a sprint:** Never install software, packages, runtimes, or toolchains during planning or sprint launch. If one card lacks a local toolchain, record that gap strictly on the affected card and keep all unblocked cards moving.

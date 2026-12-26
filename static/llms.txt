@@ -20,6 +20,7 @@
 
 ## Agentic Agile
 
+- [fleet-orchestration](https://skills.danicat.dev/agentic-agile/fleet-orchestration/SKILL.md): Coordinate multi-layer agent fleets across workspaces and boards. Enforces parent-verifies-child review, safe cross-project messaging, concise review briefs, clear deploy and release-tag boundaries, explicit board metadata, and single-decision human escalations. Use when managing agent layers, coordinating peer sessions, reviewing deliverables, or enforcing board discipline.
 - [planning](https://skills.danicat.dev/agentic-agile/planning/SKILL.md): Guide backlog triage, manager pushback, story refinement to Definition of Ready (DoR), and paused sprint handoffs on any Kanban board or issue tracker. Enforces pre-flight Ready pauses, the Backlog firewall, one owner per card, one board at a time, and clear cadence and deploy boundaries. Use when grooming a backlog, refining stories, or planning a sprint.
 - [qa-session](https://skills.danicat.dev/agentic-agile/qa-session/SKILL.md): Run live human-guided QA sessions (in isolated Antigravity sessions) and automated test suites with video capture and 4-layer live-service sandboxing. Works for web apps, CLIs, desktop apps, APIs, and plugins; sends crisp three-part bug reports via intercom. Use when running live QA, checking uncommitted builds, or building fail-closed test gates.
 - [retrospective](https://skills.danicat.dev/agentic-agile/retrospective/SKILL.md): Run a four-phase multi-agent retrospective ("What went well", "What could be better", shared board + actions, and final wrap-up) across same-workspace subagents or cross-workspace sessions via intercom. Keeps phases separate, waits for replies without polling, tracks notes in private scratch, and stays read-only. Use when running a team or fleet retrospective.
@@ -67,7 +68,7 @@
 
 ## Optional
 
-- [Full Instructions Catalog](https://skills.danicat.dev/llms-full.txt): Complete bundle of all 39 skill instructions in a single file for large-context models.
+- [Full Instructions Catalog](https://skills.danicat.dev/llms-full.txt): Complete bundle of all 40 skill instructions in a single file for large-context models.
 - [Agent Skills Discovery Index](https://skills.danicat.dev/.well-known/agent-skills/index.json): RFC v0.2.0 well-known discovery index with SHA-256 digests.
 - [ARD Capability Manifest](https://skills.danicat.dev/.well-known/ai-catalog.json): Agentic Resource Discovery (ARD) manifest with semantic representative queries.
 - [API Catalog](https://skills.danicat.dev/.well-known/api-catalog): RFC 9727 linkset catalog of machine-readable endpoints.

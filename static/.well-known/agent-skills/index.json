@@ -93,11 +93,18 @@
       "digest": "sha256:a17f0a0ee712c3827d0941f64947c356faf1321841b9ace2753aa3b80466ffe8"
     },
     {
+      "name": "fleet-orchestration",
+      "type": "skill-md",
+      "description": "Coordinate multi-layer agent fleets across workspaces and boards. Enforces parent-verifies-child review, safe cross-project messaging, concise review briefs, clear deploy and release-tag boundaries, explicit board metadata, and single-decision human escalations. Use when managing agent layers, coordinating peer sessions, reviewing deliverables, or enforcing board discipline.",
+      "url": "https://skills.danicat.dev/agentic-agile/fleet-orchestration/SKILL.md",
+      "digest": "sha256:f8f76c3eacd27fd2cc5397b225d91647bd52962ff621c6a57bdbb6f501481858"
+    },
+    {
       "name": "planning",
       "type": "skill-md",
       "description": "Guide backlog triage, manager pushback, story refinement to Definition of Ready (DoR), and paused sprint handoffs on any Kanban board or issue tracker. Enforces pre-flight Ready pauses, the Backlog firewall, one owner per card, one board at a time, and clear cadence and deploy boundaries. Use when grooming a backlog, refining stories, or planning a sprint.",
       "url": "https://skills.danicat.dev/agentic-agile/planning/SKILL.md",
-      "digest": "sha256:be6af504a0378d292fc793fcf2c18a56b1a2442f2593248283f1c545e27d7116"
+      "digest": "sha256:bd1db9e710fe070fd7fe06bf04fe6ba769d887cc779f188c97328f7c3991df57"
     },
     {
       "name": "qa-session",

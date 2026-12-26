@@ -73,8 +73,9 @@ Multi-agent swarm orchestration, evidence-first discovery, divergent ideation, p
 ---
 
 ### 🏃 Agentic Agile (`agentic-agile/`)
-Tool-agnostic Agile ceremonies for AI agent teams: backlog refinement, live and automated QA, narrated product showcases, and 4-phase fleet retrospectives.
+Tool-agnostic Agile ceremonies and multi-agent operating rules for AI agent teams: fleet orchestration, backlog refinement, live and automated QA, narrated product showcases, and 4-phase fleet retrospectives.
 
+* **[`fleet-orchestration`](agentic-agile/fleet-orchestration/SKILL.md)**: Multi-layer fleet ways of working covering parent-verifies-child review, cross-project messaging, review and deploy lifecycles, and board discipline.
 * **[`planning`](agentic-agile/planning/SKILL.md)**: Backlog triage, story refinement to a strict Definition of Ready (DoR), change-matched verification planning, and paused sprint handoff across any Kanban board or issue tracker.
 * **[`qa-session`](agentic-agile/qa-session/SKILL.md)**: Fail-closed live human-guided QA and sandboxed automated verification with change-matched review proof and verifiable bug reports.
 * **[`retrospective`](agentic-agile/retrospective/SKILL.md)**: 4-phase multi-agent retrospective facilitation with strict phase isolation, reactive waiting, and plain-English visual reports.
