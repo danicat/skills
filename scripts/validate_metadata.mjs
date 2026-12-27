@@ -32,21 +32,13 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { CATEGORY_SET, verifyHugoModuleMounts } from './categories.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
 
-const VALID_CATEGORIES = new Set([
-  'game-dev',
-  'media',
-  'coding',
-  'workflows',
-  'agentic-agile',
-  'writing',
-  'analytics',
-  'design'
-]);
+const VALID_CATEGORIES = CATEGORY_SET;
 
 const SEMVER_REGEX = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$/;
 const KEBAB_REGEX = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -330,6 +322,16 @@ export function validateAllSkills() {
           console.warn(`   - ⚠️  ${warn}`);
         }
       }
+    }
+    return 1;
+  }
+
+  const mountErrors = verifyHugoModuleMounts(ROOT_DIR);
+  if (mountErrors.length > 0) {
+    totalErrors += mountErrors.length;
+    console.error('❌ Hugo Module Mount Parity Failures (config/_default/module.toml vs. data/categories.json):');
+    for (const err of mountErrors) {
+      console.error(`   - ❌ ${err}`);
     }
     return 1;
   }

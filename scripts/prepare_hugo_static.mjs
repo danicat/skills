@@ -19,6 +19,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { writeFileAtomic } from './generate_catalog.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -28,10 +29,10 @@ const ALLOWED_TOP_LEVEL_KEYS = new Set(['$schema', 'skills']);
 const ALLOWED_SKILL_KEYS = new Set(['name', 'type', 'description', 'url', 'digest']);
 const ALLOWED_SKILL_TYPES = new Set(['skill-md', 'archive']);
 
-export function prepareHugoStatic() {
-  const wellKnownDir = path.join(ROOT_DIR, 'static', '.well-known', 'agent-skills');
+export function prepareHugoStatic(rootDir = ROOT_DIR) {
+  const wellKnownDir = path.join(rootDir, 'static', '.well-known', 'agent-skills');
   const wellKnownIndex = path.join(wellKnownDir, 'index.json');
-  const llmsSrc = path.join(ROOT_DIR, 'llms.txt');
+  const llmsSrc = path.join(rootDir, 'llms.txt');
 
   if (!fs.existsSync(wellKnownIndex)) {
     throw new Error(`[Fail-Fast] Missing discovery index at ${wellKnownIndex}`);
@@ -97,23 +98,24 @@ export function prepareHugoStatic() {
     }
   }
 
-  const staticLlmsDest = path.join(ROOT_DIR, 'static', 'llms.txt');
-  const staticIndexMdDest = path.join(ROOT_DIR, 'static', 'index.md');
-  const staticLlmsFullDest = path.join(ROOT_DIR, 'static', 'llms-full.txt');
-  const wellKnownArdDest = path.join(ROOT_DIR, 'static', '.well-known', 'ai-catalog.json');
-  const wellKnownApiCatalogDest = path.join(ROOT_DIR, 'static', '.well-known', 'api-catalog');
+  const staticLlmsDest = path.join(rootDir, 'static', 'llms.txt');
+  const staticIndexMdDest = path.join(rootDir, 'static', 'index.md');
+  const staticLlmsFullDest = path.join(rootDir, 'static', 'llms-full.txt');
+  const wellKnownArdDest = path.join(rootDir, 'static', '.well-known', 'ai-catalog.json');
+  const wellKnownApiCatalogDest = path.join(rootDir, 'static', '.well-known', 'api-catalog');
 
-  fs.mkdirSync(path.dirname(staticLlmsDest), { recursive: true });
-  fs.copyFileSync(llmsSrc, staticLlmsDest);
-  fs.copyFileSync(llmsSrc, staticIndexMdDest);
-
+  // Verify all required generated static discovery files before atomically swapping outputs.
   for (const reqStatic of [staticLlmsFullDest, wellKnownArdDest, wellKnownApiCatalogDest]) {
     if (!fs.existsSync(reqStatic)) {
       throw new Error(
-        `[Fail-Fast] Missing generated static discovery file: ${path.relative(ROOT_DIR, reqStatic)}. Run: node scripts/generate_catalog.mjs`
+        `[Fail-Fast] Missing generated static discovery file: ${path.relative(rootDir, reqStatic)}. Run: node scripts/generate_catalog.mjs`
       );
     }
   }
+
+  const llmsContent = fs.readFileSync(llmsSrc);
+  writeFileAtomic(staticLlmsDest, llmsContent);
+  writeFileAtomic(staticIndexMdDest, llmsContent);
 
   console.log(
     `✅ Verified static/.well-known/agent-skills/index.json (${parsed.skills.length} skills) & synced llms.txt -> static/llms.txt & static/index.md`

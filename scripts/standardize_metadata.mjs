@@ -17,23 +17,14 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { CATEGORIES } from './categories.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
 const CATALOG_URL = 'https://skills.danicat.dev';
 
-const VALID_CATEGORIES = [
-  'game-dev',
-  'media',
-  'coding',
-  'workflows',
-  'agentic-agile',
-  'writing',
-  'analytics',
-  'design',
-  'standards'
-];
+const VALID_CATEGORIES = CATEGORIES;
 
 function extractFrontmatter(content) {
   const match = content.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);

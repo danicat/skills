@@ -18,25 +18,13 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { CATEGORIES, HISTORICAL_CATEGORIES } from './categories.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
 
-export const CATEGORIES = ['game-dev', 'media', 'coding', 'workflows', 'agentic-agile', 'writing', 'analytics', 'design'];
-export const HISTORICAL_CATEGORIES = [
-  'game-dev',
-  'media',
-  'coding',
-  'workflows',
-  'agentic-agile',
-  'traits',
-  'agents',
-  'writing',
-  'analytics',
-  'design',
-  'standards',
-];
+export { CATEGORIES, HISTORICAL_CATEGORIES };
 export const GRACE_DAYS = 30;
 export const HALF_LIFE_DAYS = 90;
 export const MIN_SUBSTANTIVE_LINES = 4;

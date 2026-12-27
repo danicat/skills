@@ -19,6 +19,7 @@ import fs from 'fs';
 import path from 'path';
 import vm from 'vm';
 import { fileURLToPath } from 'url';
+import { CATEGORIES, verifyHugoModuleMounts } from './categories.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -184,8 +185,12 @@ export function runAudit() {
     }
   }
 
-  const expectedCategories = ['coding', 'game-dev', 'media', 'workflows', 'agentic-agile', 'writing', 'analytics', 'design'];
-  for (const cat of expectedCategories) {
+  const mountErrors = verifyHugoModuleMounts(ROOT_DIR);
+  for (const err of mountErrors) {
+    assetErrors.push(`[Category Mount Parity] ${err}`);
+  }
+
+  for (const cat of CATEGORIES) {
     if (!existsExactFile(path.join(SITE_DIR, cat, 'llms.txt'))) {
       assetErrors.push(`[Agent Readiness] Missing per-category llms.txt: _site/${cat}/llms.txt`);
     }

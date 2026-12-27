@@ -1,0 +1,57 @@
+{
+  "categories": [
+    {
+      "id": "game-dev",
+      "emoji": "🕹️",
+      "weight": 10,
+      "catalogOrder": 4
+    },
+    {
+      "id": "media",
+      "emoji": "🎨",
+      "weight": 20,
+      "catalogOrder": 5
+    },
+    {
+      "id": "coding",
+      "emoji": "💻",
+      "weight": 30,
+      "catalogOrder": 6
+    },
+    {
+      "id": "workflows",
+      "emoji": "🔄",
+      "weight": 40,
+      "catalogOrder": 1
+    },
+    {
+      "id": "agentic-agile",
+      "emoji": "🏃",
+      "weight": 45,
+      "catalogOrder": 2
+    },
+    {
+      "id": "writing",
+      "emoji": "✍️",
+      "weight": 50,
+      "catalogOrder": 7
+    },
+    {
+      "id": "analytics",
+      "emoji": "📊",
+      "weight": 60,
+      "catalogOrder": 3
+    },
+    {
+      "id": "design",
+      "emoji": "🖌️",
+      "weight": 70,
+      "catalogOrder": 8
+    }
+  ],
+  "historicalCategories": [
+    "traits",
+    "agents",
+    "standards"
+  ]
+}

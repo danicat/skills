@@ -23,6 +23,7 @@ static/workflows/
 static/agentic-agile/
 static/writing/
 static/analytics/
+static/design/
 static/freshness/
 static/graveyard/
 .DS_Store

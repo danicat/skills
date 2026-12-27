@@ -10,16 +10,7 @@
   )
 ) -}}
 
-{{- $categories := slice
-  (dict "id" "game-dev" "emoji" "🕹️" "weight" 10)
-  (dict "id" "media" "emoji" "🎨" "weight" 20)
-  (dict "id" "coding" "emoji" "💻" "weight" 30)
-  (dict "id" "workflows" "emoji" "🔄" "weight" 40)
-  (dict "id" "agentic-agile" "emoji" "🏃" "weight" 45)
-  (dict "id" "writing" "emoji" "✍️" "weight" 50)
-  (dict "id" "analytics" "emoji" "📊" "weight" 60)
-  (dict "id" "design" "emoji" "🖌️" "weight" 70)
--}}
+{{- $categories := site.Data.categories.categories -}}
 
 {{- range $cat := $categories -}}
   {{- $catTrans := index $t.categories $cat.id -}}

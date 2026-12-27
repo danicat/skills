@@ -20,6 +20,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
+import { loadCategoryConfig } from './categories.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -28,23 +29,32 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 const SCHEMA_URI = 'https://schemas.agentskills.io/discovery/0.2.0/schema.json';
 const BASE_URL = 'https://skills.danicat.dev';
 
-const CATEGORY_ORDER = [
-  { id: 'workflows', emoji: '🔄' },
-  { id: 'agentic-agile', emoji: '🏃' },
-  { id: 'analytics', emoji: '📊' },
-  { id: 'game-dev', emoji: '🕹️' },
-  { id: 'media', emoji: '🎨' },
-  { id: 'coding', emoji: '💻' },
-  { id: 'writing', emoji: '✍️' },
-  { id: 'design', emoji: '🖌️' },
-];
-
-function readRequiredJson(relPath) {
-  const fullPath = path.join(ROOT_DIR, relPath);
+function readRequiredJson(rootDir, relPath) {
+  const fullPath = path.join(rootDir, relPath);
   if (!fs.existsSync(fullPath)) {
     throw new Error(`[Fail-Fast] Required data file missing: ${relPath}`);
   }
   return JSON.parse(fs.readFileSync(fullPath, 'utf8'));
+}
+
+export function writeFileAtomic(destPath, content) {
+  const dir = path.dirname(destPath);
+  fs.mkdirSync(dir, { recursive: true });
+  const tmpPath = path.join(
+    dir,
+    `.${path.basename(destPath)}.tmp-${process.pid}-${crypto.randomBytes(6).toString('hex')}`
+  );
+  try {
+    fs.writeFileSync(tmpPath, content);
+    fs.renameSync(tmpPath, destPath);
+  } catch (err) {
+    try {
+      fs.unlinkSync(tmpPath);
+    } catch {
+      // ignore cleanup error
+    }
+    throw err;
+  }
 }
 
 function parseFrontmatterStrict(rawContent, relPath) {
@@ -251,33 +261,26 @@ function buildDeterministicTarGz(files) {
   return gzBuffer;
 }
 
-export function generateCatalog() {
-  const translations = readRequiredJson('data/translations.json');
-  const freshnessMap = readRequiredJson('data/freshness.json');
+export function generateCatalog(rootDir = ROOT_DIR) {
+  const { catalogCategories, categoryIds } = loadCategoryConfig(rootDir);
+  const translations = readRequiredJson(rootDir, 'data/translations.json');
+  const freshnessMap = readRequiredJson(rootDir, 'data/freshness.json');
 
   const enCategories = translations?.en?.categories;
   if (!enCategories) {
     throw new Error('[Fail-Fast] Missing en.categories in data/translations.json');
   }
 
-  const wellKnownDir = path.join(ROOT_DIR, 'static', '.well-known', 'agent-skills');
-  fs.mkdirSync(wellKnownDir, { recursive: true });
-
-  // Clean up any stale .tar.gz archives in static/.well-known/agent-skills/
-  for (const existing of fs.readdirSync(wellKnownDir)) {
-    if (existing.endsWith('.tar.gz')) {
-      fs.unlinkSync(path.join(wellKnownDir, existing));
-    }
-  }
-
   const categories = [];
   const discoverySkills = [];
   const richSkills = [];
   const skillBodies = new Map();
+  const stagedArchives = new Map();
   let archiveCount = 0;
   let skillMdCount = 0;
 
-  for (const catDef of CATEGORY_ORDER) {
+  // Phase 1: Validate all inputs and build all artifacts in memory before touching disk.
+  for (const catDef of catalogCategories) {
     const catTrans = enCategories[catDef.id];
     if (!catTrans || !catTrans.name || !catTrans.description) {
       throw new Error(`[Fail-Fast] Missing category translation metadata for "${catDef.id}"`);
@@ -290,7 +293,7 @@ export function generateCatalog() {
       description: catTrans.description,
     });
 
-    const catDir = path.join(ROOT_DIR, catDef.id);
+    const catDir = path.join(rootDir, catDef.id);
     if (!fs.existsSync(catDir)) {
       throw new Error(`[Fail-Fast] Category directory does not exist: ${catDef.id}`);
     }
@@ -304,7 +307,7 @@ export function generateCatalog() {
     for (const folder of skillFolders) {
       const skillDir = path.join(catDir, folder);
       const relSkillPath = `${catDef.id}/${folder}/SKILL.md`;
-      const fullSkillPath = path.join(ROOT_DIR, relSkillPath);
+      const fullSkillPath = path.join(rootDir, relSkillPath);
       if (!fs.existsSync(fullSkillPath)) {
         continue;
       }
@@ -339,7 +342,7 @@ export function generateCatalog() {
         entryUrl = `${BASE_URL}/.well-known/agent-skills/${archiveFileName}`;
         const archiveBuffer = buildDeterministicTarGz(files);
         digestHex = crypto.createHash('sha256').update(archiveBuffer).digest('hex');
-        fs.writeFileSync(path.join(wellKnownDir, archiveFileName), archiveBuffer);
+        stagedArchives.set(archiveFileName, archiveBuffer);
         archiveCount++;
       } else {
         entryType = 'skill-md';
@@ -448,7 +451,7 @@ export function generateCatalog() {
         representativeQueries: [
           'discover all available AI agent skills in danicat/skills',
           'list agent skill manifests and sha256 digests',
-          'find agentic-agile, analytics, coding, design, game-dev, media, workflow, and writing skills',
+          `find ${[...categoryIds].sort().join(', ')} skills`,
         ],
       },
       ...richSkills.map((s) => ({
@@ -493,30 +496,8 @@ export function generateCatalog() {
   };
   const apiCatalogJson = JSON.stringify(apiCatalogManifest, null, 2) + '\n';
 
-  // Write root llms.txt
-  const rootLlmsPath = path.join(ROOT_DIR, 'llms.txt');
-  fs.writeFileSync(rootLlmsPath, llmsTxt, 'utf8');
-
-  // Sync to static/ and static/.well-known/
-  const staticLlmsPath = path.join(ROOT_DIR, 'static', 'llms.txt');
-  const staticLlmsFullPath = path.join(ROOT_DIR, 'static', 'llms-full.txt');
-  const staticRootIndexMdPath = path.join(ROOT_DIR, 'static', 'index.md');
-  const wellKnownIndexPath = path.join(wellKnownDir, 'index.json');
-  const wellKnownArdPath = path.join(ROOT_DIR, 'static', '.well-known', 'ai-catalog.json');
-  const wellKnownApiCatalogPath = path.join(ROOT_DIR, 'static', '.well-known', 'api-catalog');
-  const wellKnownApiCatalogJsonPath = path.join(ROOT_DIR, 'static', '.well-known', 'api-catalog.json');
-
-  fs.mkdirSync(path.dirname(staticLlmsPath), { recursive: true });
-
-  fs.writeFileSync(staticLlmsPath, llmsTxt, 'utf8');
-  fs.writeFileSync(staticLlmsFullPath, llmsFullTxt, 'utf8');
-  fs.writeFileSync(staticRootIndexMdPath, llmsTxt, 'utf8');
-  fs.writeFileSync(wellKnownIndexPath, indexJson, 'utf8');
-  fs.writeFileSync(wellKnownArdPath, ardJson, 'utf8');
-  fs.writeFileSync(wellKnownApiCatalogPath, apiCatalogJson, 'utf8');
-  fs.writeFileSync(wellKnownApiCatalogJsonPath, apiCatalogJson, 'utf8');
-
-  // Write per-category llms.txt & index.md, and per-skill index.md fallbacks
+  // Build per-category mirror outputs in memory before any disk write
+  const mirrorWrites = [];
   for (const cat of categories) {
     const catSkills = richSkills.filter((s) => s.category === cat.id);
     if (catSkills.length === 0) continue;
@@ -529,17 +510,56 @@ export function generateCatalog() {
     catLlmsTxt += `- [Root Catalog Index](${BASE_URL}/llms.txt): Main \`llms.txt\` directory across all categories.\n`;
     catLlmsTxt += `- [Full Instructions Catalog](${BASE_URL}/llms-full.txt): Complete bundle of all skill instructions.\n`;
 
-    const staticCatDir = path.join(ROOT_DIR, 'static', cat.id);
-    fs.mkdirSync(staticCatDir, { recursive: true });
-    fs.writeFileSync(path.join(staticCatDir, 'llms.txt'), catLlmsTxt, 'utf8');
-    fs.writeFileSync(path.join(staticCatDir, 'index.md'), catLlmsTxt, 'utf8');
+    const staticCatDir = path.join(rootDir, 'static', cat.id);
+    mirrorWrites.push({ destPath: path.join(staticCatDir, 'llms.txt'), content: catLlmsTxt });
+    mirrorWrites.push({ destPath: path.join(staticCatDir, 'index.md'), content: catLlmsTxt });
 
     for (const s of catSkills) {
       const meta = skillBodies.get(`${cat.id}/${s.folder}`);
-      const staticSkillDir = path.join(staticCatDir, s.folder);
-      fs.mkdirSync(staticSkillDir, { recursive: true });
-      fs.writeFileSync(path.join(staticSkillDir, 'index.md'), meta.rawText, 'utf8');
+      mirrorWrites.push({
+        destPath: path.join(staticCatDir, s.folder, 'index.md'),
+        content: meta.rawText,
+      });
     }
+  }
+
+  // Phase 2: Stage archives and discovery index on the same filesystem, then atomically swap into place.
+  const wellKnownDir = path.join(rootDir, 'static', '.well-known', 'agent-skills');
+  fs.mkdirSync(wellKnownDir, { recursive: true });
+  const stagingDir = fs.mkdtempSync(path.join(wellKnownDir, '.staging-'));
+
+  try {
+    for (const [archiveFileName, archiveBuffer] of stagedArchives.entries()) {
+      fs.writeFileSync(path.join(stagingDir, archiveFileName), archiveBuffer);
+    }
+    fs.writeFileSync(path.join(stagingDir, 'index.json'), indexJson, 'utf8');
+
+    for (const archiveFileName of stagedArchives.keys()) {
+      fs.renameSync(path.join(stagingDir, archiveFileName), path.join(wellKnownDir, archiveFileName));
+    }
+    fs.renameSync(path.join(stagingDir, 'index.json'), path.join(wellKnownDir, 'index.json'));
+
+    // Prune stale .tar.gz archives only after all new archives and index.json are atomically in place.
+    for (const existing of fs.readdirSync(wellKnownDir)) {
+      if (existing.endsWith('.tar.gz') && !stagedArchives.has(existing)) {
+        fs.unlinkSync(path.join(wellKnownDir, existing));
+      }
+    }
+  } finally {
+    fs.rmSync(stagingDir, { recursive: true, force: true });
+  }
+
+  // Phase 3: Atomically swap root llms.txt, static discovery files, and per-category mirrors.
+  writeFileAtomic(path.join(rootDir, 'llms.txt'), llmsTxt);
+  writeFileAtomic(path.join(rootDir, 'static', 'llms.txt'), llmsTxt);
+  writeFileAtomic(path.join(rootDir, 'static', 'llms-full.txt'), llmsFullTxt);
+  writeFileAtomic(path.join(rootDir, 'static', 'index.md'), llmsTxt);
+  writeFileAtomic(path.join(rootDir, 'static', '.well-known', 'ai-catalog.json'), ardJson);
+  writeFileAtomic(path.join(rootDir, 'static', '.well-known', 'api-catalog'), apiCatalogJson);
+  writeFileAtomic(path.join(rootDir, 'static', '.well-known', 'api-catalog.json'), apiCatalogJson);
+
+  for (const { destPath, content } of mirrorWrites) {
+    writeFileAtomic(destPath, content);
   }
 
   console.log(
