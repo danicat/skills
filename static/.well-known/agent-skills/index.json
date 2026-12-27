@@ -116,9 +116,9 @@
     {
       "name": "showcase",
       "type": "archive",
-      "description": "Record narrated 1.0x product demo videos of visual features inside a live-service sandbox. Covers storyboards, synced voiceover capture, lossless muxing, direct watch checks, and local gallery review. Use for visual feature reviews or release showcases.",
+      "description": "Record narrated 1.0x product demo videos of visual apps (browser) and command-line tools (Charm VHS) inside a live-service sandbox. Covers storyboards, natural AI voiceover, lossless muxing, watch checks, and local gallery review. Use for feature reviews or release showcases.",
       "url": "https://skills.danicat.dev/.well-known/agent-skills/showcase.tar.gz",
-      "digest": "sha256:ca4951cad51b3b7494423d219405e8e0ee1e34594c67cf79bdbd6e2a4cf6239c"
+      "digest": "sha256:10f500156a50eb4cb60eaea098a6f9ec63f6d455c1334356400936a10ba76ad0"
     },
     {
       "name": "buffer-analytics",
