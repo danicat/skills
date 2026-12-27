@@ -265,7 +265,7 @@
       "type": "skill-md",
       "description": "Visual design language, brand identity rules, and product/UI principles for Daniela Petruzalek's Cat-Verse plugins, MCP Apps, and properties. Covers the icon, full logo, and mascot system under Palette B, minimum required assets by product type, Cat-Verse UI styling layered on mcp-app-design, and the README webring. Use when designing Cat-Verse brand assets, icons, UIs, or repo branding.",
       "url": "https://skills.danicat.dev/design/cat-verse-design/SKILL.md",
-      "digest": "sha256:30576751f853a8add47bef73dd44f2f474012ea8f6e2837a1529003571d2b137"
+      "digest": "sha256:727f4b296e9922a12a6116bf30d9b9e856a1986cf91f6e7c7f3d3521107f9c47"
     },
     {
       "name": "mcp-app-design",

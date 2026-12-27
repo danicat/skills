@@ -11,7 +11,7 @@ metadata:
   category: design
   tags: "design-system, branding, icons, logo, mascot, svg, mcp-apps, ui, plugins, cat-verse"
   author: Daniela Petruzalek (daniela@danicat.dev)
-  version: "0.3.0"
+  version: "0.4.0"
   catalog: https://skills.danicat.dev
 ---
 
@@ -35,19 +35,19 @@ Every Cat-Verse product shares **Palette B**, **Warm Plum Ink (`#4A355E`)**, and
 | :--- | :--- | :--- | :--- |
 | **Plugin Icon** (`assets/logo.svg`) | Borderless die-cut mark for plugin lists, Zone 1 headers (`18` to `24px`), and Settings | Transparent SVG (`128x128`, `viewBox="0 0 128 128"`, safe area `10..118`) | Wrap artwork in the `#FFFBF5` sticker halo `<filter>` (`radius="4"`) so `#4A355E` lines lift off Dark UI (`#181A20` to `#282C36`) and vanish on Light UI |
 | **Full Logo / Wordmark** (`assets/wordmark-light.svg`, `assets/wordmark-dark.svg` + PNG) | Pairs the mark on the left with rounded lettering for `README.md` headers, web pages, and social cards | Theme-paired transparent SVGs (`viewBox` `4:1` to `3:1`, e.g. `600x160`) plus PNG (`>= 1200px` wide at `2x`) | `#4A355E` text on Light (`>= 4.5:1`); `#FFFBF5` text + sticker-rimmed mark on Dark (`>= 4.5:1`). Use `<picture>` with `prefers-color-scheme: dark` in `README.md` |
-| **Mascot** (`assets/mascot.png`) | Full-character Cat-Verse cat holding or wearing the tool's Palette B prop for hero art and showcase cards | Transparent PNG (`>= 1024x1024` master; optional `512x512` web export) with Palette B flat fills and `#4A355E` lines | Crisp `#FFFBF5` outer die-cut border verified on `#FFFFFF`/`#FFFBF5` Light and `#181A20` to `#282C36` Dark surfaces |
+| **Mascot** (`assets/mascot.svg` + PNG export) | Full-character Cat-Verse cat holding or wearing the tool's Palette B prop for hero art and showcase cards | Pure-vector SVG master (`assets/mascot.svg`) with Palette B flat fills and `#4A355E` lines; export `>= 1024x1024` transparent PNG (`assets/mascot.png`) straight from the SVG | Crisp `#FFFBF5` outer die-cut border verified at 400% zoom on pure black (`#000000`) and pure white (`#FFFFFF`) |
 
-* **Cohesion rule:** Draw the icon, full logo, and mascot in one matching hand. Reuse the same primary Palette B color and prop across all three, use `#4A355E` ink (never `#000000`), and skip 4-point AI sparkles and muddy gradients.
+* **Cohesion rule:** Draw the icon, full logo, and mascot in one matching hand as pure-vector SVGs. Reuse the same primary Palette B color and prop across all three, use `#4A355E` ink (never `#000000`), and skip 4-point AI sparkles and muddy gradients.
 
 ### Minimum required assets by product type
 
 Every **public release** ships a matching **icon, full logo, and mascot** before launch or catalog listing:
 
-| Product Type | Plugin Icon (`assets/logo.svg`) | Full Logo / Wordmark | Mascot (`assets/mascot.png`) | README Webring Footer |
+| Product Type | Plugin Icon (`assets/logo.svg`) | Full Logo / Wordmark | Mascot (`assets/mascot.svg` + PNG) | README Webring Footer |
 | :--- | :--- | :--- | :--- | :--- |
 | **Internal spike / prototype** | Optional | Optional | Optional | Not required |
 | **CLI or standalone skill** | **Required** for public release | **Required** for public release | **Required** for public release | Required for public Cat-Verse repos |
-| **Public MCP App / plugin** | **Required** (`128x128` SVG, Palette B + white halo) | **Required** (Light + Dark SVGs + `>= 1200px` PNG) | **Required** (`>= 1024x1024` transparent PNG, Palette B + `#FFFBF5` rim) | **Required** (alphabetical loop) |
+| **Public MCP App / plugin** | **Required** (`128x128` SVG, Palette B + white halo) | **Required** (Light + Dark SVGs + `>= 1200px` PNG) | **Required** (pure-vector SVG master + `>= 1024x1024` PNG export with `#FFFBF5` rim) | **Required** (alphabetical loop) |
 
 ### Plugin Icon Standard (`assets/logo.svg`)
 
@@ -89,6 +89,14 @@ Dark plum lines fade into dark menus. Wrap the icon `<g>` in this SVG `<filter>`
 ```
 
 When embedding the logo inline in more than one DOM spot (such as Zone 1 and Settings), give each copy a unique filter ID. Keep `overflow: visible` on the `<svg>` tag so the halo never clips at `18px` to `24px`.
+
+### Pure-Vector SVG Authoring and 400% Edge Inspection
+
+Author all flat-cel Cat-Verse icons, wordmarks, and mascots as pure-vector SVGs (`assets/logo.svg`, `assets/wordmark-light.svg`, `assets/wordmark-dark.svg`, and `assets/mascot.svg`).
+
+* **No chroma-keyed raster masters:** Never key a flat-cel mascot or mark out of a solid raster background. Chroma-keying leaves colored edge fringes and rough pixels along dark `#4A355E` curves.
+* **Export PNGs from vector masters:** Render required raster deliverables (`>= 1200px` wide wordmarks and `>= 1024x1024` mascots) directly from the SVG source with clean alpha transparency.
+* **Mandatory 400% edge check before review:** Composite every icon, wordmark, and mascot over both **pure black (`#000000`)** and **pure white (`#FFFFFF`)** backgrounds and inspect the silhouette at **400% zoom**. Verify zero colored fringe pixels, zero stray alpha dust, zero halo clipping, and clean rounded `#4A355E` joins before sending any brand asset to review.
 
 ### Icon Subject and the `=^.^=` Cream Cat Stamp
 
