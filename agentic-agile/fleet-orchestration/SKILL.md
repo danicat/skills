@@ -12,7 +12,7 @@ metadata:
   category: agentic-agile
   tags: "fleet-orchestration, agentic-agile, multi-agent, coordination, intercom, kanban, governance, handoffs"
   author: Daniela Petruzalek (daniela@danicat.dev)
-  version: "0.1.0"
+  version: "0.1.1"
   catalog: https://skills.danicat.dev
 ---
 
@@ -32,7 +32,9 @@ flowchart LR
 
 ## 1. Parent verifies child (zero simple relays)
 
-The fleet runs in five layers: Human, Chief of Staff, Domain Managers, Product Owners, and Ephemeral Workers. Each parent layer checks the work of its direct reports before passing anything upward:
+The fleet runs in five layers: Human, Chief of Staff, Domain Managers, Product Owners, and Ephemeral Workers.
+
+Each parent layer checks the work of its direct reports before passing anything upward:
 
 1. **Check real state:** Inspect git status, diffs, build outputs, test runs, card specs, board links, and attached proof yourself. Never pass a child's status claim upward unchecked.
 2. **Bounce weak work early:** Return shallow specs, vague proof, silent fallbacks, legacy wrappers, or dev-workflow bloat to the direct report. Fix them before escalating to the next layer.
@@ -82,7 +84,14 @@ Keep review sign-off, normal pushes to main, and versioned releases strictly sep
 - Moving an approved card across `deploy -> done` always includes committing and pushing the verified changes to `origin/main` (and checking remote CI when present).
 - Never mark a card `done` while its changes sit only in a local commit.
 - If a repository is local-only with no configured remote, flag that explicitly to the parent and human lead before closing the card.
+- After shipping skill-catalog changes, verify global skill installs are synced.
 - Hold release tags until sprint wrap-up.
+
+### Concurrent work in a shared repository
+Isolate parallel cards in separate git worktrees so uncommitted diffs never collide:
+- Leave the primary checkout untouched whenever another card's uncommitted changes await review there.
+- Record the exact worktree path and branch name in each card's review proof.
+- Fast-forward the primary checkout (`pull --ff-only`) and remove the stale worktree right after pushing an approved branch to `origin/main`.
 
 ### Sprint wrap-up order
 Run sprint wrap-up in strict sequence:

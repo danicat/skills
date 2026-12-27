@@ -5,19 +5,19 @@ description: >
   automated test suites with video capture and 4-layer live-service sandboxing.
   Works for web apps, CLIs, desktop apps, APIs, and plugins; sends crisp
   three-part bug reports via intercom. Use when running live QA, checking
-  uncommitted builds, or building fail-closed test gates.
+  uncommitted builds, or building fail-closed test checks.
 license: Apache-2.0
 metadata:
   category: agentic-agile
   tags: "qa, agentic-agile, testing, playwright, regression, verification, bug-reports"
   author: Daniela Petruzalek (daniela@danicat.dev)
-  version: "0.3.0"
+  version: "0.4.0"
   catalog: https://skills.danicat.dev
 ---
 
 # QA Session: Live and Automated Testing
 
-Test any software target (web apps, CLIs, desktop apps, APIs, or plugins) with hard fail-closed gates. Choose **Track A (Live QA)** with a human tester or **Track B (Automated QA)** with repeatable checks and video proof. Keep every run isolated from real user files and live services.
+Test any software target (web apps, CLIs, desktop apps, APIs, or plugins) with hard fail-closed checks. Choose **Track A (Live QA)** with a human tester or **Track B (Automated QA)** with repeatable checks and video proof. Keep every run isolated from real user files and live services.
 
 ```mermaid
 flowchart TD
@@ -32,7 +32,7 @@ flowchart TD
     Mode -->|"Track B: Automated QA"| Drive{"Stable UI/CLI controls?"}
     Drive -->|"No"| Scope
     Drive -->|"Yes"| Auto["Run Playwright video or CLI/API suite"]
-    Auto --> Verify["Fail-closed gate: assertions, contrast, zero errors"]
+    Auto --> Verify["Fail-closed check: assertions, contrast, zero errors"]
 ```
 
 ---
@@ -81,7 +81,7 @@ Follow these four steps when testing side by side with a human:
 
 ---
 
-## 4. Review proof gates and bug report format
+## 4. Review proof checks and bug report format
 
 ### Match review proof to change type
 
@@ -89,10 +89,10 @@ Attach proof that directly tests what changed:
 
 | Change type | Proof required before review |
 | :--- | :--- |
-| **UI motion, scroll, or interaction fix** | Real-speed (`1.0x`) video clip showing the full gesture and settled state (never stills alone) |
+| **Any visual feature (UI, web page, visual asset, motion, or interaction)** | Narrated `1.0x` showcase video showing the full flow and settled state, with spoken audio and human-readable visual pacing verified directly (static screenshots alone are never sufficient) |
 | **Speed or startup fix** | Before-and-after benchmarks on realistic-scale data (never tiny toy fixtures) |
 | **Skill, doc, or prompt edit** | Plain Before vs. After summary, exact quotes of changed sections, and repo/readability checks |
-| **Bug fix or feature change** | Repeatable automated tests plus a plain Before vs. After summary |
+| **Non-visual bug fix or backend change** | Repeatable automated tests plus a plain Before vs. After summary |
 | **Public release** | Open-source check (license headers, disclaimers) plus an isolated security check before launch |
 
 ### Three-part bug report format
@@ -125,7 +125,7 @@ Pair live passes with automated runs under the same four-layer sandbox:
 * **CLIs, APIs, and services:** Run sandboxed test suites that check exit codes, structured output, and stdout/stderr across every matrix cell.
 * **Fail closed:** Missing browsers, skipped checks, uncaught errors, or broken assertions fail the run right away. Never skip checks in silence.
 
-Read [references/automated-qa-guide.md](references/automated-qa-guide.md) for sandbox scripts, matrix examples, Playwright video config, contrast checks, and gate rules.
+Read [references/automated-qa-guide.md](references/automated-qa-guide.md) for sandbox scripts, matrix examples, Playwright video config, contrast checks, and fail-closed rules.
 
 ---
 
@@ -136,4 +136,4 @@ Read [references/automated-qa-guide.md](references/automated-qa-guide.md) for sa
 3. **Keep QA separate from coding:** Do not patch app code inside a live QA session unless asked. Send the bug report to engineering first.
 4. **Keep scratch notes private:** Never hand the human unrequested Markdown reports. Give a short verdict, proof links, and choices in chat.
 5. **Pin exact model IDs:** Always pass `--model=gemini-helium-medium` for Track A and `--model=gemini-4-neon-high` for Track B.
-6. **Clean ceremony handoffs:** Check stories scoped by `planning`, hand narrated demos to `showcase`, and log repeat issues for `retrospective`.
+6. **Clean ceremony handoffs:** Check stories scoped by `planning`, produce mandatory narrated `1.0x` visual demos with `showcase`, and log repeat issues for `retrospective`.

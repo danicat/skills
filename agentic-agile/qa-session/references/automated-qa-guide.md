@@ -45,10 +45,10 @@ Pick the axes that change app behavior instead of testing only one happy path:
 Capture **full-flow video** and **Light/Dark screenshots** on every browser QA run:
 
 * **Native video (`recordVideo`):**
-  * Match `viewport` and `recordVideo.size` to the target's layout:
-    * Desktop: `1280x800` (or `1440x900`)
-    * Compact / Side-pane: `720x840` (or `460x860`)
-    * Mobile: `390x844`
+  * Match `viewport` and `recordVideo.size` to the target's layout (`<= 720px` height):
+    * Desktop: `1280x720`
+    * Compact / Side-pane: `720x720`
+    * Mobile: `390x720`
   * Close the browser context cleanly after each flow so Playwright flushes `.webm` to disk.
   * Transcode to H.264 `.mp4` when a player needs MP4:
     ```bash
@@ -70,7 +70,7 @@ Never eyeball contrast. Compute real ratios in Chromium from resolved `getComput
 
 ---
 
-## 5. Fail-closed gate rules
+## 5. Fail-closed check rules
 
 Treat automated QA as a hard stop, never a soft hint:
 
@@ -78,5 +78,5 @@ Treat automated QA as a hard stop, never a soft hint:
 2. **Zero silent skips:** If Chromium, a test server, or a fixture is missing, exit non-zero with a clear fix step. Never mark missing checks as passed or skipped.
 3. **Zero uncaught errors or external calls:** Attach `page.on("console")`, `page.on("pageerror")`, and the loopback firewall on every browser test. Fail on any uncaught error, console error, or outbound call.
 4. **Clean scratch output:** Keep sandboxes, videos, and screenshots in isolated scratch folders. Never leave test changes inside user workspaces or real repos.
-5. **Keep change-matched proof:** Save failure screenshots, logs, real-speed (`1.0x`) video clips for motion or UI fixes, realistic-scale benchmarks for speed fixes, and license/security check logs for public releases.
+5. **Keep change-matched proof:** For ALL visual features (UI, web pages, visual assets), attach a narrated `1.0x` showcase video and verify both spoken audio and visual pacing directly before review (static screenshots alone are never sufficient). Save failure screenshots, logs, realistic-scale benchmarks for speed fixes, and license/security check logs for public releases.
 6. **Pin model IDs for Track B sessions:** Launch hands-off QA sessions with `--model=gemini-4-neon-high` (Gemini Neon High). Never pass broad tier tags (`pro`, `flash`, `flash_lite`). Check active slugs with `agy models` or your host list.

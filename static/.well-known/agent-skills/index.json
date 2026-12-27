@@ -90,7 +90,7 @@
       "type": "skill-md",
       "description": "Coordinate multi-layer agent fleets across workspaces and boards. Enforces parent-verifies-child review, safe cross-project messaging, concise review briefs, clear deploy and release-tag boundaries, explicit board metadata, and single-decision human escalations. Use when managing agent layers, coordinating peer sessions, reviewing deliverables, or enforcing board discipline.",
       "url": "https://skills.danicat.dev/agentic-agile/fleet-orchestration/SKILL.md",
-      "digest": "sha256:f8f76c3eacd27fd2cc5397b225d91647bd52962ff621c6a57bdbb6f501481858"
+      "digest": "sha256:4633936f27d8278861ea720647e9e561b5a1cbd100c23ce70a1c8129b673c7db"
     },
     {
       "name": "planning",
@@ -102,9 +102,9 @@
     {
       "name": "qa-session",
       "type": "archive",
-      "description": "Run live human-guided QA sessions (in isolated Antigravity sessions) and automated test suites with video capture and 4-layer live-service sandboxing. Works for web apps, CLIs, desktop apps, APIs, and plugins; sends crisp three-part bug reports via intercom. Use when running live QA, checking uncommitted builds, or building fail-closed test gates.",
+      "description": "Run live human-guided QA sessions (in isolated Antigravity sessions) and automated test suites with video capture and 4-layer live-service sandboxing. Works for web apps, CLIs, desktop apps, APIs, and plugins; sends crisp three-part bug reports via intercom. Use when running live QA, checking uncommitted builds, or building fail-closed test checks.",
       "url": "https://skills.danicat.dev/.well-known/agent-skills/qa-session.tar.gz",
-      "digest": "sha256:814a28839689270d8b4e6a0c49ab164b003ef581d84c3522bad9e741e3b9555e"
+      "digest": "sha256:cf62823a278fc8b1bc38da0a751b6710823738362149025ed789fa3b8ef81759"
     },
     {
       "name": "retrospective",
