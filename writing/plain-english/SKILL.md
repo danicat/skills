@@ -12,7 +12,7 @@ metadata:
   category: writing
   tags: "plain-english, communication, clarity, technical-writing, data-storytelling, presentation, ux-writing"
   author: Daniela Petruzalek (daniela@danicat.dev)
-  version: "0.3.0"
+  version: "0.4.0"
   catalog: https://skills.danicat.dev
 ---
 
@@ -68,7 +68,7 @@ Keep four metric rules in mind:
 1. **Drop useless benchmarks**: A timing or score without a baseline, comparison, or target is noise. Cut standalone numbers like "ran in 142 ms" unless the reader knows what it beat or what budget it met.
 2. **Drop useless dates**: Do not repeat calendar dates ("on November 20") across evergreen prose unless chronology is central to the point.
 3. **Avoid volatile counts**: Skip hardcoded totals in bios, footers, and static UI copy ("40 articles", "34 tools") that go stale on the next update.
-4. **Zero vanity metrics**: Follow the Data -> Information -> Decision ladder. Activity counts (commit totals, lines of code, batch counts, parallelism multipliers, raw token or cache totals) and decorative badges track effort while hiding whether anything improved. Cut any stat, badge, or counter from prose, dashboards, or UI chrome that does not help the reader decide or act, and define derived metrics (such as "churn" or "activation rate") before citing them.
+4. **Zero vanity metrics**: Follow the Data -> Information -> Decision ladder. Activity counts (commit totals, lines of code, batch counts, parallelism multipliers, raw token or cache totals) and decorative badges track effort while hiding whether anything improved. Cut any stat, badge, or counter from prose, dashboards, or UI chrome that does not help the reader decide or act. Define derived metrics (such as "churn" or "activation rate") before citing them.
 
 > **Before:** "Grounded on 40 articles. On November 20, the classifier ran in 142 ms across 760 commits."
 > **After:** "Grounded on published articles. Response latency dropped from 410 ms to 142 ms (-65%), bringing p95 under the 200 ms budget."
@@ -117,8 +117,8 @@ Use concrete active verbs, short noun clusters, and functional precision over st
 Eight everyday prose habits keep writing clean:
 
 - **Zero meta-commentary**: Never leak design-spec rationale, taxonomy tags, or self-referential drafting notes (such as "Layer 1", "Read-Only", "mode 0600", "never stored through this UI", "this article stands on its own", or "in early drafts") into reader-facing prose, labels, banners, tooltips, or toasts. State only what the reader needs to see or do.
-- **No implementation leaks**: Never volunteer internal file names, file modes, repo paths, raw code identifiers, backend plumbing, storage engines advertised as features ("analytics powered by SQLite backend"), or wire mechanics unless the reader must literally edit that file or act on that detail.
-- **Keep inline code tags out of narrative prose**: Treat scattered backticked version strings, CLI prefixes ("Local foo client daemon"), raw URLs, internal method names, and unexplained subcommands inside sentences as a bad writing smell. They turn reading into an obstacle course. Reserve code blocks and inline code for exact commands or flags the reader actually types, and explain what each command does and why the reader needs it.
+- **No implementation leaks**: Skip internal file names, file modes, repo paths, raw code identifiers, and backend plumbing unless the reader must act on that detail. Never advertise storage engines or wire mechanics as user features ("analytics powered by SQLite backend").
+- **Keep inline code tags out of narrative prose**: Scattered backticked version strings, CLI prefixes ("Local foo client daemon"), raw URLs, internal method names, and unexplained subcommands turn sentences into an obstacle course. Reserve code blocks and inline code for exact commands or flags the reader types. Explain what each command does and why the reader needs it.
 - **Avoid lazy contradictions, cliché labels, and vague headings**: Never pass a default flag explicitly in a command example and immediately call it the default. Drop cliché warning labels (such as "setup trap") and vague headings (such as "Testing signal-to-noise"); name the exact check, limit, or behavior plainly.
 - **Affirmative framing**: State what a thing *is* and *does* rather than opening with what it *is not*.
 - **Stories over spec dumps**: Describe designs by the concrete problem they solve. Replace dense parenthetical lists of limits and specs with plain prose or a clean table.
@@ -136,6 +136,12 @@ Eight everyday prose habits keep writing clean:
 ## 7. Presentation across formats
 
 Plain English governs visuals, tables, decks, and interfaces just as much as paragraphs.
+
+### Agent chat replies
+Chat is a scrolling feed, not a filing cabinet:
+- **Three-part chat payload:** Limit replies to the subset of (1) a compact visual, diagram, or short table, (2) a 1 to 4 line executive summary, and (3) concrete decisions or next steps needed. Omit tool-by-tool narrations, intermediate dead ends, and raw log dumps.
+- **No unrequested Markdown files:** Deliver summaries, audits, and reports directly in chat unless the user asks for a standalone file. Private scratch notes are fine; silent file delivery is not.
+- **Prefer inline visuals over text walls:** Use compact inline HTML widgets (`generative_ui` when available), clean diagrams, or tight tables with one idea per visual instead of multi-paragraph prose walls.
 
 ### Reports
 Give every section one hero idea. If a heading needs "&" or "and" to glue unrelated topics together ("Caching, Error Handling & Deployment"), split or refocus it. Separate verified facts from inferences: a single 404 response does not prove a platform lacks a feature.
@@ -157,7 +163,7 @@ Ramp live talks gradually: **What is it -> Live demo -> Architecture -> Trade-of
 
 ### UI copy
 - **Plain, bare naming**: Name buttons, links, and labels for what they actually are ("Article" instead of "Materials", `proposal.md` instead of "proposal.md · 142 lines · wt"). Never bolt redundant metrics, dimensions, or shorthand tags beside names.
-- **One concept per control**: Never bucket two distinct concepts or options into one button, heading, dropdown option, or menu item (treat labels joined by "and", "&", or "or" as a design smell), and state plainly what each option affects, reads, or writes.
+- **One concept per control**: Never bucket two distinct concepts or options into one button, heading, dropdown option, or menu item (treat labels joined by "and", "&", or "or" as a design smell). State plainly what each option affects, reads, or writes.
 - **Zero UI meta-commentary and vanity chrome**: Keep hover-only hints, design-spec rationale, parenthetical self-justifications, and non-actionable badges or counters out of visible chrome. Point every link to the exact destination its label promises rather than an unrelated page or unpublished asset.
 
 ---
@@ -176,6 +182,6 @@ Treat these principles as a calibrated baseline. Breaking a rule on purpose for 
 
 When reviewing an existing human draft, never silently rewrite files on disk.
 
-- **Propose numbered edits**: Return a line-indexed list (`- [N] Line <N> | Principle: <Area> | Excerpt: "<exact quote>" | Suggestion: "<concrete rewrite>"`) and wait for explicit sign-off ("apply all", "apply 1, 3", "discuss 2", or "reject").
+- **Propose numbered edits**: Return a line-indexed list (`- [N] Line <N> | Principle: <Area> | Excerpt: "<exact quote>" | Suggestion: "<concrete rewrite>"`). Wait for explicit sign-off ("apply all", "apply 1, 3", "discuss 2", or "reject") before editing.
 - **Preserve the author's voice**: Flag genuine clarity, density, or logic problems without flattening conversational idioms, personal tone, or intentional stylistic choices into sterile corporate copy.
 - **Rewrite directly only when appropriate**: Apply these principles directly when drafting new text, replying in chat, or when the user explicitly asks for an in-place rewrite.
