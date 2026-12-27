@@ -116,9 +116,9 @@
     {
       "name": "showcase",
       "type": "archive",
-      "description": "Five-stage workflow for recording crisp, narrated product demo videos of web or browser-rendered apps inside a 4-layer live-service sandbox. Covers PO-led storyboards, TTS voiceover, 1.0x shared-clock WebAudio + MediaRecorder capture, clean focus overlays, lossless ffmpeg muxing with multimodal watch checks, and local 206 gallery playback. Use for product demos or release showcases.",
+      "description": "Record narrated 1.0x product demo videos of visual features inside a live-service sandbox. Covers storyboards, synced voiceover capture, lossless muxing, direct watch checks, and local gallery review. Use for visual feature reviews or release showcases.",
       "url": "https://skills.danicat.dev/.well-known/agent-skills/showcase.tar.gz",
-      "digest": "sha256:ea67529b3e6e30226cf1c9bbb2fe0658582610413c675eaa190dde9c339badce"
+      "digest": "sha256:ca4951cad51b3b7494423d219405e8e0ee1e34594c67cf79bdbd6e2a4cf6239c"
     },
     {
       "name": "buffer-analytics",
