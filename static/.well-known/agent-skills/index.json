@@ -60,9 +60,9 @@
     {
       "name": "skill-optimizer",
       "type": "archive",
-      "description": "Comprehensive guide to develop and improve Agent Skill performance. Contains best practices for skill formatting (frontmatter and metadata), naming, descriptions, fine-tuning activation triggers, evaluations, production-readiness and open sourcing. Activate when developing new skills or refining existing ones.",
+      "description": "Guide for authoring, auditing, and refining Agent Skills. Covers frontmatter, progressive disclosure token budgets, trigger tuning, bundled scripts, and a plain-English, forward-looking readability and self-audit pass. Activate when creating new skills or refining existing ones.",
       "url": "https://skills.danicat.dev/.well-known/agent-skills/skill-optimizer.tar.gz",
-      "digest": "sha256:dc12e29998776fd2bad543e45748948353d6344791a5e456176a83b64ae40323"
+      "digest": "sha256:11d7ac160dd6b98b858e20c6e72825f8d365d86bb8f24ab90721ef51881dc495"
     },
     {
       "name": "spike",

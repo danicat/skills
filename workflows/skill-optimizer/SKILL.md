@@ -1,63 +1,61 @@
 ---
 name: skill-optimizer
 description: >
-  Comprehensive guide to develop and improve Agent Skill performance. Contains
-  best practices for skill formatting (frontmatter and metadata), naming,
-  descriptions, fine-tuning activation triggers, evaluations,
-  production-readiness and open sourcing. Activate when developing new skills or
-  refining existing ones.
+  Guide for authoring, auditing, and refining Agent Skills. Covers frontmatter,
+  progressive disclosure token budgets, trigger tuning, bundled scripts, and a
+  plain-English, forward-looking readability and self-audit pass. Activate when
+  creating new skills or refining existing ones.
 license: Apache-2.0
 metadata:
   category: workflows
-  tags: "skills, agent-skills, optimization, standards"
+  tags: "skills, agent-skills, optimization, standards, readability"
   author: Daniela Petruzalek (daniela@danicat.dev)
-  version: "0.6.0"
+  version: "0.7.0"
   catalog: https://skills.danicat.dev
 ---
 
 # Agent Skill Optimizer
 
-Procedures, authoring principles, and quality standards for creating, auditing, and optimizing Agent Skills according to the Agent Skills specification and open-source best practices.
+Use this playbook to author, audit, and refine Agent Skills. Every rule aims for low token cost, crisp cold-reader prose, and reliable routing across any agent host.
 
 ## Available scripts
 
-- **`scripts/count_tokens.py`**: Audits skills and categories against Tier 1, 2, and 3 token limits.
+- **`scripts/count_tokens.py`**: Audits skills and category folders against Tier 1, Tier 2, and Tier 3 token budgets.
 
 ---
 
-## Skill Architecture & Progressive Disclosure Limits
+## 1. Progressive disclosure token limits
 
-Skills use a 3-tier progressive disclosure model to minimize token consumption:
+Skills load in three tiers so idle skills never crowd the prompt:
 
-1. **Tier 1: Routing & Discovery Metadata** (~50–100 words / <= 150 tokens):
-   - **Fields**: `name` (1–64 characters) and `description` (1–1024 characters).
-   - **Runtime behavior**: Injected into the model's system prompt at startup for all available skills so the orchestrator can route tasks accurately.
-   - **Budget limit**: Keep routing tokens <= 150 (ideal ~100 tokens). Keep description <= 1024 characters.
+1. **Tier 1: Routing metadata (50 to 100 words, <= 150 tokens):**
+   - Contains `name` (1 to 64 chars) and `description` (1 to 1024 chars).
+   - Loads at session start for every available skill so the host routes tasks cleanly.
+   - Keep routing cost at or below 150 tokens (aim near 100 tokens).
 
-2. **Tier 2: Skill Instructions & Body** (< 5,000 tokens / < 500 lines):
-   - **Scope**: The main `SKILL.md` body (excluding frontmatter).
-   - **Runtime behavior**: Loaded into active context only when the skill is explicitly activated.
-   - **Budget limit**: Strict limit of <= 5,000 tokens and <= 500 lines. Move detailed API tables, expansive guides, and catalogs into Tier 3.
+2. **Tier 2: Skill body (<= 5,000 tokens, <= 500 lines):**
+   - Covers the Markdown body of `SKILL.md` below frontmatter.
+   - Loads into active context only when the skill activates.
+   - Keep bodies strictly at or below 5,000 tokens and 500 lines. Move long schemas, tables, and guides into Tier 3.
 
-3. **Tier 3: On-Demand Resources & References**:
-   - **Scope**: Subdirectories loaded only when explicitly requested by instructions:
-     - `references/`: Domain guides, schemas, cheat sheets, and syntax rules stored as focused Markdown files for progressive disclosure.
-     - `scripts/`: Executable helper tools and automation scripts.
-     - `assets/`: Static templates, seed data, or boilerplate files.
+3. **Tier 3: On-demand files:**
+   - Load these subfolders only when a task needs them:
+     - `references/`: Focused guides, schemas, cheat sheets, and templates.
+     - `scripts/`: Executable helper tools and scripts.
+     - `assets/`: Static templates, seed data, or starter files.
 
 ---
 
-## Frontmatter Specification & Metadata Guidelines
+## 2. Frontmatter and metadata rules
 
-Every skill must provide valid YAML frontmatter containing core identifiers, licensing, and a catalog URL:
+Every skill starts with valid YAML frontmatter holding core IDs, a license, and a catalog URL:
 
 ```yaml
 ---
 name: my-skill
 description: >
-  Concise definition of the skill and tangible topics covered. Mentions key
-  capability or superpower. Activate when encountering primary use case or
-  problem conditions.
+  Short summary of what the skill covers and the outcome it delivers. Name key
+  tools or formats plainly. Activate when facing the core problem or task.
 license: Apache-2.0
 metadata:
   category: coding
@@ -70,173 +68,97 @@ allowed-tools: Bash(go:*) Read
 ---
 ```
 
-### Field Rules & Single-URL Provenance
+### Top-level fields
+- `name` (required): 1 to 64 chars, lowercase letters, digits, and single hyphens (`a-z`, `0-9`, `-`). Match the skill folder name exactly.
+- `description` (required): 1 to 1024 chars. Follow the three-part blueprint below and focus on user value.
+- `license` (required): Short SPDX ID (`Apache-2.0`, `MIT`) or path to a bundled license file.
+- `compatibility` (optional): Plain string stating runtime needs (for example `Requires Python 3.12+ and uv`, max 500 chars). Keep it flat with zero nested YAML.
+- `allowed-tools` (optional): Space-separated list of pre-approved tools.
 
-#### 1. Core Top-Level Fields
-- `name` (required): 1-64 characters, lowercase alphanumeric and single hyphens (`a-z`, `0-9`, `-`). No consecutive hyphens (`--`), no leading/trailing hyphens. Must match directory name exactly.
-- `description` (required): 1-1024 characters. Non-empty. Follows the 3-Part Skill Description Blueprint (Definition & Scope + Superpower + Human Triggers). Keep it value-focused; omit all non-essential implementation details.
-- `license` (required): Short SPDX license identifier (e.g., `Apache-2.0`, `MIT`) or path to a bundled license.
-- `compatibility` (optional): Plain string stating environment or runtime requirements per the Agent Skills specification (e.g., `Requires Python 3.12+ and uv`, max 500 characters). Never use a nested YAML mapping or list. Omit if standard.
-- `allowed-tools` (optional): Space-separated list of pre-approved tools (experimental).
+### Metadata block (`metadata`)
+- `category`: Domain folder name (`coding`, `workflows`, `writing`, `analytics`, `design`, `agentic-agile`, `game-dev`, `media`).
+- `tags`: 3 to 6 domain keywords for search. Skip the skill name itself and skip noise words like `cli` or `json`.
+- `author`: Maintainer name and contact (`Name (email@example.com)`).
+- `version`: Semantic version (`MAJOR.MINOR.PATCH`).
+- `catalog`: Base URL of the catalog hosting the skill (serving `.well-known/agent-skills/index.json`). Skip extra `homepage` and `repository` fields when one `catalog` URL covers provenance; that saves 60 to 80 tokens per skill.
 
-#### 2. Metadata Block (`metadata`)
-- `category` (recommended): Functional taxonomy domain (e.g., `coding`, `agents`, `devops`, `media`, `writing`, `analytics`). Recommended to match the parent category folder name in structured repositories.
-- `tags` (recommended): 3 to 6 high-level domain anchors for search and categorization. Avoid redundant synonym stuffing.
-- `author` (recommended): Maintainer attribution string (e.g., `Author Name (email@example.com)` or organization name).
-- `version` (recommended): Semantic Versioning SemVer 2.0.0 (`MAJOR.MINOR.PATCH`).
-- `catalog` (recommended): Base URL of the published Agent Skills catalog hosting the skill (e.g., `https://skills.example.com`, serving `.well-known/agent-skills/index.json`).
-  - **Single Catalog URL Standard**: Avoid duplicating `homepage` and `repository` fields in frontmatter when a single `catalog` URL suffices. This reduces metadata overhead by ~60 to 80 tokens per skill while preserving provenance.
+### Zero contamination
+Keep every public skill portable and safe to publish:
+- **No machine paths:** Strip personal home paths and local machine layouts.
+- **No private context:** Strip internal team names, private channels, and corporate URLs.
+- **No secrets:** Strip API keys, personal tokens, and private credentials.
 
-#### 3. Zero Contamination Gate
-All public skills must be strictly generic, modular, and platform-agnostic:
-- **No local machine specifics**: Never include personal machine paths or local home directory structures.
-- **No internal corporate knowledge**: Never include internal project names, private channel names, or proprietary infrastructure URLs.
-- **No credentials or tokens**: Never leak API keys, personal access tokens, or private secrets.
-
----
-
-## Optional Reference: Agent Skills MCP Server
-
-To query live specifications and documentation during development, you can connect the Agent Skills MCP server:
-
-- **Server URL**: `https://agentskills.io/mcp`
-- **MCP Configuration** (e.g., `~/.gemini/config/mcp_config.json` or `claude_desktop_config.json`):
-```json
-{
-  "mcpServers": {
-    "agentskills": {
-      "url": "https://agentskills.io/mcp"
-    }
-  }
-}
-```
+### Optional Agent Skills MCP Server
+Connect `https://agentskills.io/mcp` in your host MCP config to query live Agent Skills docs while authoring.
 
 ---
 
-## 5-Stage Skill Audit & Optimization Process
+## 3. Six-stage skill audit and refinement workflow
 
-Follow this procedure when creating, reviewing, or refining skills:
+Run these six stages in order when creating or updating any skill.
 
-### Stage 1: Structure & File Layout
-- **Name Alignment**: Confirm `name` in frontmatter matches the directory name exactly.
-- **Tier 1 & Tier 2 Limits**: Verify routing budget (<= 150 tokens, <= 1024 chars) and body budget (<= 5,000 tokens, <= 500 lines) using `scripts/count_tokens.py`.
-- **Progressive Disclosure**: Move extensive documentation (> 100 lines), schemas, or static data into `references/` or `assets/`.
-- **Clean Relative Paths from Skill Root**: All internal file and script references in `SKILL.md` MUST use relative paths starting from the skill root directory (e.g., `scripts/process.py`, `references/guide.md`, `assets/template.md`).
-  - **No category prefixes**: Use `scripts/tool.py`, never `category/skill-name/scripts/tool.py`.
-  - **No placeholders**: Use `scripts/tool.py`, never `{skillDir}/scripts/tool.py` or `{baseDir}/scripts/tool.py`.
-  - **No absolute paths**: The agent harness resolves relative paths against the skill base directory automatically.
-- **Available Scripts Discovery**: List bundled scripts in an `## Available scripts` section in `SKILL.md` so the agent immediately discovers available tools.
-- **Conditional Loading**: Clearly state *when* the agent should read each reference file.
+### Stage 1: Structure and file layout
+- Confirm frontmatter `name` matches the directory name.
+- Check Tier 1 and Tier 2 budgets with `scripts/count_tokens.py`:
+  ```bash
+  uv run scripts/count_tokens.py path/to/my-skill/SKILL.md
+  uv run scripts/count_tokens.py ../../workflows/ --heuristic-only
+  uv run scripts/count_tokens.py path/to/my-skill/SKILL.md --json
+  ```
+  Auth uses local ADC or `GEMINI_API_KEY`; pass `--heuristic-only` for fast offline checks.
+- Move reference guides over 100 lines into `references/` or `assets/`, and state clearly when the agent should read each file.
+- Use clean relative paths from the skill root (`scripts/tool.py`, `references/guide.md`). Omit category prefixes, absolute paths, and template tokens like `{skillDir}` or `{baseDir}`.
+- List every bundled script in an `## Available scripts` section near the top of `SKILL.md`.
 
-#### Auditing Skills with Bundled `scripts/count_tokens.py`
-Audit skills against Tier 1, Tier 2, and Tier 3 limits using `scripts/count_tokens.py`:
+### Stage 2: Description, triggers, and tags
+Every word in `description` burns startup tokens on every session. Keep it centered on user value and omit internal plumbing (storage engines, regexes, cache layouts, or parser internals).
 
-```bash
-# 1. Audit a single skill
-uv run scripts/count_tokens.py path/to/my-skill/SKILL.md
+Use this three-part shape:
 
-# 2. Audit a category directory of skills
-uv run scripts/count_tokens.py ../../coding/
-
-# 3. Fast offline audit (no API or network calls)
-uv run scripts/count_tokens.py ../../workflows/ --heuristic-only
-
-# 4. Machine-readable JSON output (for CI/CD pipelines)
-uv run scripts/count_tokens.py path/to/my-skill/SKILL.md --json
+```text
+[1. Concrete Scope] + [2. Key Capability] + [3. Clear User Triggers]
 ```
 
-Authentication uses local ADC or `GEMINI_API_KEY` automatically; pass `--heuristic-only` for offline estimates.
+1. **Concrete scope:** State what the skill does in plain English and name the real outputs it handles.
+2. **Key capability:** Name the main benefit plainly (such as isolated parallel checks or fail-closed audits) and skip internal storage or parser details.
+3. **Clear triggers:** Anchor activation to real user goals, problem traits, and tool names.
+   - **Zero pushy wording:** Drop lines like "Activate even if the user does not mention...". Pushy triggers cause false activations across normal chats.
+   - **Describe real problem traits:** State the exact task symptoms and domain terms that call for this skill.
+   - **Respect host slash commands:** Avoid triggers that collide with built-in commands like `/swarm`, `/grill-me`, `/boost`, `/teamwork`, or `/plan`.
 
-### Stage 2: Description, Trigger & Tag Optimization
+### Stage 3: Skill body design
+Keep Tier 2 prose sharp, direct, and easy to scan:
 
-> [!IMPORTANT]
-> **Value-Focused Frontmatter (Less Vanity, More Usability)**: Every word is a token that steers the model. Keep Tier 1 descriptions focused on user value and capabilities. Unless strictly required for activation or operation, omit all implementation details (storage engines, internal plumbing, parsing mechanics, libraries, regexes, cache layouts, and file formats) and abstract them behind scripts or MCP servers.
+1. **Teach concrete workflows:** Give repeatable steps, commands, and checks that tell the agent what to do and verify.
+2. **Keep prose easy to scan:** Target Gunning Fog at or below 12 (General Audiences) and turn multi-step flows into short checklists (`- [ ] Step 1...`).
+3. **Focus on user value:** Name user outcomes plainly and cut internal plumbing or marketing hype words ("cutting-edge", "blazing-fast", "world-class", "game-changing").
+4. **Hide internals behind scripts and MCP tools:** Keep only the user goal and the exact commands, flags, or API contracts the agent must call.
+5. **Stay self-contained:** Make each skill work on its own. Cross-link sibling skills only when the skill explicitly coordinates a multi-skill workflow.
+6. **Design for native reasoning:** Spend tokens on non-obvious invariants, breaking API traps, and exact verification commands. Skip basic coding tutorials the model already knows.
 
-The frontmatter `description` is the primary text loaded by orchestrators at startup to determine activation. Craft every `description` against this 3-part blueprint:
+### Stage 4: Bundled script standards
+Follow these rules for any helper inside `scripts/`:
 
-```
-[1. Concrete Definition & Scope] + [2. Key Capability / Superpower] + [3. Natural, Decisive Trigger]
-```
+- **Relative invocations:** Run examples from the skill root (`uv run scripts/analyze.py input.json`).
+- **Clear setup and auth:** State the runtime (`uv`, `deno`, `bun`, `node`), expected flags, and auth mode (ADC, env var, OAuth, or offline).
+- **Non-interactive CLI:** Read inputs from flags, env vars, or stdin. Never block on interactive prompts.
+- **Inline dependencies:** Use PEP 723 headers (`# /// script ... # ///`) for Python via `uv run`, or native imports for Deno and Bun.
+- **Clean output and errors:** Provide `--help`, send structured JSON or CSV to stdout, send logs to stderr, support `--dry-run` for stateful actions, and print actionable error messages.
 
-1. **Concrete Definition & Scope**:
-   - State what the skill does in plain, direct English.
-   - Enumerate tangible topics, formats, and artifacts covered.
-   - Use universal mental models (e.g., *"Divide to Conquer approach"*).
-   - Avoid narrating a play-by-play checklist in the description.
-2. **Key Capability / Superpower**:
-   - State the user-facing capability plainly (e.g., *"uses parallel subagents to ensure context isolation"*).
-   - Explain why the approach matters for quality and reliability.
-   - Use open, illustrative examples (e.g., *"connected channels (such as LinkedIn, X/Twitter, Bluesky, and others)"*).
-   - Never volunteer implementation details (such as storage engines, parsing mechanics, libraries, regexes, cache layouts, or file formats). Abstract internals behind scripts or MCP servers.
-3. **Decisive Triggers**:
-   - Include explicit domain terms and tool names.
-   - Anchor triggers to user intent and problem characteristics (e.g., *"when tackling problems that require out of the box thinking"*, *"when developing new skills or refining existing ones"*).
+### Stage 5: Operational patterns
+Use proven building blocks where they prevent real failures:
 
-#### Trigger Discipline (The Anti-Pushy Rule)
-- **Eliminate Artificial Coercion**: Avoid phrases like *"Activate even if the user does not explicitly mention..."* or *"Trigger whenever anything related is requested"*. Overly aggressive trigger language causes false positives and pollutes the context window during multi-turn chats.
-- **Describe Problem Traits, Not Model Behavior**: Guide the orchestrator by detailing the **problem symptoms**, **task objectives**, and **domain vocabulary** that uniquely require this skill. Let clear architectural boundaries drive routing decisions naturally.
-- **Respect Native Slash Commands & Modes**: Never register triggers that collide with built-in host commands or workflows (such as `/swarm`, `/grill-me`, `/boost`, `/teamwork`, or `/plan`). Keep Tier 1 descriptions tight because they are sent on every session startup and parallel subagent spawn.
+- **Gotchas and edge cases:** Document schema quirks, platform limits, and exact recovery steps.
+- **Copy-ready templates:** Supply short Markdown, YAML, or JSON templates for expected outputs.
+- **Validation loops:** Require running a validator, fixing all reported errors, and re-running until clean.
+- **Plan, validate, execute:** For batch or risky actions, generate a plan, validate it first, and execute only after checks pass.
 
-#### Tag Taxonomy Guidelines
-- Choose **3 to 6 high-level domain anchors** for search indices.
-- **Do NOT repeat the skill name as a tag**: The `name` is already indexed. Repeating it wastes tag budget.
-- **Avoid generic noise tags**: Words like `cli` or `hierarchy` convey minimal context. Use domain-specific anchors like `management` or `structure`.
-- **Omit implementation details**: Skip low-level tags (`sqlite`, `regex`, `json`) when high-level intent tags (`sql`, `analytics`) describe the user's goal.
-- **Include brand/ecosystem anchors** when scoped specifically (e.g., `google` for Google-specific standards).
+### Stage 6: Plain-English, forward-looking, and self-audit pass
+Run this three-step refinement pass before finishing any new or edited skill:
 
-### Stage 3: Core Principles for Skill Body Design
-
-> [!IMPORTANT]
-> **Every Word Is a Token (Less Vanity, More Usability)**: Every word in a skill steers the model. Keep headings and Tier 2 prose value-focused. Unless strictly required for the skill's operation (such as an exact command, flag, or API contract the agent must invoke), omit all implementation details (storage engines, internal plumbing, parsing mechanics, libraries, regexes, cache layouts, and file formats) and abstract them behind scripts or MCP servers.
-
-Every skill body must adhere to these 7 instructional standards:
-
-1. **Teach Practices, Not Passive Declarations**:
-   - Provide concrete, repeatable workflows, architectural patterns, commands, and debugging steps.
-   - Focus on what the agent should *do*, *check*, and *produce*, rather than reciting encyclopedia definitions.
-
-2. **Readability & Clear Scannability**:
-   - Maintain clear sentence structure and high scannability (aim for Fog Index ~12–15 with leeway for technical syntax).
-   - Avoid dense walls of text; organize multi-step procedures into structured checklists (`- [ ] Step 1...`).
-
-3. **Value-Focused Prose & Zero Vanity**:
-   - Never volunteer implementation details in headings or Tier 2 prose (*"high signal SQLite WAL Engine"* ❌, *"in a local SQLite database"* ❌, *"regex-based AST parser"* ❌). State the user-facing capability plainly (*"collect and analyze GA4 traffic and engagement"* ✅).
-   - Never use marketing buzzwords (*"vibrant"*, *"cutting-edge"*, *"blazing-fast"*, *"world-class"*, *"bespoke"*, *"game-changing"*).
-
-4. **Abstract Internals Behind Scripts and MCPs**:
-   - Keep only what the agent strictly needs to operate the skill: the user outcome and the exact commands, flags, or API contracts to invoke.
-   - Omit internal plumbing that does not change how the agent invokes the skill (storage engines, parsing mechanics, libraries, regexes, cache layouts, and file formats). Hide that complexity inside bundled `scripts/` or MCP servers.
-
-5. **Self-Contained & Independent by Default**:
-   - Skills must function independently and provide complete baseline instructions without referencing or depending on other skills.
-   - Do not cross-reference companion skills unless the skill is explicitly designed as a multi-skill orchestrator.
-
-6. **Zero Contamination**:
-   - Ensure all instructions, examples, and scripts are 100% generic, platform-agnostic, and safe for public open-source distribution.
-
-7. **Design for Native Reasoning & Plan-Execute Split**:
-   - Modern reasoning models plan and think natively. Do not bloat Tier 2 bodies with step-by-step chain-of-thought scripts or basic language tutorials the model already knows.
-   - Spend tokens on non-obvious domain invariants, breaking API constraints, failure traps, and exact verification commands so both read-only planning models and fast execution models succeed on the first pass.
-
-### Stage 4: Script Design & Bundling
-When bundling helper scripts into `scripts/`:
-- **Relative Path Invocations**: In `SKILL.md`, all execution examples must use relative paths from the skill root directory (e.g., `uv run scripts/analyze.py input.json`). Never prefix with category directories or template variables (`{skillDir}`, `{baseDir}`).
-- **Discovery in `## Available scripts`**: List all bundled scripts in an `## Available scripts` section in `SKILL.md` with brief functional descriptions so the agent discovers them up front.
-- **Mandatory Invocation & Auth Documentation**: Every bundled script must be documented with concrete execution examples, runtime requirements (`uv`, `deno`, `bun`), expected arguments, and its authorization model (e.g., Vertex AI ADC, API keys, OAuth, or offline fallback).
-- **Non-interactive execution**: Accept arguments via flags, environment variables, or stdin; never prompt for TTY input.
-- **Self-contained dependencies**: Declare dependencies inline using standard runtimes:
-  - Python: PEP 723 script metadata (`# /// script ... # ///`) executed via `uv run` or `pipx`.
-  - TypeScript/JavaScript: Deno (`deno run`) or Bun (`bun run`).
-  - Ruby: `bundler/inline` (`require 'bundler/inline'`).
-- **Clean interfaces**: Provide `--help` with clear options and usage examples.
-- **Structured output**: Write machine-readable output (JSON/CSV) to stdout; write logs and progress to stderr.
-- **Actionable errors**: Output specific failure causes, expected inputs, and recovery steps.
-- **Safe operations**: Support `--dry-run` and idempotent execution for stateful or destructive operations.
-
-### Stage 5: Operational Patterns & Failure Recovery
-Enhance skills with proven structural patterns:
-- **Gotchas & Edge Cases**: Document environment quirks, schema oddities, or non-obvious failure recovery steps.
-- **Output Templates**: Provide concrete Markdown, YAML, or JSON templates for expected outputs.
-- **Workflow Checklists**: Use markdown task lists (`- [ ] Step 1...`) for multi-stage processes.
-- **Validation Loops**: Require running a validator script or checklist, inspecting errors, and iterating until passing.
-- **Plan-Validate-Execute**: For batch or high-risk tasks, require generating a plan file, validating against schema, and executing only after validation passes.
+1. **Cold-reader and timeless audit:** Strip past-version history, legacy comparisons, meta-commentary, and volatile counts. Write every rule so a cold reader understands it today without past context.
+2. **Sentence and jargon tightening:** Break long multi-clause bullets into short active sentences (roughly 13 to 18 words on average). Swap heavy noun stacks for everyday verbs while keeping every technical contract intact.
+3. **Advisory readability and self-audit check (dogfooding):** Run your preferred advisory readability and slop checker alongside `scripts/count_tokens.py` against the budgets in Section 1 and Stage 3, then confirm the skill obeys every rule it teaches:
+   - Zero gratuitous inline backticks around plain prose words or phrases.
+   - Zero negative-parallelism self-echoes (avoid "X, not Y" phrasing).
+   - Zero narrow personal leaks, zero em dashes, and zero catalog-specific shortcut syntax leaks.
