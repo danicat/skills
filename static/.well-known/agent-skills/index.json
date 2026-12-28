@@ -118,7 +118,7 @@
       "type": "archive",
       "description": "Record narrated 1.0x product demo videos of visual apps (browser) and command-line tools (Charm VHS) inside a live-service sandbox. Covers storyboards, natural AI voiceover, lossless muxing, watch checks, and local gallery review. Use for feature reviews or release showcases.",
       "url": "https://skills.danicat.dev/.well-known/agent-skills/showcase.tar.gz",
-      "digest": "sha256:10f500156a50eb4cb60eaea098a6f9ec63f6d455c1334356400936a10ba76ad0"
+      "digest": "sha256:ea697fee3e6f6d6729220670ca0be52aa0b41537be9fc0e507292e376392f776"
     },
     {
       "name": "buffer-analytics",
@@ -272,7 +272,7 @@
       "type": "archive",
       "description": "Language- and brand-agnostic standard for Model Context Protocol (MCP) Apps served as ui:// HTML documents. Covers zero-wall launches, surface choices, 100% UI-to-AI tool parity, live state sync, bound vs. unbound $HOME files, App AI vs. Host AI handoffs, Light/Dark overrides, settings, error copy, security, and fail-closed QA. Use when designing, building, or auditing an MCP App.",
       "url": "https://skills.danicat.dev/.well-known/agent-skills/mcp-app-design.tar.gz",
-      "digest": "sha256:c8121f155a4ecad42d7be5868ecb4498aaa27fa5ffbbb42cf252ea106fdc0ae9"
+      "digest": "sha256:f06e40836bdf889443ed14de9087e4c7ba653d1c849fa18f70562f880e868958"
     }
   ]
 }

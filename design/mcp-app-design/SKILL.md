@@ -12,7 +12,7 @@ metadata:
   category: design
   tags: "ui, architecture, workspaces, security, design-language, accessibility, tool-parity"
   author: Daniela Petruzalek (daniela@danicat.dev)
-  version: "0.4.0"
+  version: "0.5.0"
   catalog: https://skills.danicat.dev
 ---
 
@@ -183,7 +183,7 @@ Use one `<dialog closedby="any">` Settings modal (one concept per card; never `&
 
 ---
 
-## 6. Security rules and two-tier fail-closed QA
+## 6. Security rules and fail-closed QA
 
 Read [references/auth-and-security.md](references/auth-and-security.md) for full hardening details.
 
@@ -191,9 +191,9 @@ Read [references/auth-and-security.md](references/auth-and-security.md) for full
 2. **Gate sensitive `app_*` tools on `io.modelcontextprotocol/ui`** in addition to `visibility: ["app"]`.
 3. **Gesture-only chat bridge and escaped text:** Fire `ui/message` and `ui/update-model-context` only inside direct user click/key handlers; never render untrusted HTML.
 4. **Confinement, CSP, read-only `${PLUGIN_ROOT}`, shared data, and loopback HTTP:** Keep `default-src 'none'` CSP, prefer kernel-enforced roots (blocking `.ssh`, `Library/Keychains`), treat `${PLUGIN_ROOT}` as **strictly read-only** (binary caches, host-local runtime files, and non-shared plugin state stay under `${PLUGIN_DATA}`), and bind any loopback server to `127.0.0.1` with strict `Host` checks, a per-session token (iframe memory only), and `Access-Control-Allow-Origin: *`. Use `~/.agents/<plugin-name>` **only** for persistent data that must be shared between Antigravity App and `agy` CLI, or across multiple agent hosts (such as Antigravity and Claude), overridable via `--data-dir` or `<PLUGIN>_DATA_DIR`; keep everything else in `${PLUGIN_ROOT}` and `${PLUGIN_DATA}`.
-5. **Two-tier fail-closed QA:**
-   * **Tier 1 (CI, browser-free):** Bundle checks, manifest validation, unit tests, server confinement/parity tests, and zero-secret checks on every push.
-   * **Tier 2 (Pre-ship, real Chromium Playwright, fail-closed):** Assert WCAG `>= 4.5:1` / `>= 3:1` contrast across System Light, System Dark, and **explicit Light/Dark overrides under opposite-theme host CSS injection**, plus narrow `@container` layouts, `$HOME` Open/Save, `bind_error`, draft recovery, and zero console/page errors. Never silently skip Tier 2.
+5. **Browser-free CI and direct host verification:**
+   * **Automated CI (browser-free):** Run bundle checks, manifest validation, unit tests, server confinement/parity tests, and zero-secret checks on every push.
+   * **Direct visual verification in the MCP host (pre-ship):** Inspect WCAG `>= 4.5:1` / `>= 3:1` contrast and live behavior directly inside the MCP host across System Light, System Dark, explicit Light/Dark overrides, narrow `@container` layouts, `$HOME` Open/Save, `bind_error`, and draft recovery.
 
 ---
 
@@ -202,7 +202,7 @@ Read [references/auth-and-security.md](references/auth-and-security.md) for full
 - [ ] **Zero-wall launch & canonical copy:** `{}` opens usable right away; uses **App AI**, **Host AI**, **Configure App AI**, and **System**; explicit toast tones and plain recovery copy.
 - [ ] **100% UI-to-AI tool parity & live sync:** Completed 1:1 parity matrix (see [references/tool-parity.md](references/tool-parity.md)), per-workspace state registry, and dual-path live refresh for data and settings.
 - [ ] **Files, Bind, Settings, & drafts:** `$HOME` Open/Save via MCP (no `<a download>`), Zone 1 Bind (`inert` + Cancel + `bind_error`), Single-Tier (Global) or Two-Tier (Side panel) `settings.json` with one save model, secret-free `auth` readiness in `get_settings`, and inline draft banners (`STD-1`/`STD-2`).
-- [ ] **Theme isolation & security:** Explicit Light/Dark strips host inline CSS vars and `ctx.styles.css`, `#181A20`-`#282C36` dark surfaces, opaque Shadow-DOM tooltips/HUDs, `io.modelcontextprotocol/ui`-gated `app_*` tools, read-only `${PLUGIN_ROOT}` (`${PLUGIN_DATA}/bin/` cache), and Tier 1 + Tier 2 QA passing.
+- [ ] **Theme isolation & security:** Explicit Light/Dark strips host inline CSS vars and `ctx.styles.css`, `#181A20`-`#282C36` dark surfaces, opaque Shadow-DOM tooltips/HUDs, `io.modelcontextprotocol/ui`-gated `app_*` tools, read-only `${PLUGIN_ROOT}` (`${PLUGIN_DATA}/bin/` cache), browser-free CI passing, and direct visual verification in the MCP host (System Light, System Dark, explicit Light/Dark overrides, narrow `@container` layouts, `$HOME` Open/Save, `bind_error`, and draft recovery).
 
 ---
 

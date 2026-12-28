@@ -8,9 +8,9 @@ description: >
 license: Apache-2.0
 metadata:
   category: agentic-agile
-  tags: "showcase, agentic-agile, agile, demo, video, playwright, vhs, cli, review, tts"
+  tags: "agentic-agile, demo, video, playwright, vhs, tts"
   author: Daniela Petruzalek (daniela@danicat.dev)
-  version: "0.5.0"
+  version: "0.6.0"
   catalog: https://skills.danicat.dev
 ---
 
@@ -99,6 +99,6 @@ Read [references/director-patterns.md](references/director-patterns.md) for brow
 ## 5. Lossless mux, direct watch check, and 206 gallery review
 
 1. **Mux and verify `< 1.0 s` sync delta:** Check `|videoDur - audioDur| < 1.0 s` via `ffprobe`. Copy video frames without re-encoding (`ffmpeg -c copy` for WebM + Opus, or `ffmpeg -c:v copy -c:a aac -b:a 128k -movflags +faststart` for MP4 + WAV) and avoid `adelay`, `setpts`, or `atempo` hacks. Confirm both video and audio streams exist, then extract chapter poster PNGs **after muxing**.
-2. **Watch and listen directly before review:** Open the final video via `read_file` and verify spoken audio and visual pacing against every rule in Sections 1 to 3 before moving any card to `in_review`. Fail closed and re-record defects; note any tiny non-blocking blemish honestly.
+2. **Watch and listen directly before review:** Open the final video via `read_file` and verify spoken audio and visual pacing against every rule in Sections 1 to 3 before moving any card to `in_review`. Confirm every UI element named by the narrator (column, tab, button, layer, or modal) scrolls visibly into view and gets spotlighted on that exact beat. Fail closed and re-record defects; note any tiny non-blocking blemish honestly.
 3. **Serve a `127.0.0.1` HTTP 206 gallery:** Serve a local `<video controls>` page on `127.0.0.1` with `Accept-Ranges: bytes` (206 Partial Content) and chapter jump buttons, then open `http://127.0.0.1:<port>/` for human sign-off (bare `file://` links fail inline playback, and sandboxed `srcdoc` breaks relative paths).
 4. **Close the loop:** Mark good flows **Approved**. Log defects using the five-field format from `qa-session` (**State / Environment**, **Repro Steps**, **Observed vs. Expected**, **Evidence Paths** with video timestamp and poster, **Verification Check**). Fix real bugs and route new ideas to the backlog for `planning`.

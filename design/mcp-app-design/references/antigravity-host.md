@@ -58,7 +58,7 @@ Hosts pass two distinct folders to plugin MCP servers and hooks as env vars and 
 
 * **`${PLUGIN_ROOT}` is strictly read-only:** Holds plugin code, manifests, skills, and static assets. Never write to `${PLUGIN_ROOT}` (or beside the running binary) at runtime. Writing there fails on read-only, symlinked, or container installs, wipes caches on skill-only updates, and dirties local checkouts. Use `${PLUGIN_ROOT}` **only** in `mcp_config.json` `args` (never `command`).
 * **`${PLUGIN_DATA}` is read-write:** Host-managed persistent folder (`<app_data_dir>/plugin_data/<plugin-dir-name>`), preserved across updates and deleted on uninstall. Store cached binaries in `${PLUGIN_DATA}/bin/`, App AI keys in `${PLUGIN_DATA}/.env` (`0600`), General settings in `${PLUGIN_DATA}/settings.json`, unbound drafts in `${PLUGIN_DATA}/drafts/` (**STD-2**), and all databases/logs/caches inside `${PLUGIN_DATA}`.
-* **Never redeclare `PLUGIN_ROOT` or `PLUGIN_DATA` in `mcp_config.json` `env`:** Antigravity injects both automatically and `agy plugin validate --strict` rejects manifests that redeclare them. Use `--data-dir ${PLUGIN_DATA}` for CLI flags.
+* **Never declare `"PLUGIN_DATA": "${PLUGIN_DATA}"` (or `PLUGIN_ROOT`) inside `mcp_config.json` `env`:** Antigravity injects `PLUGIN_DATA` and `PLUGIN_ROOT` automatically, and `agy plugin validate --strict` fails on manifests that redeclare them. Pass `--data-dir ${PLUGIN_DATA}` in `args` instead.
 * **Worktree allowlist:** Allow `~/.gemini/antigravity/worktrees` in local root checks so `$HOME` checks do not reject linked worktrees.
 
 ### Compiled-binary distribution contract
@@ -74,13 +74,12 @@ Plugins shipping compiled binaries should bootstrap them cleanly with no local c
 
 ---
 
-## 5. Two-tier fail-closed QA verification
+## 5. Browser-free CI and direct host verification
 
-Split automated checks into two clear tiers so CI stays fast while pre-ship visual quality stays fail-closed:
+Keep automated CI fast and browser-free, and verify visual rendering directly inside the MCP host before shipping:
 
-1. **Tier 1 (CI: fast, browser-free, every push):**
+1. **Automated CI (fast, browser-free, every push):**
    * Static bundle integrity, manifest validation (`agy plugin validate --strict`), unit tests, server path-confinement and tool-parity tests, zero-secret checks, and read-only release-archive bootstrap tests (verifying `${PLUGIN_ROOT}` untouched, `${PLUGIN_DATA}/bin/` cache hit, dev override, unset-`PLUGIN_DATA` fallback, checksum mismatch cleanup, and safe pruning).
-2. **Tier 2 (Pre-ship: real Chromium Playwright, fail-closed):**
-   * Verify WCAG 2.2 AA contrast (`>= 4.5:1` text, `>= 3:1` non-text on `#181A20`–`#282C36` dark surfaces) across **all four theme states**: System Light, System Dark, **explicit Dark override while the host injects Light CSS variables/stylesheets**, and **explicit Light override while the host injects Dark CSS variables/stylesheets**.
+2. **Direct visual verification in the MCP host (pre-ship):**
+   * Verify WCAG 2.2 AA contrast (`>= 4.5:1` text, `>= 3:1` non-text on `#181A20` to `#282C36` dark surfaces) across **all four theme states**: System Light, System Dark, explicit Light override, and explicit Dark override.
    * Verify narrow `@container` widths (`380` to `500 px`), unbound `$HOME` Open/Save, fast `bind_error` unlock, inline draft recovery (`STD-1`/`STD-2`), Shadow-DOM tooltip/overlay isolation, clean-env lazy **Configure App AI**, and zero console/page errors.
-   * Never silently skip Tier 2 behind opt-in env flags when signing off a release; fail closed if Chromium or any check fails.
