@@ -78,7 +78,7 @@ flowchart TD
     HasCreds -->|No| LazyPrompt["Open Configure App AI lazily (ADC or API Key)"]
 ```
 
-* **Inline widgets:** Ship a native `ui://` inline tool (never raw HTML embeds), set `prefersBorder: false`, keep at most one control row with no inner scroll boxes, and emit `ui/notifications/size-changed` within `100 ms`.
+* **Inline widgets:** Ship a native `ui://` inline tool (never raw HTML embeds), set `prefersBorder: false`, keep at most one control row with no inner scroll boxes, and emit `ui/notifications/size-changed` within `100 ms`. For inline human-in-the-loop decision widgets (multi-select checklists, batch reviews), never mutate server state directly: set `scrollable: false` so the checklist flows inline without inner scrollboxes, post one structured plain-text decision envelope back to chat via `ui/message` on **Send**, and lock the widget read-only right away so scrollback cards cannot trigger duplicate writes.
 * **File viewers:** Put `file` on its own tool (never mixed with `aux_pane`). Save edits eagerly because file viewer tabs destroy right when closed (see [references/antigravity-host.md](references/antigravity-host.md)).
 
 ---
@@ -103,12 +103,16 @@ flowchart TD
 
 ### Distinct `Attach` vs. `Send` payloads (plain text, zero Markdown)
 
-Format plain-text lines cleanly (`File:`, `Worktree:` only for linked worktrees, `Resource:`, `Target:`, `Context:`):
+Format plain-text lines cleanly (`File:`, `Worktree:` only for linked worktrees, `Resource:`, `Target:`, `Context:`) and follow **one canonical pointer by file ownership** (never mix `File:` and `Resource:` for the same item, and never emit raw `file://` URLs in chat text):
+
+* **User-owned files on disk** (bound repos, linked worktrees, saved `$HOME` files): emit `File:` only. Flush pending UI edits to disk before firing **Attach** or **Send** so Host AI reads exact live bytes with native file tools (`read_file`, `edit_file`, `git`). Do not register `resources/read` handlers for bound workspace files.
+* **Plugin-owned scratch state** (unsaved unbound drafts under `${PLUGIN_DATA}/scratch/`): emit `Resource: <app>://scratch/...` only (never an internal `File:` path). On **Attach** (`ui/update-model-context`), include a `{ type: "resource_link" }` block gated on `hostCapabilities.updateModelContext.resourceLink` and collapse `text` + `resource_link` into one composer pill via `_meta["com.google.antigravity/ui"].group`.
+* **Staged local binaries** (PNG, MP4): emit `File: <absStagedPath>` so Host AI inspects images and video directly in one `read_file` call without base64 offload limits (add `resource_link` only when explicitly targeting remote hosts without local file access).
 
 | Control | Wire method | Example payload |
 | :--- | :--- | :--- |
-| **Attach (`⇧⌘↵`)** | `ui/update-model-context` (+ chip `label`) | `[App · Context]`<br>`File: docs/guide.md`<br>`Target: Section 2 (lines 40-62)`<br>`Context: Active draft attached for reference.` |
-| **Send (`⌘↵`)** | `ui/message` (check error flag) | `[App · Request]`<br>`Tighten the opening paragraph for clarity.`<br>`File: docs/guide.md`<br>`Target: Section 2 (lines 40-62)` |
+| **Attach (`⇧⌘↵`)** | `ui/update-model-context` (+ chip `label`; grouped `resource_link` for scratch) | `[App · Context]`<br>`File: docs/guide.md`<br>`Target: Section 2 (lines 40-62)`<br>`Context: Active draft attached for reference.` |
+| **Send (`⌘↵`)** | `ui/message` (text-only on Antigravity; check error flag) | `[App · Request]`<br>`Tighten the opening paragraph for clarity.`<br>`File: docs/guide.md`<br>`Target: Section 2 (lines 40-62)` |
 
 ---
 
@@ -133,7 +137,7 @@ Share one backend handler between the UI and model-visible tools so behavior nev
 
 ### State registry and live UI-to-server sync
 
-1. **Per-workspace state registry:** Never hold one process-global singleton canvas or workspace. Key canonical in-memory state by explicit `workspace` (or document ID) in a bounded registry and pass that key on every call.
+1. **Per-workspace and multi-scope state registry:** Never hold one process-global singleton canvas or workspace. Key canonical in-memory state by explicit `workspace` (or scope/document ID) in a bounded registry and pass that key on every call. In multi-scope Global apps (multiple boards, projects, or repos), never let a human's active UI dropdown silently redirect an agent's write; require an explicit scope ID (or unique item-prefix routing) and fail fast when omitted across multiple scopes.
 2. **Concurrent edit merge:** Track a monotonic integer `revision` (plus `updatedAt`) under a server lock. UI saves pass `baseRevision` and deletion tombstones so concurrent AI additions merge without wiping human edits or reviving deletions.
 3. **Dual-path live refresh (data AND settings):**
    * Calling `open_<app>(...)` refreshes an open pane **in place** without flashing a full-screen loader.
@@ -167,7 +171,7 @@ Read [references/user-journeys.md](references/user-journeys.md) for complete sur
 
 Use one `<dialog closedby="any">` Settings modal (one concept per card; never `&` headings like `"Models & Paths"`):
 
-1. **Match tiers to surface:** Side panels show **General** (`${PLUGIN_DATA}/settings.json`) and **This Workspace** (`<workspace>/.<app>/settings.json`) with override badges and resets. Global apps show **General** only and omit the workspace bar.
+1. **Match tiers to surface:** Side panels show **General** (`${PLUGIN_DATA}/settings.json`) and **This Workspace** (`<workspace>/.<app>/settings.json`) with override badges and resets. Global apps show **General** only and omit the workspace bar (multi-scope Global apps may pair global defaults with per-scope overrides). Where an app lets users pick an AI model, ship one sensible default model ID plus optional free-text per-scope override inputs (blank inherits default) rather than hardcoded model dropdowns or allowlists.
 2. **One canonical file and save model:** Store all non-secret settings in `${PLUGIN_DATA}/settings.json` (never split into `preferences.json` or drift UI vs. tool keys; zero secrets). Pick either **all eager-save** (show `"Saved"` only after an edit) or **one bottom Save bar**; never stack multiple Save buttons or hide side effects behind toggles.
 3. **Lazy App AI auth (`${PLUGIN_DATA}/.env`, `0600`):** Hot-reload credentials into an isolated in-process store. Ship `<plugin> setup auth` CLI plus a 1-line `rules/AGENTS.md` rule (no `skills/setup-ai/SKILL.md`). Show an **App AI Authentication** card opening the 2-tab **Configure App AI** screen (also opened lazily on first App AI click; never auto-closes before **Continue**). See [references/auth-and-security.md](references/auth-and-security.md).
 
