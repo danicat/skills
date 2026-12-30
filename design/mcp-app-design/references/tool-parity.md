@@ -19,7 +19,7 @@ Every core action a human can run against server state needs a matching **model-
 | **Settings and readiness** | Read/edit non-secret config, reset override, list models, test model, read secret-free `auth: { configured, backend }` | **Model + App** | Zero secrets. Bump a settings revision so open UI views update live. |
 | **App AI pipelines** | Image edit, video extract, deep research, batch curation | **Model + App** (when used headless) or **App-only** | Check secret-free readiness first; fail fast pointing to Settings -> **Configure App AI** if missing. |
 | **Secrets and tokens** | `app_configure_enterprise_auth`, `app_refresh_auth`, upload tokens | **App-only (`app_*`)** | Mark `visibility: ["app"]` **and** gate on `io.modelcontextprotocol/ui`. |
-| **Bind & client gestures** | `app_wait_workspace_bind`, pan/zoom/fit, fullscreen, mic capture, clipboard, file picker, image proxy | **App-only (`app_*`)** or client-only | Valid UI plumbing. List each exception in your pre-ship parity table. |
+| **Client gestures & local pickers** | Pan/zoom/fit, fullscreen, mic capture, clipboard, native file/folder picker, image proxy | **App-only (`app_*`)** or client-only | Valid UI plumbing. List each exception in your pre-ship parity table. |
 
 ---
 
@@ -29,7 +29,7 @@ Deliver full parity without flooding model `<tools>` context with 20+ tiny tools
 
 1. **Action-multiplexed tools (default for rich apps):** Ship **1 eager entrypoint** (`open_<app>`) plus **4 to 8 lazy domain tools** shaped as `<app>_<resource>(action: ...)` (like `<app>_board`, `<app>_item`, `<app>_draft`, `<app>_job`, `<app>_config`). Keep action enums short and clear.
 2. **Verb-noun CRUD (good for small graphs):** For flat object graphs, plain `snake_case` verbs (`get_<domain>`, `add|update|delete_<entity>`, `connect_<entities>`) map 1:1 to edits.
-3. **Strict `app_*` prefix for UI-only tools:** Reserve `app_*` only for `visibility: ["app"]` plumbing (`app_wait_workspace_bind`, `app_sync_state`, auth tools).
+3. **Strict `app_*` prefix for UI-only tools:** Reserve `app_*` only for `visibility: ["app"]` plumbing (`app_sync_state`, `app_list_recent_folders`, auth tools).
 4. **Rich navigation on the entrypoint:** Let `open_<app>` accept optional target params (`workspace`, `target`, `tab`, `view`, `item_id`) so Host AI can open or refresh the exact screen in view.
 5. **Check reverse parity:** When an AI tool adds richer options (like fit modes or anchor points) ahead of the UI, add matching UI controls or note the gap clearly.
 6. **Prefer MCP over CLI in hybrid plugins:** When a plugin ships both an MCP server and a CLI, agents call MCP tools by default so open views and jobs stay in sync. Keep CLI commands for scripts, cron, and headless runs.
@@ -42,7 +42,7 @@ Deliver full parity without flooding model `<tools>` context with 20+ tiny tools
 
 One MCP server often serves several open chats and linked Git worktrees at once. Never store one process-global active workspace or singleton canvas:
 
-* Keep canonical in-memory state in a **bounded registry keyed by explicit `workspace` (or document ID)**, plus an `"unbound"` slot for scratch sessions.
+* Keep canonical in-memory state in a **bounded registry keyed by explicit `workspace` (or document ID)**, plus a `"scratch"` slot for unsaved drafts without an open project folder.
 * Require every read and write tool to pass that explicit scope key.
 
 ### Concurrent human and AI edits (`revision` + tombstones)
@@ -72,7 +72,7 @@ Fill this table before shipping any new MCP App or major refactor:
 ```markdown
 | UI Surface | Human Action | Model-Visible Tool | Status (Covered / Partial / Missing / UI-only) | Justification (if UI-only) or Follow-up |
 | :--- | :--- | :--- | :--- | :--- |
-| Zone 1 | Open / bind / switch target | `open_<app>` | Covered | None |
+| Zone 1 | Open / switch folder or target | `open_<app>` | Covered | None |
 | Zone 3 | Create / edit / delete item | `<app>_item` | Covered | None |
 | Settings | Read / update non-secret config | `<app>_config` | Covered | None |
 | Auth | Save credentials / refresh `.env` | *(none)* | UI-only | Security boundary: secrets stay out of chat |

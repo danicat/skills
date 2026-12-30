@@ -25,11 +25,11 @@ Skip deprecated `roots/list` and unshipped workspace pickers. Accept explicit op
 | :--- | :--- | :--- |
 | **`ui://` HTML bundle** | `10 MiB` hard cap | Inline all CSS and JS into one self-contained HTML file under `10 MiB` |
 | **Persisted `CallToolResult`** | `1 MiB` cap in chat history | Keep initial results compact; load heavy layers, transcripts, or binaries via targeted read tools |
-| **Manual `+` `aux_pane` launch** | Passes `{}` with no workspace; later chat calls show an open button instead of pushing `tool-result` into the open manual tab | Open zero-wall on `{}`, expose Zone 1 **Bind** (`bind_token` / `bind_error` rendezvous), and run lightweight revision sync so Host AI edits refresh the open pane live (see [tool-parity.md](tool-parity.md)) |
+| **Manual `+` `aux_pane` launch** | Passes `{}` with no workspace (even in a brand-new chat with zero messages sent); later chat calls show an open button instead of pushing `tool-result` into the open manual tab | Open zero-wall on `{}`, provide an always-active Zone 1 **Folder Switcher** (`Browse...` + Recent folders) with immediate `$HOME`-confined access, and run lightweight revision sync so Host AI edits refresh the open pane live (see [tool-parity.md](tool-parity.md)) |
 | **In-place Host AI refresh** | Calling `open_<app>` updates an active pane | Apply refreshed payloads smoothly in place without flashing a full-page loading state |
-| **Webview downloads** | `<a download>` is blocked or dropped | Implement unbound `$HOME` Open/Save via local MCP tools and show the real saved path |
+| **Webview downloads** | `<a download>` is blocked or dropped | Implement `$HOME` Open/Save via local MCP tools and show the real saved path |
 | **Tool-call timeout** | `60 s` typical ceiling | Run App AI tasks over `5 s` with a working `Cancel` button and polled background jobs for longer work |
-| **No teardown signal** | Host never sends `ui/resource-teardown` | Save edits eagerly and recover drafts via inline banners (`STD-1` bound / `STD-2` unbound) |
+| **No teardown signal** | Host never sends `ui/resource-teardown` | Save edits eagerly and recover drafts via inline banners (`STD-1` project / `STD-2` scratch) |
 | **Inline height** | `150 px` fallback after `100 ms`; `800 px` cap | Emit `ui/notifications/size-changed` within `100 ms` and size inline cards `<= 450 px` |
 | **Enterprise inline policy** | Ad-hoc HTML embeds are blocked by default | Ship a native `ui://` inline MCP App tool with no `global`, `aux_pane`, or `file` entrypoint |
 | **Detached `ui/message`** | Returns an error result without throwing | Gate Zone 4 on host chat capabilities and check response error flags |
@@ -57,7 +57,7 @@ Antigravity treats `file` (`{"type": "file", "extensions": [".psd", ".stl"]}`) a
 Hosts pass two distinct folders to plugin MCP servers and hooks as env vars and `${...}` placeholders (https://antigravity.google/docs/build-plugins):
 
 * **`${PLUGIN_ROOT}` is strictly read-only:** Holds plugin code, manifests, skills, and static assets. Never write to `${PLUGIN_ROOT}` (or beside the running binary) at runtime. Writing there fails on read-only, symlinked, or container installs, wipes caches on skill-only updates, and dirties local checkouts. Use `${PLUGIN_ROOT}` **only** in `mcp_config.json` `args` (never `command`).
-* **`${PLUGIN_DATA}` is read-write:** Host-managed persistent folder (`<app_data_dir>/plugin_data/<plugin-dir-name>`), preserved across updates and deleted on uninstall. Store cached binaries in `${PLUGIN_DATA}/bin/`, App AI keys in `${PLUGIN_DATA}/.env` (`0600`), General settings in `${PLUGIN_DATA}/settings.json`, unbound drafts in `${PLUGIN_DATA}/drafts/` (**STD-2**), and all databases/logs/caches inside `${PLUGIN_DATA}`.
+* **`${PLUGIN_DATA}` is read-write:** Host-managed persistent folder (`<app_data_dir>/plugin_data/<plugin-dir-name>`), preserved across updates and deleted on uninstall. Store cached binaries in `${PLUGIN_DATA}/bin/`, App AI keys in `${PLUGIN_DATA}/.env` (`0600`), General settings in `${PLUGIN_DATA}/settings.json`, scratch drafts in `${PLUGIN_DATA}/drafts/` (**STD-2**), Recent folders metadata, and all databases/logs/caches inside `${PLUGIN_DATA}`.
 * **Never declare `"PLUGIN_DATA": "${PLUGIN_DATA}"` (or `PLUGIN_ROOT`) inside `mcp_config.json` `env`:** Antigravity injects `PLUGIN_DATA` and `PLUGIN_ROOT` automatically, and `agy plugin validate --strict` fails on manifests that redeclare them. Pass `--data-dir ${PLUGIN_DATA}` in `args` instead.
 * **Worktree allowlist:** Allow `~/.gemini/antigravity/worktrees` in local root checks so `$HOME` checks do not reject linked worktrees.
 
@@ -82,4 +82,4 @@ Keep automated CI fast and browser-free, and verify visual rendering directly in
    * Static bundle integrity, manifest validation (`agy plugin validate --strict`), unit tests, server path-confinement and tool-parity tests, zero-secret checks, and read-only release-archive bootstrap tests (verifying `${PLUGIN_ROOT}` untouched, `${PLUGIN_DATA}/bin/` cache hit, dev override, unset-`PLUGIN_DATA` fallback, checksum mismatch cleanup, and safe pruning).
 2. **Direct visual verification in the MCP host (pre-ship):**
    * Verify WCAG 2.2 AA contrast (`>= 4.5:1` text, `>= 3:1` non-text on `#181A20` to `#282C36` dark surfaces) across **all four theme states**: System Light, System Dark, explicit Light override, and explicit Dark override.
-   * Verify narrow `@container` widths (`380` to `500 px`), unbound `$HOME` Open/Save, fast `bind_error` unlock, inline draft recovery (`STD-1`/`STD-2`), Shadow-DOM tooltip/overlay isolation, clean-env lazy **Configure App AI**, and zero console/page errors.
+   * Verify narrow `@container` widths (`380` to `500 px`), direct **Folder Switcher** (`Browse...` + Recent folders) in a brand-new chat, `$HOME` Open/Save, inline draft recovery (`STD-1`/`STD-2`), Shadow-DOM tooltip/overlay isolation, clean-env lazy **Configure App AI**, and zero console/page errors.

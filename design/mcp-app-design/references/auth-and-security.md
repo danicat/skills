@@ -13,7 +13,7 @@ Use exact labels everywhere: **App AI** (plugin backend credentials configured l
 Place all settings inside one native `<dialog closedby="any">` modal (with backdrop-click fallback). Put one concept per card (never glue unrelated sections with `&` such as `"Models & Paths"`), and include a **`System | Light | Dark`** Theme picker in every app (never `"Host"` or `"Follow Host"`):
 
 * **Side panel apps (Two-Tier Settings):**
-  * **General (`${PLUGIN_DATA}/settings.json`):** User defaults across sessions and unbound launches.
+  * **General (`${PLUGIN_DATA}/settings.json`):** User defaults across sessions and scratch launches.
   * **This Workspace (`<workspace>/.<app>/settings.json`):** Project overrides (linked Git worktrees inherit repo identity) with per-key override badges and one-click reset controls.
 * **Global apps (Single-Tier Settings):**
   * Show **General (`${PLUGIN_DATA}/settings.json`)** only and omit the workspace scope bar cleanly.
@@ -90,9 +90,9 @@ Also expose secret-free `auth: { configured, backend }` in your **model-visible*
 
 Skip local path checks for opaque `antigravity-file://` URIs (they carry no disk path). For all local filesystem reads and writes:
 
-1. **Mode-scoped roots:**
-   * **Bound mode:** Confine all reads and writes to the active workspace or linked Git worktree root. Allow `~/.gemini/antigravity/worktrees` on Antigravity so `$HOME` checks do not block linked worktrees.
-   * **Unbound mode (creative/doc apps):** Confine `$HOME` Open/Save to `$HOME` via the local MCP server and display the real saved path (never `<a download>`). Never default root confinement to wide-open access.
+1. **`$HOME`-confined roots:**
+   * Confine all local filesystem reads, writes, and folder browsing to `$HOME` via the local MCP server and display the real saved path (never `<a download>`). Allow `~/.gemini/antigravity/worktrees` on Antigravity so `$HOME` checks do not block linked Git worktrees.
+   * When a tool call passes an explicit `workspace`, scope that operation strictly to the specified workspace or linked worktree root. Never default root confinement to wide-open filesystem access.
 2. **Block dangerous paths:** Reject null bytes, `..` traversal, OS system folders, and real OS credential stores (`.ssh`, `.gnupg`, `.aws`, `.kube`, `.docker`, `.azure`, `.gcp`, `.config/gcloud`, `.git-credentials`, `.netrc`, `.npmrc`, `Library/Keychains`).
 3. **Prefer kernel-enforced roots:** Use OS/runtime root-confined handles over userland symlink walks to avoid TOCTOU races. When inspecting repos outside `$HOME`, combine the credential denylist with symlink-resolved ancestor containment.
 

@@ -3,16 +3,16 @@ name: mcp-app-design
 description: >
   Language- and brand-agnostic standard for Model Context Protocol (MCP) Apps
   served as ui:// HTML documents. Covers zero-wall launches, surface choices,
-  100% UI-to-AI tool parity, live state sync, bound vs. unbound $HOME files,
-  App AI vs. Host AI handoffs, Light/Dark overrides, settings, error copy,
-  security, and fail-closed QA. Use when designing, building, or auditing an
-  MCP App.
+  100% UI-to-AI tool parity, live state sync, direct Folder Switcher and $HOME
+  file access, App AI vs. Host AI handoffs, Light/Dark overrides, settings,
+  error copy, security, and fail-closed QA. Use when designing, building, or
+  auditing an MCP App.
 license: Apache-2.0
 metadata:
   category: design
   tags: "ui, architecture, workspaces, security, design-language, accessibility, tool-parity"
   author: Daniela Petruzalek (daniela@danicat.dev)
-  version: "0.5.1"
+  version: "0.6.0"
   catalog: https://skills.danicat.dev
 ---
 
@@ -52,18 +52,17 @@ flowchart TD
     CrossProj -->|No| SidePanel["Side panel app (aux_pane, 380-500 px, 4 zones)"]
 ```
 
-### Bound vs. unbound scope
+### Folder scope and zero-wall launch
 
 ```mermaid
 flowchart TD
     Launch["Launch entrypoint"] --> HasWS{"Explicit workspace passed?"}
-    HasWS -->|Yes| Bound["Bound mode: confined to workspace/worktree"]
-    HasWS -->|No| Unbound["Unbound mode: open right away (zero wall)"]
-    Unbound --> AppKind{"App kind?"}
-    AppKind -->|"Creative / doc app"| Scratch["scratch-resource + $HOME Open/Save via MCP"]
-    AppKind -->|"Repo-runner / build tool"| Preview["readonly-preview (no repo writes)"]
-    AppKind -->|"Multi-mode panel"| Hybrid["Pair both modes under one Zone 1 Bind icon"]
-    Unbound -.->|"User clicks Zone 1 Bind"| Handshake["Lock UI (inert + Cancel) -> bind_token or bind_error"]
+    HasWS -->|Yes| OpenWS["Open workspace/worktree directly (full access under $HOME)"]
+    HasWS -->|No| ZeroWall["Open right away on {} (zero wall, even in a new chat)"]
+    ZeroWall --> AppKind{"App kind?"}
+    AppKind -->|"Creative / doc app"| Scratch["Writable blank draft + $HOME Open/Save + Folder Switcher"]
+    AppKind -->|"Project / repo app"| Switcher["Top-bar Folder Switcher (Browse... + Recent) + optional demo"]
+    Switcher --> OpenLocal["User picks any folder under $HOME -> immediate full access"]
 ```
 
 ### App AI vs. Host AI routing
@@ -99,7 +98,7 @@ flowchart TD
 * **Zone 1 (Header):** Never repeat `[App icon] <App Name>` inside Zone 1 directly beneath the host tab bar (which already renders the plugin icon and app name).
   * **Document-scoped side panels:** Show `App icon` + bare active target name (`proposal.md`, `hero.psd`, or `Untitled`) without repeating the app name.
   * **Global apps and non-document side panels** (such as companion panes with no active file target): Show the bespoke wordmark logo (or the active view or item title) instead of repeating `[App icon] <App Name>`.
-  * Follow the header identity with `optional compact file actions` (`New`/`Open`/`Save`) · `mode buttons` · `Bind icon` (unbound) or `branch icon` (with opaque `repo · branch` tooltip on linked worktrees) · `Settings (⌘,)`. Keep raw metrics, worktree tags, and duplicate workspace pills out. Use CSS `@container` queries, never `@media` viewport breakpoints.
+  * Follow the header identity with `optional compact file actions` (`New`/`Open`/`Save`) · `mode buttons` · `Folder Switcher` (`Browse...` + Recent folders; shows monochrome `branch icon` with opaque `repo · branch` tooltip on linked worktrees) · `Settings (⌘,)`. Keep raw metrics, worktree tags, `Preview` badges, and `Bind to Workspace` buttons out. Use CSS `@container` queries, never `@media` viewport breakpoints.
 * **Zone 2 (Contextual strip):** Active local options (Form 3) and **all Form 4 App AI buttons**. Collapse in read-only views.
 * **Zone 3 (Stage):** Main canvas, editor, or viewport. Open pickers as inline drawers, not popups. Provide a local create fallback if `+ New` normally sends `ui/message` and chat is unavailable.
 * **Zone 4 (Agent Dock):** Strictly Form 2 (**Attach** and **Send** to **Host AI**). Keep App AI out and set `"hideFloatingComposer": true` on `aux_pane`.
@@ -108,8 +107,8 @@ flowchart TD
 
 Format plain-text lines cleanly (`File:`, `Worktree:` only for linked worktrees, `Resource:`, `Target:`, `Context:`) and follow **one canonical pointer by file ownership** (never mix `File:` and `Resource:` for the same item, and never emit raw `file://` URLs in chat text):
 
-* **User-owned files on disk** (bound repos, linked worktrees, saved `$HOME` files): emit `File:` only. Flush pending UI edits to disk before firing **Attach** or **Send** so Host AI reads exact live bytes with native file tools (`read_file`, `edit_file`, `git`). Do not register `resources/read` handlers for bound workspace files.
-* **Plugin-owned scratch state** (unsaved unbound drafts under `${PLUGIN_DATA}/scratch/`): emit `Resource: <app>://scratch/...` only (never an internal `File:` path). On **Attach** (`ui/update-model-context`), include a `{ type: "resource_link" }` block gated on `hostCapabilities.updateModelContext.resourceLink` and collapse `text` + `resource_link` into one composer pill via `_meta["com.google.antigravity/ui"].group`.
+* **User-owned files on disk** (any opened project folder, linked worktree, or saved `$HOME` file): emit `File:` only (plus `Workspace:` when a project-scoped app has no single active file). Flush pending UI edits to disk before firing **Attach** or **Send** so Host AI reads exact live bytes with native file tools (`read_file`, `edit_file`, `git`). Do not register `resources/read` handlers for regular workspace files.
+* **Plugin-owned scratch state** (unsaved scratch drafts under `${PLUGIN_DATA}/scratch/`): emit `Resource: <app>://scratch/...` only (never an internal `File:` path). On **Attach** (`ui/update-model-context`), include a `{ type: "resource_link" }` block gated on `hostCapabilities.updateModelContext.resourceLink` and collapse `text` + `resource_link` into one composer pill via `_meta["com.google.antigravity/ui"].group`.
 * **Staged local binaries** (PNG, MP4): emit `File: <absStagedPath>` so Host AI inspects images and video directly in one `read_file` call without base64 offload limits (add `resource_link` only when explicitly targeting remote hosts without local file access).
 
 | Control | Wire method | Example payload |
@@ -132,7 +131,7 @@ Share one backend handler between the UI and model-visible tools so behavior nev
 | **Core data & workflow actions** (list, search, read, create, edit, delete, schedule, analytics, drafts, export, jobs) | **Model + App** | Always expose to Host AI. Require a preview step + explicit `confirmed: true` on destructive actions (permanent delete, worktree removal, bulk purge). |
 | **Non-secret settings & AI readiness** (`get`, `set`, `reset`, `list_models`, `test_model`) | **Model + App** | Expose non-secret config plus secret-free `auth: { configured, backend }` so Host AI can check readiness before calling App AI tools. |
 | **Specialized App AI pipelines** (media, research, batch runs) | **Model + App** (when headless/automation needs them) or **App-only** | Keep secrets out of model tools. Fail fast pointing to Settings -> **Configure App AI** when unconfigured. |
-| **Credentials, bind tokens, & client gestures** (auth writes, upload tokens, `bind_token` wait, pan/zoom/fit, live mic, clipboard, file picker, image proxy) | **App-only (`app_*`)** | Mark `visibility: ["app"]` **and** gate on `io.modelcontextprotocol/ui`. |
+| **Credentials & client gestures** (auth writes, upload tokens, pan/zoom/fit, live mic, clipboard, file/folder picker, image proxy) | **App-only (`app_*`)** | Mark `visibility: ["app"]` **and** gate on `io.modelcontextprotocol/ui`. |
 
 * **Compact tool surface:** Prefer **4 to 8 action-multiplexed tools** (`<app>_<domain>(action: ...)`) plus `open_<app>`, or small verb-noun CRUD tools (`add|update|delete_<entity>`). Prefix UI-only tools with `app_*`.
 * **Reverse parity:** When an AI tool gains richer options before the UI does, either add matching UI controls or note the gap explicitly.
@@ -148,15 +147,17 @@ Share one backend handler between the UI and model-visible tools so behavior nev
 
 ---
 
-## 4. Bound vs. unbound files, Bind rejection, and draft recovery
+## 4. Direct Folder Switcher, `$HOME` files, and draft recovery
 
 Read [references/user-journeys.md](references/user-journeys.md) for complete surface flows.
 
-* **Unbound `$HOME` Open/Save:** Creative apps browse, open, and save under `$HOME` via the local MCP server (never `<a download>`) and show the **real saved path**. Bound mode confines file access strictly to the active workspace or linked Git worktree.
-* **Unbound modes:** Creative apps use `scratch-resource` (blank draft + scratch MCP resource URI); repo-runners use `readonly-preview`; multi-mode panels may pair both under one Zone 1 Bind icon.
-* **Fast Bind rejection (`bind_error`):** Clicking **Bind** locks controls (`inert`) with **Cancel** and sends a single-use `bind_token`. With no active workspace, the host agent replies right away with `bind_token` + `bind_error` so the UI unlocks with an inline notice instead of timing out.
-* **Draft recovery (`STD-1` / `STD-2`):** Show an inline toolbar banner (`Open draft` / `Dismiss`) scoped to `<workspace>/.<app>/drafts/` (bound) or `${PLUGIN_DATA}/drafts/` (unbound). Never pop a blocking modal on launch.
+* **No `Bind to Workspace` or `Preview` vs. `Bound` split:** Never ship a `Bind to Workspace` button, `bind_token` / `bind_error` chat handshake, or artificial read-only `Preview` mode. Opening a side-panel app from the sidebar in a brand-new chat (before any chat message is sent) must work immediately on frame 1 with zero handshake friction.
+* **Direct Folder Switcher (`Browse...` + Recent folders):** Place an always-active **Folder Switcher** in Zone 1 (and in project empty states) so users can open or switch to any folder under `$HOME` via `Browse...` or 1-click **Recent folders** (persisted under `${PLUGIN_DATA}`). Opening a folder grants immediate full read, write, and run access (confined to `$HOME` via `pathguard`) and loads `<workspace>/.<app>/settings.json` overrides.
+* **Silent Host AI routing:** Model-visible tools (including `open_<app>`) still accept an explicit optional `workspace` argument so chat-launched panes open straight onto the active project or linked worktree. Side-panel Agent Dock handoffs (**Attach** / **Send**) include the currently open folder or file path automatically in the plain-text envelope.
+* **Local `$HOME` Open/Save:** Creative and document apps browse, open, and save under `$HOME` via the local MCP server (never `<a download>`) and show the **real saved path**.
+* **Draft recovery (`STD-1` / `STD-2`):** Show an inline toolbar banner (`Open draft` / `Dismiss`) scoped to `<workspace>/.<app>/drafts/` when a project folder is open (**STD-1**) or `${PLUGIN_DATA}/drafts/` for scratch drafts (**STD-2**). Never pop a blocking modal on launch.
 * **Stateless routing:** Skip `roots/list`; keep `tools/list` and `resources/list` worktree-agnostic. Global apps stay read-only on linked worktrees by default.
+* **Migration notes for existing side-panel apps (`game-studio`, `paint-studio`, `speedgrapher`, `ghostwriter`, `purrcast`):** Delete `bind_token`, `bind_error`, `app_wait_workspace_bind`, `Preview` badges, disabled `Bind to Workspace` tooltips/toasts, and `[App · Connect Workspace]` rules from `rules/AGENTS.md`; replace them with the shared **Folder Switcher** (`Browse...` + Recent folders).
 
 ---
 
@@ -196,16 +197,16 @@ Read [references/auth-and-security.md](references/auth-and-security.md) for full
 4. **Confinement, CSP, read-only `${PLUGIN_ROOT}`, shared data, and loopback HTTP:** Keep `default-src 'none'` CSP, prefer kernel-enforced roots (blocking `.ssh`, `Library/Keychains`), treat `${PLUGIN_ROOT}` as **strictly read-only** (binary caches, host-local runtime files, and non-shared plugin state stay under `${PLUGIN_DATA}`), and bind any loopback server to `127.0.0.1` with strict `Host` checks, a per-session token (iframe memory only), and `Access-Control-Allow-Origin: *`. Use `~/.agents/<plugin-name>` **only** for persistent data that must be shared between Antigravity App and `agy` CLI, or across multiple agent hosts (such as Antigravity and Claude), overridable via `--data-dir` or `<PLUGIN>_DATA_DIR`; keep everything else in `${PLUGIN_ROOT}` and `${PLUGIN_DATA}`.
 5. **Browser-free CI and direct host verification:**
    * **Automated CI (browser-free):** Run bundle checks, manifest validation, unit tests, server confinement/parity tests, and zero-secret checks on every push.
-   * **Direct visual verification in the MCP host (pre-ship):** Inspect WCAG `>= 4.5:1` / `>= 3:1` contrast and live behavior directly inside the MCP host across System Light, System Dark, explicit Light/Dark overrides, narrow `@container` layouts, `$HOME` Open/Save, `bind_error`, and draft recovery.
+   * **Direct visual verification in the MCP host (pre-ship):** Inspect WCAG `>= 4.5:1` / `>= 3:1` contrast and live behavior directly inside the MCP host across System Light, System Dark, explicit Light/Dark overrides, narrow `@container` layouts, direct Folder Switcher (`Browse...` + Recent folders) in a brand-new chat, `$HOME` Open/Save, and draft recovery.
 
 ---
 
 ## 7. Pre-ship checklist
 
-- [ ] **Zero-wall launch & canonical copy:** `{}` opens usable right away; uses **App AI**, **Host AI**, **Configure App AI**, and **System**; explicit toast tones and plain recovery copy.
+- [ ] **Zero-wall launch & canonical copy:** `{}` opens usable right away (including in a brand-new chat with zero messages sent); uses **App AI**, **Host AI**, **Configure App AI**, and **System**; explicit toast tones and plain recovery copy.
 - [ ] **100% UI-to-AI tool parity & live sync:** Completed 1:1 parity matrix (see [references/tool-parity.md](references/tool-parity.md)), per-workspace state registry, and dual-path live refresh for data and settings.
-- [ ] **Files, Bind, Settings, & drafts:** `$HOME` Open/Save via MCP (no `<a download>`), Zone 1 Bind (`inert` + Cancel + `bind_error`), Single-Tier (Global) or Two-Tier (Side panel) `settings.json` with one save model, secret-free `auth` readiness in `get_settings`, and inline draft banners (`STD-1`/`STD-2`).
-- [ ] **Theme isolation & security:** Explicit Light/Dark strips host inline CSS vars and `ctx.styles.css`, `#181A20`-`#282C36` dark surfaces, opaque Shadow-DOM tooltips/HUDs, `io.modelcontextprotocol/ui`-gated `app_*` tools, read-only `${PLUGIN_ROOT}` (`${PLUGIN_DATA}/bin/` cache), browser-free CI passing, and direct visual verification in the MCP host (System Light, System Dark, explicit Light/Dark overrides, narrow `@container` layouts, `$HOME` Open/Save, `bind_error`, and draft recovery).
+- [ ] **Folder Switcher, `$HOME` files, Settings, & drafts:** Always-active Zone 1 **Folder Switcher** (`Browse...` + Recent folders, zero `Bind to Workspace` or `Preview` split), `$HOME` Open/Save via MCP (no `<a download>`), Single-Tier (Global) or Two-Tier (Side panel) `settings.json` with one save model, secret-free `auth` readiness in `get_settings`, and inline draft banners (`STD-1`/`STD-2`).
+- [ ] **Theme isolation & security:** Explicit Light/Dark strips host inline CSS vars and `ctx.styles.css`, `#181A20`-`#282C36` dark surfaces, opaque Shadow-DOM tooltips/HUDs, `io.modelcontextprotocol/ui`-gated `app_*` tools, read-only `${PLUGIN_ROOT}` (`${PLUGIN_DATA}/bin/` cache), browser-free CI passing, and direct visual verification in the MCP host (System Light, System Dark, explicit Light/Dark overrides, narrow `@container` layouts, Folder Switcher in a new chat, `$HOME` Open/Save, and draft recovery).
 
 ---
 
