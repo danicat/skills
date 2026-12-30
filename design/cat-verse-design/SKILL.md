@@ -9,9 +9,9 @@ description: >
 license: Apache-2.0
 metadata:
   category: design
-  tags: "design-system, branding, icons, logo, mascot, svg, mcp-apps, ui, plugins, cat-verse"
+  tags: "design-system, branding, icons, mascot, svg, mcp-apps"
   author: Daniela Petruzalek (daniela@danicat.dev)
-  version: "0.4.0"
+  version: "0.5.0"
   catalog: https://skills.danicat.dev
 ---
 
@@ -33,8 +33,8 @@ Every Cat-Verse product shares **Palette B**, **Warm Plum Ink (`#4A355E`)**, and
 
 | Asset | Role | Format and Target Size | Light and Dark Contrast Rules |
 | :--- | :--- | :--- | :--- |
-| **Plugin Icon** (`assets/logo.svg`) | Borderless die-cut mark for plugin lists, Zone 1 headers (`18` to `24px`), and Settings | Transparent SVG (`128x128`, `viewBox="0 0 128 128"`, safe area `10..118`) | Wrap artwork in the `#FFFBF5` sticker halo `<filter>` (`radius="4"`) so `#4A355E` lines lift off Dark UI (`#181A20` to `#282C36`) and vanish on Light UI |
-| **Full Logo / Wordmark** (`assets/wordmark-light.svg`, `assets/wordmark-dark.svg` + PNG) | Pairs the mark on the left with rounded lettering for `README.md` headers, web pages, and social cards | Theme-paired transparent SVGs (`viewBox` `4:1` to `3:1`, e.g. `600x160`) plus PNG (`>= 1200px` wide at `2x`) | `#4A355E` text on Light (`>= 4.5:1`); `#FFFBF5` text + sticker-rimmed mark on Dark (`>= 4.5:1`). Use `<picture>` with `prefers-color-scheme: dark` in `README.md` |
+| **Plugin Icon** (`assets/logo.svg`) | Borderless die-cut mark for plugin lists, side-panel Zone 1 headers (`18` to `24px`), and Settings | Transparent SVG (`128x128`, `viewBox="0 0 128 128"`, safe area `10..118`) | Wrap artwork in the `#FFFBF5` sticker halo `<filter>` (`radius="4"`) so `#4A355E` lines lift off Dark UI (`#181A20` to `#282C36`) and vanish on Light UI |
+| **Full Logo / Wordmark** (`assets/wordmark-light.svg`, `assets/wordmark-dark.svg` + PNG) | Pairs the mark on the left with rounded lettering for Global app Zone 1 headers, `README.md` headers, web pages, and social cards | Theme-paired transparent SVGs (`viewBox` `4:1` to `3:1`, e.g. `600x160`) plus PNG (`>= 1200px` wide at `2x`) | `#4A355E` text on Light (`>= 4.5:1`); `#FFFBF5` text + sticker-rimmed mark on Dark (`>= 4.5:1`). Use `<picture>` with `prefers-color-scheme: dark` in `README.md` |
 | **Mascot** (`assets/mascot.svg` + PNG export) | Full-character Cat-Verse cat holding or wearing the tool's Palette B prop for hero art and showcase cards | Pure-vector SVG master (`assets/mascot.svg`) with Palette B flat fills and `#4A355E` lines; export `>= 1024x1024` transparent PNG (`assets/mascot.png`) straight from the SVG | Crisp `#FFFBF5` outer die-cut border verified at 400% zoom on pure black (`#000000`) and pure white (`#FFFFFF`) |
 
 * **Cohesion rule:** Draw the icon, full logo, and mascot in one matching hand as pure-vector SVGs. Reuse the same primary Palette B color and prop across all three, use `#4A355E` ink (never `#000000`), and skip 4-point AI sparkles and muddy gradients.
@@ -138,6 +138,7 @@ Apply these principles across every Cat-Verse plugin, app, and tool:
 8. **Zero silent fallbacks:** Avoid hidden shims or silent mock paths. Add a fallback only when the user asks for one.
 9. **Intentional setup:** Never inherit ambiguous ambient state (like billing a random cloud project) without explicit choice. State clearly what each toggle changes.
 10. **Single-focus flows:** Prefer clean master-detail transitions over cramped side-by-side panes when direct comparison is unnecessary.
+11. **Bounded selectors:** Reserve native `<select>` dropdowns strictly for small, closed sets of 5 or fewer fixed options (such as Theme or Stage Mode). Any list that can grow without bound (repositories, workspaces, tags, workflows, columns, or models) must use a typeable filter combobox with a bounded scrollable menu instead of a native `<select>`.
 
 ---
 
@@ -148,7 +149,9 @@ Every Cat-Verse MCP App (Global and Side panel) uses **`mcp-app-design`** as the
 Layer these Cat-Verse visual choices on top without overriding any `mcp-app-design` UX rule:
 
 * **Zero launch walls and exact labels:** Open usable right away on `{}`. Prompt **Configure App AI** lazily only when an **App AI** action runs without keys (or via Settings `⌘,`). Use exact labels (**App AI**, **Host AI**, **Configure App AI**, **System**); never write `"Local AI"`, `"Local Fix"`, `"coding agent"`, `"Configure AI support"`, `"Host"`, or `"Follow Host"`.
-* **Header identity (Zone 1):** Pair the Cat-Verse `assets/logo.svg` with the bare active target name (`index.md`, `hero.psd`, or `Untitled`; Game Studio appends its Go package path). Keep metrics, dimensions, `wt` tags, and duplicate workspace pills out of the header.
+* **Header identity (Zone 1):** Avoid repeating `[logo.svg] <App Name>` inside Zone 1 when the host tab bar already renders the plugin icon and app name directly above it.
+  * **Global apps (no active file target):** Display the app's bespoke wordmark (`wordmark.png`, roughly `32px` to `36px` tall, `2x` to `4x` HiDPI asset) in Zone 1 instead of repeating the icon and app name.
+  * **Document-scoped side panels:** Pair `assets/logo.svg` with the bare active target name (`index.md`, `hero.psd`, or `Untitled`; Game Studio appends its Go package path), never repeating the plugin name. Keep metrics, dimensions, worktree tags, and duplicate workspace pills out of the header.
 * **Palette B accents on dark neutrals:** Pair Palette B accents with `--ui-on-accent` text over `#181A20` to `#282C36` dark neutral surfaces. Verify `>= 4.5:1` text and `>= 3:1` UI contrast in both **System** mode and explicit **Light** / **Dark** overrides (stripping host inline CSS variables and `ctx.styles.css` on overrides).
 * **Icons and Shadow-DOM tooltips:** Draw `24x24` (`1.75px` stroke) monochrome inline SVG icons with zero OS emojis. Render opaque Shadow-DOM tooltips with keyboard shortcut `<kbd>` badges and `text-overflow: ellipsis` (never native `title="..."` attributes).
 
