@@ -12,7 +12,7 @@ metadata:
   category: design
   tags: "ui, architecture, workspaces, security, design-language, accessibility, tool-parity"
   author: Daniela Petruzalek (daniela@danicat.dev)
-  version: "0.5.0"
+  version: "0.5.1"
   catalog: https://skills.danicat.dev
 ---
 
@@ -96,7 +96,10 @@ flowchart TD
 
 ### Four-zone layout (`380` to `500 px` wide)
 
-* **Zone 1 (Header):** `App icon` · `bare target name` (`proposal.md`, `hero.psd`, or `Untitled`) · `optional compact file actions` (`New`/`Open`/`Save`) · `mode buttons` · `Bind icon` (unbound) or `branch icon` (with opaque `repo · branch` tooltip on linked worktrees) · `Settings (⌘,)`. Keep raw metrics, `wt` tags, and duplicate workspace pills out. Use CSS `@container` queries, never `@media` viewport breakpoints.
+* **Zone 1 (Header):** Never repeat `[App icon] <App Name>` inside Zone 1 directly beneath the host tab bar (which already renders the plugin icon and app name).
+  * **Document-scoped side panels:** Show `App icon` + bare active target name (`proposal.md`, `hero.psd`, or `Untitled`) without repeating the app name.
+  * **Global apps and non-document side panels** (such as companion panes with no active file target): Show the bespoke wordmark logo (or the active view or item title) instead of repeating `[App icon] <App Name>`.
+  * Follow the header identity with `optional compact file actions` (`New`/`Open`/`Save`) · `mode buttons` · `Bind icon` (unbound) or `branch icon` (with opaque `repo · branch` tooltip on linked worktrees) · `Settings (⌘,)`. Keep raw metrics, worktree tags, and duplicate workspace pills out. Use CSS `@container` queries, never `@media` viewport breakpoints.
 * **Zone 2 (Contextual strip):** Active local options (Form 3) and **all Form 4 App AI buttons**. Collapse in read-only views.
 * **Zone 3 (Stage):** Main canvas, editor, or viewport. Open pickers as inline drawers, not popups. Provide a local create fallback if `+ New` normally sends `ui/message` and chat is unavailable.
 * **Zone 4 (Agent Dock):** Strictly Form 2 (**Attach** and **Send** to **Host AI**). Keep App AI out and set `"hideFloatingComposer": true` on `aux_pane`.
