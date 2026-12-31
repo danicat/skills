@@ -76,11 +76,12 @@ One MCP server often serves several chats at once across primary checkouts and l
 
 ---
 
-## 3. Inline widget (no entrypoint)
+## 3. Inline widget and mini-app (no entrypoint)
 
-Inline widgets live inside one turn of a scrolling chat feed (`<= 450 px`, `prefersBorder: false`, `ui/notifications/size-changed` emitted within `100 ms`).
+Inline widgets live inside one turn of a scrolling chat feed (`<= 450 px`, `prefersBorder: false`, `scrollable: false`, `ui/notifications/size-changed` emitted within `100 ms`).
 
-* **Interactive widget:** Native `ui://` inline tool showing a compact picker, comparison, or approval card with at most one control row and no inner scroll boxes. Gate chat calls on host capabilities and fire them only on direct clicks (`ui/message` for one-click reply, `ui/update-model-context` to stage a chip). Never bundle separate App AI credentials or background job runners inside an inline widget.
+* **Interactive inline mini-app:** Native `ui://` inline tool showing a compact picker, triage checklist, comparison, or approval card with at most one control row and no inner scroll boxes. Gate chat calls on host capabilities and fire them only on direct clicks (`ui/message` for one-shot structured plain-text decision envelopes on **Submit / Send**, `ui/update-model-context` to stage a chip). Never mutate server state directly from an inline decision card, lock the card read-only immediately on Submit so scrollback cards cannot fire duplicate writes, and never bundle separate App AI credentials or background job runners inside an inline widget.
+* **Feature-flagged yielding (default: enabled):** When an inline mini-app overlaps with an optional specialized sibling hub, gate its MCP tool behind a Settings boolean (**default: enabled**). Disabling the toggle dynamically unregisters the tool and emits `notifications/tools/list_changed` so Host AI switches cleanly without tool collisions or restarts (see [tool-parity.md](tool-parity.md)).
 * **Read-only widget:** Native `ui://` inline tool rendering a diagram, table, chart, or status card with zero chat side effects.
 
 ---

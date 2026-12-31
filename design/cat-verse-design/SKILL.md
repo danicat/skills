@@ -1,17 +1,18 @@
 ---
 name: cat-verse-design
 description: >
-  Visual design language, brand identity rules, and product/UI principles for
-  Daniela Petruzalek's Cat-Verse plugins, MCP Apps, and properties. Covers the
-  icon, full logo, and mascot system under Palette B, minimum required assets by
-  product type, Cat-Verse UI styling layered on mcp-app-design, and the README
-  webring. Use when designing Cat-Verse brand assets, icons, UIs, or repo branding.
+  Visual design language, brand identity rules, Design Evolution Ladder, and
+  ecosystem synergy patterns for Daniela Petruzalek's Cat-Verse plugins, MCP
+  Apps, and properties. Covers Palette B icons, wordmarks, and mascots,
+  Cat-Verse UI styling layered on mcp-app-design, feature-flagged mini-apps,
+  and the README webring. Use when designing Cat-Verse brand assets, icons,
+  UIs, or repo branding.
 license: Apache-2.0
 metadata:
   category: design
   tags: "design-system, branding, icons, mascot, svg, mcp-apps"
   author: Daniela Petruzalek (daniela@danicat.dev)
-  version: "0.5.1"
+  version: "0.6.0"
   catalog: https://skills.danicat.dev
 ---
 
@@ -157,7 +158,40 @@ Layer these Cat-Verse visual choices on top without overriding any `mcp-app-desi
 
 ---
 
-## 4. Repository Layout and README Webring
+## 4. Design Evolution Ladder and Ecosystem Synergies
+
+### Three-stage Design Evolution Ladder
+
+New UI and MCP App patterns graduate through three stages so real usage drives standards:
+
+| Stage | Location | Graduation rule |
+| :--- | :--- | :--- |
+| **1. Ad-hoc experiment** | One or two real apps | Prove the idea on live work first with zero premature abstraction. |
+| **2. Cat-Verse standard** | `cat-verse-design` | Generalize across Cat-Verse and state **when to use it** and **when not to use it**. |
+| **3. Universal standard** | `mcp-app-design` | Once proven across Cat-Verse and useful beyond this ecosystem, promote brand-agnostic mechanics to `mcp-app-design`. |
+
+### Standalone first, synergistic together
+
+Every Cat-Verse plugin ships **100% standalone** with zero hard dependencies on sibling plugins. Never require an experimental plugin (such as Cat-Verse Canvas) to unlock core features.
+
+* **Feature-flagged inline mini-apps (default: enabled):** Gate built-in inline mini-apps and overlapping surfaces behind a Settings toggle (**default: enabled**). Standalone users get the full flow out of the box. Users running a specialized sibling hub (such as a future stable **Cat-Verse Canvas**) can turn the toggle off. The server then dynamically unregisters the gated tool(s) and emits `tools/list_changed`, preventing tool collisions with zero restart.
+* **Cross-app synergies (plain files and standard MCP handoffs):**
+  * **Writing and social:** `Ghostwriter` -> `Speedgrapher` -> `Purrcast` over plain Markdown files on disk.
+  * **Visual proof and tasks:** `Game Studio` and `Paint Studio` export PNG or MP4 proof attached to `Tabby` cards via local file paths.
+  * **Shared memory:** `Dreams` writes lessons to `~/.agents/dreams/` read by any session.
+  * **Board planning and hubs:** `Tabby` ships its Settings-gated inline planner (`tabby_plan`) for standalone triage and yields cleanly when disabled in favor of `Cat-Verse Canvas`.
+
+### When to use inline mini-apps vs. full panels vs. Canvas
+
+| Surface | When to use | When not to use |
+| :--- | :--- | :--- |
+| **Built-in inline mini-app** | One-turn chat decisions (short triage checklist, approval, compact preview) where staying in chat beats opening a panel. | Multi-step editing, inner scrolling, drawing, or mirroring a full panel's CRUD UI. |
+| **Full Global or Side panel** | Continuous editing, multi-view browsing, file switching, live previews, or background jobs. | Quick one-turn confirmations that fit a compact chat card. |
+| **Cat-Verse Canvas (optional hub)** | When the user opts into one unified A2UI surface across plugins and turns off overlapping mini-apps in Settings. | As a required runtime dependency for any standalone plugin. |
+
+---
+
+## 5. Repository Layout and README Webring
 
 ### Repo-root `plugin.json` layout
 Keep `plugin.json` at the repo root beside `mcp_config.json`, `assets/logo.svg`, `rules/`, `skills/`, and `bin/`. That lets `agy plugin install https://github.com/danicat/<repo>` install straight from the root.

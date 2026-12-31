@@ -263,16 +263,16 @@
     {
       "name": "cat-verse-design",
       "type": "skill-md",
-      "description": "Visual design language, brand identity rules, and product/UI principles for Daniela Petruzalek's Cat-Verse plugins, MCP Apps, and properties. Covers the icon, full logo, and mascot system under Palette B, minimum required assets by product type, Cat-Verse UI styling layered on mcp-app-design, and the README webring. Use when designing Cat-Verse brand assets, icons, UIs, or repo branding.",
+      "description": "Visual design language, brand identity rules, Design Evolution Ladder, and ecosystem synergy patterns for Daniela Petruzalek's Cat-Verse plugins, MCP Apps, and properties. Covers Palette B icons, wordmarks, and mascots, Cat-Verse UI styling layered on mcp-app-design, feature-flagged mini-apps, and the README webring. Use when designing Cat-Verse brand assets, icons, UIs, or repo branding.",
       "url": "https://skills.danicat.dev/design/cat-verse-design/SKILL.md",
-      "digest": "sha256:c9b962229819959c68aebf415c203a37f82737de247896484da14072d990a2a6"
+      "digest": "sha256:b1e87678197bea310bbe1ad9ffee58b68e5e1e6e7026823bbbf982a6f7f9c706"
     },
     {
       "name": "mcp-app-design",
       "type": "archive",
-      "description": "Language- and brand-agnostic standard for Model Context Protocol (MCP) Apps served as ui:// HTML documents. Covers zero-wall launches, surface choices, 100% UI-to-AI tool parity, live state sync, bound vs. unbound $HOME files, App AI vs. Host AI handoffs, Light/Dark overrides, settings, error copy, security, and fail-closed QA. Use when designing, building, or auditing an MCP App.",
+      "description": "Language- and brand-agnostic standard for Model Context Protocol (MCP) Apps served as ui:// HTML documents. Covers zero-wall launches, surface choices, 100% UI-to-AI tool parity, live state sync, direct Folder Switcher and $HOME file access, App AI vs. Host AI handoffs, Light/Dark overrides, settings, error copy, security, and fail-closed QA. Use when designing, building, or auditing an MCP App.",
       "url": "https://skills.danicat.dev/.well-known/agent-skills/mcp-app-design.tar.gz",
-      "digest": "sha256:27b072d342e10091d3b4fe0fbaf7a4fb241348271892bcda205e62579ec4bad4"
+      "digest": "sha256:42f655d91e69445b885fe041ea98281c32af022222dbb649e95d199e537c4f87"
     }
   ]
 }

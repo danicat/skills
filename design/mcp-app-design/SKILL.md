@@ -12,7 +12,7 @@ metadata:
   category: design
   tags: "ui, architecture, workspaces, security, design-language, accessibility, tool-parity"
   author: Daniela Petruzalek (daniela@danicat.dev)
-  version: "0.6.0"
+  version: "0.7.0"
   catalog: https://skills.danicat.dev
 ---
 
@@ -77,7 +77,7 @@ flowchart TD
     HasCreds -->|No| LazyPrompt["Open Configure App AI lazily (ADC or API Key)"]
 ```
 
-* **Inline widgets:** Ship a native `ui://` inline tool (never raw HTML embeds), set `prefersBorder: false`, keep at most one control row with no inner scroll boxes, and emit `ui/notifications/size-changed` within `100 ms`. For inline human-in-the-loop decision widgets (multi-select checklists, batch reviews), never mutate server state directly: set `scrollable: false` so the checklist flows inline without inner scrollboxes, post one structured plain-text decision envelope back to chat via `ui/message` on **Send**, and lock the widget read-only right away so scrollback cards cannot trigger duplicate writes.
+* **Inline widgets and mini-apps:** Ship a native `ui://` inline tool (never raw HTML embeds). Set `prefersBorder: false` and `scrollable: false`, keep at most one control row with no inner scroll boxes, and emit `ui/notifications/size-changed` within `100 ms`. Interactive mini-apps (checklists, batch reviews) never mutate server state directly. On **Submit / Send**, post one structured plain-text envelope via `ui/message` and lock the card read-only right away so scrollback cards cannot fire duplicate writes (see [references/user-journeys.md](references/user-journeys.md)).
 * **File viewers:** Put `file` on its own tool (never mixed with `aux_pane`). Save edits eagerly because file viewer tabs destroy right when closed (see [references/antigravity-host.md](references/antigravity-host.md)).
 
 ---
@@ -136,6 +136,7 @@ Share one backend handler between the UI and model-visible tools so behavior nev
 * **Compact tool surface:** Prefer **4 to 8 action-multiplexed tools** (`<app>_<domain>(action: ...)`) plus `open_<app>`, or small verb-noun CRUD tools (`add|update|delete_<entity>`). Prefix UI-only tools with `app_*`.
 * **Reverse parity:** When an AI tool gains richer options before the UI does, either add matching UI controls or note the gap explicitly.
 * **MCP over CLI:** In hybrid CLI+MCP plugins, agents call model-visible MCP tools by default so open views and running jobs stay in sync. Reserve CLI commands for scripts or cron.
+* **Settings-gated optional tools (`tools/list_changed`):** Gate optional inline mini-apps or overlapping tools behind a non-secret Settings toggle (**default: enabled**). Standalone installs work out of the box. When toggled, dynamically unregister or re-register the gated tool(s) and emit `notifications/tools/list_changed` so Host AI sees the update with no restart (see [references/tool-parity.md](references/tool-parity.md)).
 
 ### State registry and live UI-to-server sync
 

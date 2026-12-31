@@ -33,6 +33,7 @@ Deliver full parity without flooding model `<tools>` context with 20+ tiny tools
 4. **Rich navigation on the entrypoint:** Let `open_<app>` accept optional target params (`workspace`, `target`, `tab`, `view`, `item_id`) so Host AI can open or refresh the exact screen in view.
 5. **Check reverse parity:** When an AI tool adds richer options (like fit modes or anchor points) ahead of the UI, add matching UI controls or note the gap clearly.
 6. **Prefer MCP over CLI in hybrid plugins:** When a plugin ships both an MCP server and a CLI, agents call MCP tools by default so open views and jobs stay in sync. Keep CLI commands for scripts, cron, and headless runs.
+7. **Dynamic Settings-gated optional tools (`tools/list_changed`):** Gate optional inline mini-apps or overlapping companion tools behind a non-secret Settings boolean in `${PLUGIN_DATA}/settings.json` (**default: enabled** so standalone installs ship complete). When toggled off in Settings (via UI or `<app>_config`), dynamically unregister the gated tool(s) from the active MCP server, bump `settingsRevision`, and emit `notifications/tools/list_changed` so Host AI immediately stops seeing disabled tools with no restart. Re-register and emit `notifications/tools/list_changed` when toggled back on. Keep primary entrypoints and core CRUD tools always registered.
 
 ---
 
