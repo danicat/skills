@@ -244,7 +244,7 @@
       "type": "archive",
       "description": "Universal plain-English principles for clear, high-signal communication across agent replies, prompts, skills, reports, documentation, tables, charts, diagrams, slides, imagery, and UI copy. Applies progressive disclosure, verdict-first ordering, zero meta-commentary, zero implementation leaks, decision-focused metrics, and AI-slop removal. Activate when drafting, editing, or reviewing any text, prompt, UI copy, or visual presentation.",
       "url": "https://skills.danicat.dev/.well-known/agent-skills/plain-english.tar.gz",
-      "digest": "sha256:d78728b97b8bc97826e1f9fff5ec79675e529e0a479ae73e2141dfc7b7325a06"
+      "digest": "sha256:af6535f7c9d4df6db2fb01bc865a1af605cabe39bc45013bfe98d611bf83641c"
     },
     {
       "name": "seo-optimizer",

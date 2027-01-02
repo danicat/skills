@@ -12,7 +12,7 @@ metadata:
   category: writing
   tags: "plain-english, communication, clarity, technical-writing, data-storytelling, presentation, ux-writing"
   author: Daniela Petruzalek (daniela@danicat.dev)
-  version: "0.4.0"
+  version: "0.5.0"
   catalog: https://skills.danicat.dev
 ---
 
@@ -72,6 +72,26 @@ Keep four metric rules in mind:
 
 > **Before:** "Grounded on 40 articles. On November 20, the classifier ran in 142 ms across 760 commits."
 > **After:** "Grounded on published articles. Response latency dropped from 410 ms to 142 ms (-65%), bringing p95 under the 200 ms budget."
+
+### Match the unit to reality
+
+Even a metric with a baseline misleads when the unit does not fit the subject or the instrument measures the wrong thing. Before citing any number, unit, or pass rate, run two checks:
+
+- **Right category (no borrowed or fictional units)**: Verify that the thing described actually possesses that physical or measurable property before applying a unit or rate. Never borrow a unit from another domain as a synonym for "fast" or "good". Describe the actual behavior instead, such as "updates locally without a model round-trip".
+- **Right instrument (never confuse a proxy with user-visible reality)**: Name what the instrument actually measured, and test whether that number can stay green while the user experience fails. Report the user-visible outcome directly, or label the proxy explicitly for what it checks:
+
+| Proxy that stays green | User-visible reality it can miss |
+| :--- | :--- |
+| Display refresh rate or single-pixel frame-hash jitter | Completed scene redraws per second |
+| Synthetic microbenchmark speedup | End-to-end latency under real workload |
+| HTTP 200 OK or passing unit mocks | Working end-to-end user flow |
+| Zero linter warnings | Readable or bug-free code |
+
+> **Before (wrong category):** "Instant 60 FPS form filtering with zero-latency toggles."
+> **After:** "Filters update locally without a server or model round-trip."
+
+> **Before (wrong instrument):** "Health checks return 200 OK and all 48 unit tests pass; checkout works."
+> **After:** "The health endpoint responds and mocked unit tests pass; live checkout still needs an end-to-end test."
 
 ---
 
